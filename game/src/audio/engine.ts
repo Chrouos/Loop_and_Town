@@ -24,7 +24,8 @@ import { SFX_RECIPES, UI_SFX } from './sounds';
 import { phoneTick } from './voice';
 
 /** `to`: the sound travels there from `pos` while it plays. `radius` overrides how far away `pos` is, for steps between near/mid/far. */
-export type SfxOpts = { gain?: number; rate?: number; variant?: number; to?: SpatialPos; radius?: number };
+/** `angle` (degrees clockwise from front) and `radius` place a sound between the eight directions and three distances. */
+export type SfxOpts = { gain?: number; rate?: number; variant?: number; to?: SpatialPos; radius?: number; angle?: number };
 
 export interface AudioEngine {
   /**
@@ -52,6 +53,8 @@ export interface AudioEngine {
    * ahead when they fit the bed budget, so they can start as recordings; the other beds in `amb` are only fetched.
    */
   prefetch?(sounds: SceneSoundsAhead): void;
+  /** Resolves once these recordings are decoded (or cannot be), so a timed sequence starts with all of them at hand. */
+  preload?(ids: readonly SfxId[]): Promise<void>;
   /**
    * A line spoken by `speaker`. The cast make no vocal sound, only a small real one (the text is their voice).
    * 'life' = a stranger in the background: a recording of someone talking, too far or muffled to make out;
@@ -939,6 +942,12 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
     return entry && buf ? sampleRecipe(buf, entry) : undefined;
   }
 
+  preload(ids: readonly SfxId[]): Promise<void> {
+    const bank = this.bank;
+    if (!bank || this.sampleMode === 'synth') return Promise.resolve();
+    return Promise.all(ids.map((id) => bank.loadSfx(id).catch(() => []))).then(() => undefined);
+  }
+
   prefetch(sounds: SceneSoundsAhead): void {
     if (this.sampleMode === 'synth') return;
     // This scene's sounds (and the ones every scene uses) are decoded now and kept; the scenes after it are only
@@ -1027,7 +1036,7 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
       const shot = spawnShot(ac, recipe, {
         dest: UI_SFX.has(id) ? bus.ui : BODY_SFX.has(id) ? bus.body : bus.sfx,
         reverb: BODY_SFX.has(id) ? null : bus.sfxVerb,
-        place: opts?.radius !== undefined ? { ...placementOf(pos), r: opts.radius } : placementOf(pos),
+        place: { ...placementOf(pos), ...(opts?.radius !== undefined && { r: opts.radius }), ...(opts?.angle !== undefined && { angle: opts.angle }) },
         glide: opts?.to ? placementOf(opts.to) : undefined,
         t: ac.currentTime + 0.01,
         gain: clamp((opts?.gain ?? 1) * distanceLift(opts?.radius ?? placementOf(pos).r) * this.levelWobble(id, recipe), 0, 6),

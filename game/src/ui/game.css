@@ -45,6 +45,24 @@
   /* the world's stamps (corner, cards): a cold grey, no warmth; --cold is 5.2:1 on black, never lower */
   --cold: rgba(184, 192, 200, 0.66);
   --cold-soft: rgba(184, 192, 200, 0.84);
+  /* light (§10.3), peak strength at a near light's centre: faint enough that the stage still reads as black */
+  --glow-flash: rgba(246, 242, 232, 0.34);
+  --glow-warm: rgba(255, 168, 92, 0.13);
+  --glow-cold: rgba(150, 186, 228, 0.1);
+  --glow-red: rgba(226, 44, 40, 0.15);
+  --glow-blue: rgba(52, 96, 242, 0.17);
+  --glow-green: rgba(70, 206, 128, 0.1);
+  /* the air of a place (§10.4), at the very edge of the screen: what her skin and ears say, never what she sees */
+  --tone-chill: rgba(118, 150, 196, 0.14);
+  --tone-morning: rgba(226, 196, 128, 0.11);
+  --tone-afternoon: rgba(232, 178, 92, 0.13);
+  --tone-dusk: rgba(190, 104, 102, 0.17);
+  --tone-warm: rgba(196, 134, 82, 0.14);
+  --tone-wood: rgba(176, 138, 92, 0.12);
+  --tone-sterile: rgba(168, 212, 196, 0.1);
+  --tone-dust: rgba(150, 144, 132, 0.11);
+  --tone-wet: rgba(116, 162, 150, 0.13);
+  --tone-night: rgba(46, 66, 150, 0.2);
   /* a pixel face is only sharp at whole multiples of its 16px grid */
   --pixel: 16px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -134,6 +152,53 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 /* screen motion off: the red still shows how hard her heart goes, held steady instead of pulsing with each beat */
 .lt-stage.still .lt-heart.beat-0, .lt-stage.still .lt-heart.beat-1 { animation: none; opacity: calc((var(--lo) + var(--hi)) / 2); }
 .tension-3 .lt-heart:not(.beating) { opacity: 0.16; }
+/* ── light (docs/design.md §10.3): placed like a sound, never what she sees. Her own head (flash), her skin (warm,
+   cold), colours she remembers (siren, monitor, redlamp). Faint on purpose: the stage stays black. ── */
+.lt-glows { position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 900ms var(--ease); }
+.lt-stage.phase-card .lt-glows, .lt-stage.phase-reset .lt-glows, .lt-stage.phase-out:not(.brief) .lt-glows { opacity: 0; transition-duration: 600ms; }
+/* The air of the place (§10.4): only at the edges, so what she is reading always sits on black. Fainter than any light. */
+.lt-tone { position: absolute; inset: 0; animation: lt-fade-in 3600ms var(--ease) both; }
+.lt-tone-fade { position: absolute; inset: 0; transition: opacity 3600ms var(--ease); background: radial-gradient(ellipse 82% 78% at 50% 50%, transparent 38%, var(--tone) 100%); }
+.lt-tone-fade.out { opacity: 0; }
+@media (max-aspect-ratio: 4/5) {
+  .lt-tone-fade { background: radial-gradient(ellipse 92% 82% at 50% 50%, transparent 42%, var(--tone) 100%); }
+}
+.tone-chill { --tone: var(--tone-chill); }
+.tone-morning { --tone: var(--tone-morning); }
+.tone-afternoon { --tone: var(--tone-afternoon); }
+.tone-dusk { --tone: var(--tone-dusk); }
+.tone-warm { --tone: var(--tone-warm); }
+.tone-wood { --tone: var(--tone-wood); }
+.tone-sterile { --tone: var(--tone-sterile); }
+.tone-dust { --tone: var(--tone-dust); }
+.tone-wet { --tone: var(--tone-wet); }
+.tone-night { --tone: var(--tone-night); }
+/* --size: how much of the screen it reaches over; --k: how strong it is. Near is bigger and brighter, like a near sound. */
+.lt-glow { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); --size: 92vmin; --k: 0.8; animation: lt-fade-in 2600ms var(--ease) both; }
+.lt-glow.dist-near { --size: 120vmin; --k: 1; }
+.lt-glow.dist-far { --size: 66vmin; --k: 0.55; }
+.lt-glow.around { --size: 170vmax; }
+.lt-glow-fade { position: absolute; inset: 0; transition: opacity 2400ms var(--ease); }
+.lt-glow-fade.out { opacity: 0; }
+.lt-glow-light, .lt-glow-light::before, .lt-glow-light::after { position: absolute; inset: 0; border-radius: 50%; }
+.lt-glow-light { opacity: var(--k); background: radial-gradient(closest-side, var(--glow) 0%, transparent 100%); }
+.glow-warm { --glow: var(--glow-warm); }
+.glow-cold { --glow: var(--glow-cold); }
+.glow-redlamp { --glow: var(--glow-red); }
+.glow-monitor { --glow: var(--glow-green); }
+.glow-monitor .lt-glow-light { animation: lt-glow-beep 1100ms ease-out infinite; }
+/* the siren: red and blue taking turns, a little apart, as the light bar turns */
+.glow-siren .lt-glow-light { background: none; }
+.glow-siren .lt-glow-light::before, .glow-siren .lt-glow-light::after { content: ''; animation: lt-glow-turn 1400ms ease-in-out infinite; }
+.glow-siren .lt-glow-light::before { background: radial-gradient(closest-side, var(--glow-red) 0%, transparent 100%); transform: translateX(-9%); }
+.glow-siren .lt-glow-light::after { background: radial-gradient(closest-side, var(--glow-blue) 0%, transparent 100%); transform: translateX(9%); animation-delay: -700ms; }
+/* the flash: up in a blink, out over a second; nothing stays behind */
+.glow-flash { animation: none; }
+.glow-flash .lt-glow-light { --glow: var(--glow-flash); opacity: 0; animation: lt-glow-flash 1400ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards; }
+/* screen motion off: no blink and no turning, only slow changes */
+.lt-stage.still .glow-flash .lt-glow-light { animation: lt-glow-flash-soft 1400ms ease-in-out forwards; }
+.lt-stage.still .glow-monitor .lt-glow-light { animation: none; }
+.lt-stage.still .glow-siren .lt-glow-light::before, .lt-stage.still .glow-siren .lt-glow-light::after { animation-duration: 4200ms; }
 .lt-world { position: absolute; inset: 0; transition: opacity 900ms var(--ease), filter 900ms var(--ease); will-change: transform; }
 .lt-stage.phase-out .lt-world, .lt-stage.phase-card .lt-world, .lt-stage.phase-reset .lt-world { opacity: 0; filter: blur(6px); }
 /* into a continuous scene: a breath short enough to finish, not a fade cut off halfway */
@@ -551,25 +616,90 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 /* ── title ── */
 .lt-title { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; outline: none; }
 .lt-title:focus-visible .lt-title-hint { color: var(--ink-soft); }
-.lt-title-name { font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--ts, 1)); letter-spacing: 0.8em; text-indent: 0.8em; font-weight: 300; opacity: 0; animation: lt-title 2.2s var(--ease) 200ms forwards; }
-.lt-title-sub {
-  margin-top: 22px; font-size: calc(var(--ui) * var(--ts, 1)); letter-spacing: 0.9em; text-indent: 0.9em; color: var(--ink-dim); opacity: 0;
-  /* uncovered left to right as the wind crosses (TITLE_WIND_AT) */
-  -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 58%); mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
-  -webkit-mask-size: 300% 100%; mask-size: 300% 100%; -webkit-mask-position: 100% 0; mask-position: 100% 0;
-  animation: lt-title 2.4s var(--ease) 2.6s forwards, lt-title-sweep 3s var(--ease) 2.6s forwards;
+/* the clock shop before the strike: each tick a faint 滴／答 where that clock is (TITLE_CLOCKS) */
+.lt-title-tick { position: absolute; transform: translate(-50%, -50%); pointer-events: none; color: var(--ink-dim); letter-spacing: 0.18em; opacity: 0; animation: lt-sfx 900ms var(--ease) both; }
+.lt-title-tick.dist-near { font-size: calc(clamp(1rem, 1.9vw, 1.3rem) * var(--ts, 1)); }
+.lt-title-tick.dist-mid { font-size: calc(clamp(0.9rem, 1.6vw, 1.15rem) * var(--ts, 1)); }
+.lt-title-tick.dist-far { font-size: calc(clamp(0.75rem, 1.2vw, 1rem) * var(--ts, 1)); opacity: 0; color: rgba(236, 230, 218, 0.28); }
+/* 退潮以後 left by the tide: the waterline (.lt-title-line) rises over it, then ebbs, back a little, then all the way.
+   Above the line the name is dry (and still drying: a little soft at first); below it, the same name under water,
+   dim and pushed about (#lt-ink). Both layers and the line keep the same keyframe stops. */
+.lt-ink-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.lt-title-ink { position: relative; display: flex; justify-content: center; }
+.lt-title-name { font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--ts, 1)); line-height: 1.4; letter-spacing: 0.8em; text-indent: 0.8em; font-weight: 300; }
+.lt-tide { position: relative; display: inline-block; text-indent: 0; }
+/* the masks tile the wave across (6em) and are 3 line-heights tall (4.2em); -0.4em: this box sits 0.4em right of the line's centre */
+.lt-tide-dry, .lt-tide-wet { -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x; -webkit-mask-size: 6em 4.2em; mask-size: 6em 4.2em; }
+.lt-tide-dry { display: inline-block; opacity: 0; -webkit-mask-image: var(--wave-dry); mask-image: var(--wave-dry); }
+/* under water: the name bleeding like ink in it, pushed about, soft, a cloud of its own colour around each stroke;
+   its box reaches 0.3em past the name so the bleed is not cut off (its mask positions are 0.3em lower to match) */
+.lt-tide-wet { position: absolute; inset: -0.3em; padding: 0.3em; opacity: 0; filter: url(#lt-ink) blur(3.2px); color: rgba(160, 178, 190, 0.85);
+  text-shadow: 0 0 0.12em rgba(150, 172, 186, 0.55), 0 0.04em 0.3em rgba(120, 142, 156, 0.45); -webkit-mask-image: var(--wave-wet); mask-image: var(--wave-wet); }
+.lt-title.go .lt-tide-dry { animation: lt-tide-dry var(--title-tide-ms) ease-in-out var(--title-tide) both, lt-tide-dry-show var(--title-tide-ms) linear var(--title-tide) both; }
+.lt-title.go .lt-tide-wet { animation: lt-tide-wet var(--title-tide-ms) ease-in-out var(--title-tide) both, lt-tide-wet-show var(--title-tide-ms) linear var(--title-tide) both; }
+/* the strike: a point in the middle (::after), and from it the water's line opening out both ways, thinning at its ends */
+.lt-title-line {
+  position: absolute; top: 50%; left: 50%; width: min(88vw, 1100px); height: 0.8em; margin-top: -0.4em; transform: translateX(-50%); pointer-events: none; opacity: 0;
+  font-size: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--ts, 1));
 }
-/* 灰潮鎮 on water: a ring opens under it at each step (TITLE_STEPS), flattened like a surface seen from the side. */
-.lt-title-water { position: relative; }
-.lt-title-drop {
-  position: absolute; top: 100%; width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%;
-  border: 1px solid rgba(236, 230, 218, 0.26); opacity: 0; pointer-events: none; animation: lt-title-ripple 2000ms var(--ease) forwards;
+/* the water's line: the same irregular wave as the edge on the name (--wave-line, 6em a period), soft, a faint glow
+   like light on water; it fades at its ends and thins where it crosses the name, so it never strikes the words out */
+.lt-title-line::before {
+  content: ''; position: absolute; inset: 0; clip-path: inset(0 50% 0 50%);
+  background: var(--wave-line) repeat-x; background-size: 6em 0.8em; background-position: 50% 0;
+  filter: blur(0.4px) drop-shadow(0 0 3px rgba(190, 210, 220, 0.35));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, rgba(0, 0, 0, 0.4) 34%, rgba(0, 0, 0, 0.4) 66%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, rgba(0, 0, 0, 0.4) 34%, rgba(0, 0, 0, 0.4) 66%, #000 78%, transparent);
 }
-.lt-title-drop.after { border-color: rgba(236, 230, 218, 0.14); }
-/* before the first tap: only the headphones line, asking for one */
-.lt-title.gate .lt-title-hint { animation: lt-title 1.6s var(--ease) 0.2s forwards, lt-breathe 4s ease-in-out 1.8s infinite; }
-.lt-title-hint { position: absolute; bottom: 18vh; font-size: calc(var(--ui) * var(--ts, 1)); letter-spacing: 0.5em; text-indent: 0.5em; color: var(--ink-dim); opacity: 0; animation: lt-title 1.6s var(--ease) 4.8s forwards, lt-breathe 4s ease-in-out 6.4s infinite; line-height: 2.4; }
-.lt-title-meta { position: absolute; bottom: 9vh; padding: 0 16px; font-size: calc(var(--ui-small) * var(--ts, 1)); letter-spacing: 0.4em; color: var(--ink-dim); opacity: 0; animation: lt-title 1.6s var(--ease) 5.2s forwards; }
+.lt-title-line::after { content: ''; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--ink); }
+.lt-title.go .lt-title-line { animation: lt-title-line var(--title-line-life) ease-in-out var(--title-ding) forwards, lt-tide-line var(--title-tide-ms) ease-in-out var(--title-tide) forwards; }
+.lt-title.go .lt-title-line::after { animation: lt-point-out 700ms ease-out var(--title-tide) forwards; }
+.lt-title.go .lt-title-line::before { animation: lt-title-open var(--title-line-ms) cubic-bezier(0.3, 0.6, 0.3, 1) calc(var(--title-ding) + 150ms) forwards, lt-tide-drift var(--title-tide-ms) ease-in-out var(--title-tide) forwards; }
+/* the letter in braille (不要回來, always: the letter never changes), spread under the name like an embossed rule, only
+   the raised dots; a fingertip brightens each character's in turn. Under it, how she reads it now (COVER, .cover-*). */
+.lt-letter { display: flex; justify-content: space-between; gap: 1.2em; width: max-content; min-width: calc(clamp(2.2rem, 6vw, 3.6rem) * var(--ts, 1) * 5.4); max-width: calc(100vw - 32px); margin-top: 30px; font-size: calc(var(--ui) * var(--ts, 1)); opacity: 0; }
+.lt-title.go .lt-letter { animation: lt-title 1.6s var(--ease) var(--title-letter) forwards; }
+.lt-letter-cells { display: flex; gap: 0.5em; }
+.lt-braille { display: grid; grid-template-columns: repeat(2, 0.27em); grid-template-rows: repeat(3, 0.27em); grid-auto-flow: column; gap: 0.2em; --rest: 0.6; }
+.lt-braille i { border-radius: 50%; }
+.lt-braille i.up { background: var(--ink-soft); opacity: var(--rest); }
+.lt-title.go .lt-braille i.up { animation: lt-touch 1000ms ease-out var(--at) both; }
+.lt-letter-line { margin-top: 1.2em; padding: 0 16px; font-size: calc(var(--ui) * 1.05 * var(--ts, 1)); letter-spacing: 0.6em; text-indent: 0.6em; color: var(--ink-dim); opacity: 0; }
+.lt-title.go .lt-letter-line { animation: lt-letter-char 1.6s var(--ease) var(--title-line) both; }
+/* print: the cold type the phone reads out */
+.cover-letter .lt-letter-line, .cover-looped .lt-letter-line { font-family: var(--furniture); }
+/* 知夏's pencil: grey, a little lighter in hand */
+.cover-pencil .lt-letter-line, .cover-choice .lt-letter-line { color: rgba(214, 211, 204, 0.66); letter-spacing: 0.45em; text-indent: 0.45em; }
+/* A: quiet, further off */
+.cover-a .lt-tide { opacity: 0.66; }
+/* C: her own, clear and firm */
+.cover-c .lt-tide-dry { text-shadow: 0 0 1px rgba(236, 230, 218, 0.9); }
+.cover-c .lt-letter-line { color: var(--ink); text-shadow: 0 0 0.6px rgba(236, 230, 218, 0.8); }
+/* come apart: the same words in three bands, the lower two pushed off line; still, never flickering */
+.lt-shards { position: relative; display: inline-block; --shift: 0.06em; }
+.lt-shard { display: block; clip-path: inset(0 0 65% 0); }
+.lt-shard + .lt-shard { position: absolute; inset: 0; }
+.lt-shard:nth-child(2) { clip-path: inset(36% 0 33% 0); transform: translateX(var(--shift)); }
+.lt-shard:nth-child(3) { clip-path: inset(68% 0 0 0); transform: translateX(calc(var(--shift) * -0.7)); }
+.cover-looped .lt-title-name .lt-shards { --shift: 0.035em; }
+.cover-looped .lt-letter-line .lt-shards { --shift: 0.14em; }
+.cover-b .lt-title-name .lt-shards { --shift: 0.1em; }
+.cover-b .lt-letter-line .lt-shards { --shift: 0.2em; }
+.cover-b .lt-shard:nth-child(2) { opacity: 0.75; }
+/* before the first tap: the notice, then the line asking for one */
+.lt-notice {
+  max-width: min(30em, 100%); padding: 0 24px; text-align: left; font-size: calc(var(--ui) * var(--ts, 1)); line-height: 2;
+  letter-spacing: 0.08em; color: var(--ink-soft); opacity: 0; animation: lt-title 1.6s var(--ease) 0.2s forwards;
+}
+.lt-notice p { margin: 0 0 1.1em; }
+.lt-notice p:first-child { color: var(--ink); }
+/* a big font must still reach the line asking for the tap: the notice and that line flow together and scroll */
+.lt-title.gate { justify-content: safe center; overflow-y: auto; padding: 6vh 0; }
+.lt-title.gate .lt-title-hint { position: static; margin-top: 6vh; animation: lt-title 1.6s var(--ease) 1.4s forwards, lt-breathe 4s ease-in-out 3s infinite; }
+.lt-title-hint { position: absolute; bottom: 18vh; font-size: calc(var(--ui) * var(--ts, 1)); letter-spacing: 0.5em; text-indent: 0.5em; color: var(--ink-dim); opacity: 0; line-height: 2.4; }
+.lt-title.go .lt-title-hint { animation: lt-title 1.6s var(--ease) var(--title-hint) forwards, lt-breathe 4s ease-in-out calc(var(--title-hint) + 1.6s) infinite; }
+.lt-title-meta { position: absolute; bottom: 9vh; padding: 0 16px; font-size: calc(var(--ui-small) * var(--ts, 1)); letter-spacing: 0.4em; color: var(--ink-dim); opacity: 0; }
+.lt-title.go .lt-title-meta { animation: lt-title 1.6s var(--ease) calc(var(--title-hint) + 400ms) forwards; }
 
 .lt-ending { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 0 24px; }
 .lt-ending > * { opacity: 0; animation: lt-title 3s var(--ease) forwards; }
@@ -617,8 +747,19 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 @keyframes lt-pulse { 0% { transform: scale(1); } 40% { transform: scale(2.2); background: var(--ink); } 100% { transform: scale(1); } }
 @keyframes lt-kept { 0% { opacity: 1; } 30% { opacity: 1; transform: scale(1.01); filter: blur(0); } 100% { opacity: 0; transform: translate(28vw, 36vh) scale(0.3); filter: blur(4px); } }
 @keyframes lt-title { from { opacity: 0; filter: blur(8px); } to { opacity: 1; filter: blur(0); } }
-@keyframes lt-title-ripple { from { transform: scale(0.08, 0.03); opacity: 0.8; } to { transform: scale(2.4, 0.7); opacity: 0; } }
-@keyframes lt-title-sweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@keyframes lt-title-line { 0% { opacity: 0; } 3% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
+/* the tide, as fractions of the name's height: middle, up over it (22%), ebbing to 64%, back to 48%, out past it;
+   the masks (lt-tide-dry, lt-tide-wet) keep the same stops */
+@keyframes lt-point-out { to { opacity: 0; } }
+@keyframes lt-tide-line { 0% { top: 50%; } 22% { top: -20%; } 50% { top: 64%; } 64% { top: 48%; } 100% { top: 122%; } }
+@keyframes lt-tide-dry { 0% { -webkit-mask-position: calc(50% - 0.4em + 0em) -2.100em; mask-position: calc(50% - 0.4em + 0em) -2.100em; } 22% { -webkit-mask-position: calc(50% - 0.4em + -1.2em) -3.080em; mask-position: calc(50% - 0.4em + -1.2em) -3.080em; } 50% { -webkit-mask-position: calc(50% - 0.4em + -2.6em) -1.904em; mask-position: calc(50% - 0.4em + -2.6em) -1.904em; } 64% { -webkit-mask-position: calc(50% - 0.4em + -3.2em) -2.128em; mask-position: calc(50% - 0.4em + -3.2em) -2.128em; } 100% { -webkit-mask-position: calc(50% - 0.4em + -5em) -1.092em; mask-position: calc(50% - 0.4em + -5em) -1.092em; } }
+@keyframes lt-tide-dry-show { 0%, 22% { opacity: 0; filter: blur(1.5px); } 23% { opacity: 1; } 100% { opacity: 1; filter: blur(0); } }
+@keyframes lt-tide-wet { 0% { -webkit-mask-position: calc(50% - 0.4em + 0em) -0.400em; mask-position: calc(50% - 0.4em + 0em) -0.400em; } 22% { -webkit-mask-position: calc(50% - 0.4em + -1.2em) -1.380em; mask-position: calc(50% - 0.4em + -1.2em) -1.380em; } 50% { -webkit-mask-position: calc(50% - 0.4em + -2.6em) -0.204em; mask-position: calc(50% - 0.4em + -2.6em) -0.204em; } 64% { -webkit-mask-position: calc(50% - 0.4em + -3.2em) -0.428em; mask-position: calc(50% - 0.4em + -3.2em) -0.428em; } 100% { -webkit-mask-position: calc(50% - 0.4em + -5em) 0.608em; mask-position: calc(50% - 0.4em + -5em) 0.608em; } }
+@keyframes lt-tide-wet-show { 0% { opacity: 0; } 22%, 100% { opacity: 0.55; } }
+@keyframes lt-tide-drift { 0% { background-position: calc(50% + 0em) 0; } 22% { background-position: calc(50% + -1.2em) 0; } 50% { background-position: calc(50% + -2.6em) 0; } 64% { background-position: calc(50% + -3.2em) 0; } 100% { background-position: calc(50% + -5em) 0; } }
+@keyframes lt-title-open { to { clip-path: inset(0 0 0 0); } }
+@keyframes lt-letter-char { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+@keyframes lt-touch { 0% { opacity: var(--rest); } 25% { opacity: 1; background: var(--ink); } 100% { opacity: var(--rest); } }
 @keyframes lt-hint { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lt-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -2px); } 60% { transform: translate(-2px, 2px); } 80% { transform: translate(2px, -1px); } }
 @keyframes lt-shake-hard {
@@ -636,6 +777,10 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
   33% { transform: translate(calc(var(--sway) * -3px), calc(var(--sway) * 1.5px)) rotate(calc(var(--sway) * -0.15deg)); }
   66% { transform: translate(calc(var(--sway) * 2.5px), calc(var(--sway) * -1px)) rotate(calc(var(--sway) * 0.12deg)); }
 }
+@keyframes lt-glow-beep { 0% { opacity: var(--k); } 14% { opacity: calc(var(--k) * 1.35); } 100% { opacity: var(--k); } }
+@keyframes lt-glow-turn { 0%, 100% { opacity: 1; } 50% { opacity: 0.08; } }
+@keyframes lt-glow-flash { 0% { opacity: 0; } 7% { opacity: var(--k); } 100% { opacity: 0; } }
+@keyframes lt-glow-flash-soft { 0% { opacity: 0; } 30% { opacity: calc(var(--k) * 0.7); } 100% { opacity: 0; } }
 @keyframes lt-thump-a { 0%, 30%, 52%, 100% { transform: translateY(0); } 10% { transform: translateY(var(--jolt)); } 40% { transform: translateY(var(--dub)); } }
 @keyframes lt-thump-b { 0%, 30%, 52%, 100% { transform: translateY(0); } 10% { transform: translateY(var(--jolt)); } 40% { transform: translateY(var(--dub)); } }
 @keyframes lt-glow-a { 0% { opacity: var(--lo); } 12% { opacity: var(--hi); } 30% { opacity: var(--lo); } 42% { opacity: calc(var(--lo) + (var(--hi) - var(--lo)) * 0.6); } 100% { opacity: var(--lo); } }
@@ -646,12 +791,14 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
   /* panic still blurs the words, without the swimming; the heart's red holds steady instead of pulsing */
   .lt-text { animation: none !important; }
   .lt-heart.beat-0, .lt-heart.beat-1 { animation: none; opacity: calc((var(--lo) + var(--hi)) / 2); }
+  .glow-flash .lt-glow-light { animation: lt-glow-flash-soft 1400ms ease-in-out forwards; }
+  .glow-monitor .lt-glow-light { animation: none; }
+  .glow-siren .lt-glow-light::before, .glow-siren .lt-glow-light::after { animation-duration: 4200ms; }
   .lt-phrase { filter: none; }
   .lt-ripple { animation-duration: 1ms; }
   .lt-drop { animation: none; opacity: 1; }
   .lt-p.look-water::before, .lt-p.look-water::after { display: none; }
-  .lt-title-drop { display: none; }
-  .lt-title-sub { -webkit-mask-image: none; mask-image: none; }
+    .lt-title-name { -webkit-mask-image: none; mask-image: none; }
   .lt-line.kept { animation: lt-fade-in 1ms reverse forwards; }
 }
 
@@ -823,7 +970,8 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 .lt-title-finished { cursor: default; }
 /* Tapped: the title sinks back into the dark, quietly (TITLE_FADE_MS). */
 .lt-title.leaving { pointer-events: none; opacity: 0; filter: blur(6px); transition: opacity 0.85s var(--ease), filter 0.85s var(--ease); }
-.lt-title-choices { position: absolute; bottom: 17vh; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px; opacity: 0; animation: lt-title 1.6s var(--ease) 4.8s forwards; }
+.lt-title-choices { position: absolute; bottom: 17vh; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px; opacity: 0; }
+.lt-title.go .lt-title-choices { animation: lt-title 1.6s var(--ease) var(--title-hint) forwards; }
 .lt-title-choices .lt-opt { min-height: 44px; letter-spacing: 0.3em; }
 .lt-script-broken { max-width: 22em; padding: 0 16px; line-height: 2; letter-spacing: 0.2em; color: var(--ink-soft); text-align: center; }
 .lt-ending-heading { margin: 0; font-weight: inherit; outline: none; }

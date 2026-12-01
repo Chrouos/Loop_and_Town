@@ -567,6 +567,136 @@ scenes:
     expect(errors.join('\n')).toMatch(/未知心跳「racing」/);
     expect(errors.filter((error) => error.includes('未知震動強度'))).toHaveLength(2);
   });
+
+  it('lights stay where they were put: a flash goes out by itself, one of each kind, off or a new place puts them out', () => {
+    const { script, errors } = buildScript([{ name: 'g.yaml', source: `
+chapter: 1
+title: 光
+start: a
+scenes:
+  - id: a
+    time: "18:30"
+    place: 街上
+    beats:
+      - { glow: warm, at: left, dist: near }
+      - { glow: flash, at: right }
+      - { glow: siren, at: back, dist: far, for: 3 }
+      - narr: 太陽在左邊臉上，頭撞到的那一下還在。
+      - { glow: warm, at: front-left }
+      - narr: 我往前走了幾步。
+      - goto: b
+  - id: b
+    beats:
+      - narr: 同一刻，還在街上。
+      - glow: "off"
+      - narr: 天黑了。
+      - { glow: monitor, at: front }
+      - goto: c
+  - id: c
+    time: "19:00"
+    place: 別處
+    beats:
+      - narr: 外面。
+      - end: reset
+` }]);
+    expect(errors).toEqual([]);
+    const director = new Director(script, freshSave(), { audio: silentAudio(), vibrate: () => undefined, persist: () => undefined, wallNow: () => 0 }, { speed: 1 });
+    const run = (ms: number) => { for (let t = 0; t < ms; t += 50) director.tick(50); };
+    const kinds = () => director.view.glows.map((glow) => glow.kind).sort();
+    const until = (text: string) => { for (let i = 0; i < 800 && director.view.center?.text !== text; i++) run(50); };
+    enterScene(director, run);
+    run(300);
+    expect(kinds()).toEqual(['flash', 'siren', 'warm']);
+    expect(director.view.glows.find((glow) => glow.kind === 'warm')?.pos).toEqual({ dir: 'left', dist: 'near' });
+    run(1500);
+    expect(kinds()).toEqual(['siren', 'warm']);
+    until('我往前走了幾步。');
+    expect(director.view.glows).toEqual([expect.objectContaining({ kind: 'warm', pos: { dir: 'front-left', dist: 'mid' } })]);
+    until('同一刻，還在街上。');
+    expect(kinds()).toEqual(['warm']);
+    until('天黑了。');
+    expect(director.view.glows).toEqual([]);
+    until('外面。');
+    expect(director.view.glows).toEqual([]);
+  });
+
+  it('a place has its air: a scene that carries on keeps it, a new place without one is black, and it can change mid-scene', () => {
+    const { script, errors } = buildScript([{ name: 't.yaml', source: `
+chapter: 1
+title: 色調
+start: a
+scenes:
+  - id: a
+    time: "16:10"
+    place: 咖啡店
+    tone: warm
+    beats:
+      - narr: 咖啡機在噴氣。
+      - goto: b
+  - id: b
+    beats:
+      - narr: 同一刻，還在店裡。
+      - tone: dusk
+      - narr: 門一開，外面的風灌進來。
+      - goto: c
+  - id: c
+    time: "18:00"
+    place: 別處
+    beats:
+      - narr: 外面。
+      - tone: none
+      - narr: 什麼都沒有。
+      - end: reset
+` }]);
+    expect(errors).toEqual([]);
+    const director = new Director(script, freshSave(), { audio: silentAudio(), vibrate: () => undefined, persist: () => undefined, wallNow: () => 0 }, { speed: 1 });
+    const run = (ms: number) => { for (let t = 0; t < ms; t += 50) director.tick(50); };
+    const until = (text: string) => { for (let i = 0; i < 800 && director.view.center?.text !== text; i++) run(50); };
+    enterScene(director, run);
+    expect(director.view.tone?.kind).toBe('warm');
+    const warmKey = director.view.tone?.key;
+    until('同一刻，還在店裡。');
+    expect(director.view.tone?.key).toBe(warmKey);
+    until('門一開，外面的風灌進來。');
+    expect(director.view.tone?.kind).toBe('dusk');
+    until('外面。');
+    expect(director.view.tone).toBeNull();
+  });
+
+  it('rejects unknown tones', () => {
+    const { errors } = buildScript([{ name: 'x.yaml', source: `
+chapter: 1
+title: 錯
+start: a
+scenes:
+  - id: a
+    tone: neon
+    beats:
+      - tone: sepia
+      - end: reset
+` }]);
+    expect(errors.filter((error) => error.includes('未知色調'))).toHaveLength(2);
+  });
+
+  it('rejects unknown lights and a flash that is told to stay', () => {
+    const { errors } = buildScript([{ name: 'x.yaml', source: `
+chapter: 1
+title: 錯
+start: a
+scenes:
+  - id: a
+    beats:
+      - { glow: neon, at: left }
+      - { glow: flash, at: left, for: 2 }
+      - { glow: "off", at: left }
+      - { glow: warm, at: left, for: 0 }
+      - end: reset
+` }]);
+    expect(errors.join('\n')).toMatch(/未知光「neon」/);
+    expect(errors.join('\n')).toMatch(/glow: flash 一閃就退/);
+    expect(errors.join('\n')).toMatch(/glow: off 不用寫/);
+    expect(errors.join('\n')).toMatch(/for 必須是正秒數/);
+  });
 });
 
 describe('a jolt reaches the phone', () => {

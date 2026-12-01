@@ -78,11 +78,11 @@ describe('settings menu for a screen reader', () => {
     expect([...sections[1].querySelectorAll('[role="group"]')].map(nameOf)).toEqual(['字體大小']);
 
     const switches = [...dialog.querySelectorAll('[role="switch"]')];
-    expect(switches.map(nameOf)).toEqual(['聲音', '畫面晃動', '聲音來源', '震動', '手機讀屏念出來', '聽過的話自動放快', '選擇不倒數']);
+    expect(switches.map(nameOf)).toEqual(['聲音', '畫面晃動與閃光', '聲音來源', '震動', '手機讀屏念出來', '聽過的話自動放快', '選擇不倒數']);
     // 聽過的話自動放快 starts off: a heard line plays at its own pace until the player asks otherwise.
     // 選擇不倒數 starts off: a choice's countdown is part of the story unless the player takes it away.
     expect(switches.map((el) => el.getAttribute('aria-checked'))).toEqual(['true', 'true', 'true', 'true', 'true', 'false', 'false']);
-    const motion = switches.find((el) => nameOf(el) === '畫面晃動') as HTMLElement;
+    const motion = switches.find((el) => nameOf(el) === '畫面晃動與閃光') as HTMLElement;
     flushSync(() => motion.click());
     expect(game.director.settings.motion).toBe(false);
     expect(motion.getAttribute('aria-checked')).toBe('false');

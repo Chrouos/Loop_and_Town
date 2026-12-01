@@ -838,12 +838,12 @@ const BASE_SFX_RECIPES: Record<Exclude<SfxId, AmbientEventId | keyof typeof LIFE
   laugh_soft_adult: { play: (c) => softLaugh(c, 215) },
   laugh_soft_m: { play: maleChuckle },
   laugh_soft_adult_m: { play: maleChuckle },
-  // until the recording is decoded: three small sharp clicks
+  // Without a recording, one dry impact with the texture of paper against the slate.
   braille_stylus: {
     play(c) {
-      let end = c.t;
-      for (let i = 0; i < 3; i++) end = Math.max(end, c.t + i * 0.28 + SFX_RECIPES.relay_click.play({ ...c, t: c.t + i * 0.28, p: c.p * 1.4 }));
-      return end - c.t;
+      const body = nburst(c, c.out, c.t, { kind: 'pink', f: 480 * c.p, q: 0.8, t60: 0.075, level: 0.3 });
+      const paper = nburst(c, c.out, c.t, { kind: 'white', f: 1650 * c.p, q: 0.9, t60: 0.04, level: 0.1 });
+      return endOf(c, body, paper);
     },
   },
   // until the recording is decoded: a fingertip dragged slowly across paper, low and dry
@@ -1100,6 +1100,16 @@ const BASE_SFX_RECIPES: Record<Exclude<SfxId, AmbientEventId | keyof typeof LIFE
       for (let i = 0; i < n; i++) strikes.push([t + i * 1.5, 0.08]);
       const e1 = struck(c, d, f0, parts, strikes);
       const e2 = clickTrain(c, d, strikes.map(([s]) => [s, 0.12] as const), { f: 900, q: 1, t60: 0.02 });
+      return endOf(c, e1, e2);
+    },
+  },
+  clock_ding: {
+    play(c) {
+      const t = c.t;
+      const d = wetDry(c, 0.3);
+      const strikes = [[t, 0.08]] as const;
+      const e1 = struck(c, d, vary(523, 0.02) * c.p, [[1, 1, 2.6], [2.76, 0.45, 1.4], [5.4, 0.22, 0.8], [8.93, 0.08, 0.4]], strikes);
+      const e2 = clickTrain(c, d, [[t, 0.12]], { f: 900, q: 1, t60: 0.02 });
       return endOf(c, e1, e2);
     },
   },
@@ -2379,7 +2389,6 @@ const TRIM: Partial<Record<SfxId, number>> = {
   lighter: 2.877,
   tape_hiss: 1.3,
   spoon_stir: 3.793,
-  braille_stylus: 2.065,
   coffee_grind: 2.851,
   door_close: 0.367,
   glass_clink: 1.905,

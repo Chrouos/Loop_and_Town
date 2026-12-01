@@ -4,7 +4,7 @@ import { DIRECTIONS, DIRECTION_ANGLE, DISTANCES, SFX_SOURCE, type AmbienceId, ty
 import { phoneMatters, readable, TTS_MS_PER_CHAR } from '../audio/reader';
 import { BROADCAST_TIMES } from '../audio/broadcastClips';
 import { condRefs, evalCond, type CondContext } from '../script/conditions';
-import { CHAPTER_NUMERALS, SPEAKER_LABELS, TENSION_MAX, type Beat, type Chapter, type Cond, type ChoiceOption, type EndKind, type DazeLevel, type GameScript, type HeartLevel, type Lesson, type LineBeat, type NoiseLevel, type LineKind, type Pos, type Scene, type ShakeLevel, type SneakLeg } from '../script/types';
+import { CHAPTER_NUMERALS, SPEAKER_LABELS, TENSION_MAX, type Beat, type Chapter, type Cond, type ChoiceOption, type EndKind, type DazeLevel, type GameScript, type GlowKind, type Tone, type HeartLevel, type Lesson, type LineBeat, type NoiseLevel, type LineKind, type Pos, type Scene, type ShakeLevel, type SneakLeg } from '../script/types';
 import { driftClock, heardClock, planClock, type ClockPlan } from './clock';
 import { HEARD_SCALE, heardTiming, lineTiming, paceBreath, pacedSpeed, readingMs, talkHoldMs, voicedTiming, type LineTiming, type TextSpeed, type Phrase } from './text';
 import { lineId } from '../script/parse';
@@ -25,6 +25,8 @@ const ENDING_MARK_MS = 2000;
 const RESET_MS = 6500;
 export const ECHO_MS = 4800;
 const SFX_TEXT_MS = 2600;
+/** A flash behind her eyes: up in a blink, gone in about a second (matches .lt-glow.glow-flash in game.css). */
+export const FLASH_MS = 1400;
 const LIFE_CHECK_MS = 1000;
 /** Longest the stage may sit empty before the world fills it a little (unless hushed or silent by design). */
 const LIFE_EMPTY_MS = 3500;
@@ -178,6 +180,10 @@ export type View = {
   heart: { level: Exclude<HeartLevel, 'off'>; glow: number; ms: number; beat: number } | null;
   /** Pain or shock: the stage blurs and the world goes muffled. */
   daze: Exclude<DazeLevel, 'off'> | null;
+  /** Light on the screen, placed like a sound: her body or her memory, never what she sees (docs/design.md §10.3). */
+  glows: Glow[];
+  /** The air of the place, at the edges of the whole screen (a new key each time it changes, so the old one fades out). */
+  tone: { key: number; kind: Tone } | null;
   /** Panic: the background floods in around the centre line. */
   noise: { level: Exclude<NoiseLevel, 'off'>; speed: number; loud: number } | null;
   /** Hidden tension band (0 calm … 3 panic): words lose their edges, the background crowds in. */
@@ -193,6 +199,9 @@ export type View = {
 
 
 export type TensionBand = 0 | 1 | 2 | 3;
+
+/** `until`: when it goes out by itself (a flash always does); unset, it stays until `glow: off` or a new time or place. */
+export type Glow = { key: number; kind: GlowKind; pos: Pos; until?: number };
 
 export type InteractView =
   | { type: 'touch'; key: number; cells: string[]; style: 'braille' | 'groove' | 'engrave'; prompt?: string }
@@ -1201,6 +1210,9 @@ export class Director {
     this.setClock(scene.time ?? this.view.clock);
     this.view.place = scene.place ?? this.view.place;
     this.view.focus = 'main';
+    // A scene that carries straight on keeps the air it had; anywhere else without a tone of its own is black.
+    if (scene.tone !== undefined) this.setTone(scene.tone);
+    else if (scene.time || scene.place) this.setTone('none');
     // Somewhere new, a little later: the body comes down a notch on its own.
     if ((scene.time || scene.place) && !resumeWait) this.addTension(TENSION_AUTO.newPlace, true);
     this.syncTension();
@@ -1236,7 +1248,8 @@ export class Director {
   private clearScene(keepHeart = false): void {
     this.view.recall = null;
     this.view.interact = null;
-    if (!keepHeart) { this.setHeart('off'); this.pace = 0; }
+    // Light belongs to the place and the moment: a scene that carries straight on keeps it, like her heart.
+    if (!keepHeart) { this.setHeart('off'); this.pace = 0; this.view.glows = []; }
     this.setDaze('off');
     this.setNoise('off');
     // Leaving a live scene, the last line lingers as an echo so it fades out with the world instead of blinking off.
@@ -1273,11 +1286,13 @@ export class Director {
   private endLoop(kind: EndKind): void {
     this.view.skipping = false;
     this.clearScene();
+    this.setTone('none');
     this.heartAsked = 'off';
     this.stopHeart();
     if (kind === 'ending_a' || kind === 'ending_c') {
       const letter = kind === 'ending_a' ? 'a' : 'c';
       if (!this.save.endings.includes(letter)) this.save.endings.push(letter);
+      this.save.lastEnding = letter;
       this.save.finished = true;
       this.save.scene = null;
       delete this.save.entry;
@@ -1296,6 +1311,7 @@ export class Director {
     // The first time this day ends in B, the reset card says so, faintly, for a moment.
     const firstB = kind === 'ending_b' && !this.save.endings.includes('b');
     if (firstB) this.save.endings.push('b');
+    if (kind === 'ending_b') this.save.lastEnding = 'b';
     // 00:00 Hard Reset: decide the next chapter from what the player actually learned this loop.
     const chapter = this.chapter(this.save.chapter);
     const ctx = this.condContext();
@@ -1410,6 +1426,7 @@ export class Director {
     if (periph.length !== this.view.periph.length) { this.view.periph = periph; changed = true; }
     if (this.view.echo && this.view.echo.until <= t) { this.view.echo = null; changed = true; }
     if (this.view.ripples.length > 12) { this.view.ripples = this.view.ripples.slice(-12); changed = true; }
+    if (this.view.glows.some((glow) => glow.until !== undefined && glow.until <= t)) { this.view.glows = this.view.glows.filter((glow) => glow.until === undefined || glow.until > t); changed = true; }
     if (changed) this.bump();
   }
 
@@ -1475,6 +1492,8 @@ export class Director {
       case 'heart': this.setHeart(beat.level); run.busyUntil = t; return;
       case 'pace': this.pace = beat.delta; run.busyUntil = t; return;
       case 'daze': this.setDaze(beat.level); run.busyUntil = t; return;
+      case 'glow': this.setGlow(beat, t); run.busyUntil = t; return;
+      case 'tone': this.setTone(beat.tone); run.busyUntil = t; this.bump(); return;
       case 'noise': this.setNoise(beat.level, beat.speed, beat.loud, beat.with); run.busyUntil = t; return;
       case 'tension': this.addTension(beat.delta); run.busyUntil = t; return;
       case 'clock': this.setClock(beat.time); run.busyUntil = t; this.bump(); return;
@@ -2148,6 +2167,27 @@ export class Director {
     this.bump();
   }
 
+  private setTone(tone: Tone | 'none'): void {
+    const kind = tone === 'none' ? null : tone;
+    if ((this.view.tone?.kind ?? null) === kind) return;
+    this.view.tone = kind ? { key: this.keyCounter++, kind } : null;
+  }
+
+  private setGlow(beat: Extract<Beat, { k: 'glow' }>, t: number): void {
+    if (beat.kind === 'off') {
+      if (!this.view.glows.length) return;
+      this.view.glows = [];
+    } else {
+      // Fast-forwarding, a flash would only blink past.
+      if (beat.kind === 'flash' && this.view.skipping) return;
+      const until = beat.kind === 'flash' ? t + FLASH_MS : beat.seconds !== undefined ? t + beat.seconds * 1000 : undefined;
+      // One light of each kind: a second `warm` moves it (a new key, so it fades in where it is now).
+      const kept = beat.kind === 'flash' ? this.view.glows : this.view.glows.filter((glow) => glow.kind !== beat.kind);
+      this.view.glows = [...kept, { key: this.keyCounter++, kind: beat.kind, pos: beat.pos, ...(until !== undefined ? { until } : {}) }];
+    }
+    this.bump();
+  }
+
   /** Panic: on top of the scene's usual background, extra beats of it keep coming, closer together and louder. */
   private setNoise(level: NoiseLevel, speed?: number, loud?: number, extra?: LifeEvent[]): void {
     const gen = ++this.noiseGen;
@@ -2205,7 +2245,7 @@ export class Director {
   private emptyView(): View {
     return {
       phase: 'idle', brief: false, t: 0, center: null, teach: null, echo: null, away: null, periph: [], ripples: [], choice: null, focus: null, shiftingTo: null,
-      waiting: null, clockMark: 0, keep: null, recall: null, interact: null, memoryCount: this.save.memories.length, shake: 0, shakeLevel: 'light', heart: null, daze: null, noise: null, tension: 0, chapterKey: this.save.chapter, loop: this.save.loop,
+      waiting: null, clockMark: 0, keep: null, recall: null, interact: null, memoryCount: this.save.memories.length, shake: 0, shakeLevel: 'light', heart: null, daze: null, glows: [], tone: null, noise: null, tension: 0, chapterKey: this.save.chapter, loop: this.save.loop,
       saveProblem: null, skipping: false,
     };
   }

@@ -11,6 +11,7 @@ import { TEXT_CPS_MAX, TEXT_CPS_MIN, type TextSpeed } from './engine/text';
 import { loadGameScript } from './script/load';
 import { CHAPTER_NUMERALS } from './script/types';
 import { arrowsBetween, CONTROL, inertProps, Stage, unstop, useModal } from './ui/Stage';
+import { COVER, coverState } from './ui/cover';
 import { placeOf } from './ui/geometry';
 import './ui/game.css';
 
@@ -20,14 +21,69 @@ type VolumeKey = (typeof VOLUME_CONTROLS)[number][0];
 const CURSOR_REST_MS = 3000;
 const HINT_KEY = 'listening-town-cue-hint';
 const TITLE_FADE_MS = 900;
-/** The title surfacing: someone walks past on water, right to left, a drop and a ripple at each step (ms after it starts). */
-const TITLE_STEPS: { at: number; x: string; pos: SpatialPos; gain: number }[] = [
-  { at: 500, x: '84%', pos: { dir: 'right', dist: 'mid' }, gain: 0.6 },
-  { at: 1100, x: '50%', pos: { dir: 'center', dist: 'near' }, gain: 0.8 },
-  { at: 1700, x: '16%', pos: { dir: 'left', dist: 'mid' }, gain: 0.6 },
+/**
+ * The title surfacing, in the clock shop: one clock, then two, four, eight, sixteen, each somewhere else in the room
+ * on its own beat; they stop, a strike (TITLE_DING), and a drop falls and 灰潮鎮 spreads out like ink in water.
+ */
+/** Where each clock hangs: scattered over the room (x right, y back, -1..1), not on the eight directions or a ring.
+ *  The first is plainly off to the left, so the one clock alone already has a place. */
+const TITLE_CLOCKS: { x: number; y: number; pos: SpatialPos; angle: number; radius: number }[] = (() => {
+  let seed = 11;
+  const next = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const spots: [number, number][] = [[-0.62, 0.08]];
+  while (spots.length < 16) {
+    const spot: [number, number] = [next() * 0.92, next() * 0.86];
+    // Not on top of the middle (where the name comes up), nor right beside another clock.
+    if (Math.hypot(spot[0], spot[1]) < 0.28 || spots.some(([x, y]) => Math.hypot(x - spot[0], y - spot[1]) < 0.3)) continue;
+    spots.push(spot);
+  }
+  return spots.map(([x, y]) => {
+    const far = Math.min(1, Math.hypot(x, y));
+    return { x, y, pos: { dir: 'front', dist: far < 0.5 ? 'near' : far < 0.8 ? 'mid' : 'far' }, angle: (Math.atan2(x, -y) * 180) / Math.PI, radius: 1 + far * 5 };
+  });
+})();
+const TITLE_BEAT = 800;
+/** Beat on which clock `n` starts: so 1, 2, 4, 8 and 16 are going on beats 0 to 4. */
+const clockJoins = (n: number) => (n === 0 ? 0 : Math.floor(Math.log2(n)) + 1);
+/** The clocks all stop on the sixth beat; a second of nothing, then the strike, and from it a point in the middle
+ *  stretches out both ways into a line, the water's surface, where the drop lands. */
+const TITLE_HUSH = TITLE_BEAT * 5;
+const TITLE_DING = TITLE_HUSH + 1000;
+const TITLE_LINE_MS = 1800;
+/** Then the tide: the line rises over where the name is, then ebbs (back a little, then all the way), and 退潮以後 is
+ *  left dry above it; below the waterline it is still under water. */
+const TITLE_TIDE_AT = TITLE_DING + 1500;
+const TITLE_TIDE_MS = 4200;
+/** Then 第七封信 and its braille under it, read by a fingertip left to right, one character at a time. */
+const TITLE_LETTER_AT = TITLE_TIDE_AT + TITLE_TIDE_MS - 400;
+const TITLE_READ_AT = TITLE_LETTER_AT + 500;
+const TITLE_READ_CHAR_MS = 600;
+/** Under the braille, once read through: how she reads it now (COVER). */
+const TITLE_LINE_AT = TITLE_READ_AT + 4 * TITLE_READ_CHAR_MS;
+const TITLE_HINT_AT = TITLE_LINE_AT + 1200;
+/** The title waits this long at most for its recordings, then goes on with whatever has come. */
+const TITLE_PRELOAD_MS = 2500;
+/** Every tick before the strike: each clock a little fast or slow, and somewhere else inside the beat. */
+const TITLE_TICKS: { at: number; clock: number; tock: boolean }[] = TITLE_CLOCKS.flatMap((_, clock) => {
+  const period = TITLE_BEAT * (1 + (((clock * 7) % 9) - 4) * 0.025);
+  const phase = clock === 0 ? 0 : ((clock * 0.618) % 1) * TITLE_BEAT;
+  const ticks = [];
+  for (let at = 150 + clockJoins(clock) * TITLE_BEAT + phase, n = 0; at < TITLE_HUSH - 60; at += period, n++) ticks.push({ at: Math.round(at), clock, tock: n % 2 === 1 });
+  return ticks;
+});
+const TITLE_SOUNDS: SfxId[] = ['clock_tick', 'clock_ding', 'wave', 'braille_read'];
+/** The letter, 不要回來, in Taiwanese braille: initial, rime, tone a character (要 has no initial), as dot numbers. */
+const LETTER_BRAILLE: { char: string; cells: number[][] }[] = [
+  { char: '不', cells: [[1, 3, 5], [3, 4], [5]] }, // ㄅ ㄨ ˋ
+  { char: '要', cells: [[2, 4, 6], [5]] }, // ㄧㄠ ˋ
+  { char: '回', cells: [[1, 2, 3, 5], [1, 2, 4, 6], [2]] }, // ㄏ ㄨㄟ ˊ
+  { char: '來', cells: [[1, 4], [2, 4, 5, 6], [2]] }, // ㄌ ㄞ ˊ
 ];
-/** Then 第七封信, uncovered left to right by a wind that comes round behind her from the left to the right. */
-const TITLE_WIND_AT = 2600;
+/** Where the fingertip is, character by character: on the paper in front of her, an arm's length off, moving a little
+ *  to the right with each one (degrees from straight ahead), never round past her ears. */
+const READ_ANGLES = [-21, -7, 7, 21];
+/** Each character its own stroke: a different take, a touch faster or slower. */
+const READ_RATES = [1, 0.94, 1.05, 0.97];
 // The mouse cursor hides over the stage after this long without moving, during play.
 const CURSOR_IDLE_MS = 3000;
 
@@ -228,6 +284,8 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
 
   // 聲音測試 from the menu: the same check of the headphones, then back to the menu where it was asked for.
   const [retest, setRetest] = useState(false);
+
+  const titlePreload = useCallback((ids: readonly SfxId[]) => audio.preload?.(ids) ?? Promise.resolve(), [audio]);
 
   const applySettings = useCallback(() => {
     const settings = director.settings;
@@ -458,6 +516,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
           awake={audio.ready}
           onWake={() => { void audio.unlock().then(applySettings); }}
           sound={(id, pos, opts) => audio.play(id, pos, opts)}
+          preload={titlePreload}
           onStart={() => { void begin(); }}
           onStartOver={() => { void begin('over'); }}
         />
@@ -586,20 +645,100 @@ type TitleProps = {
   awake: boolean;
   onWake: () => void;
   sound: (id: SfxId, pos: SpatialPos, opts?: SfxOpts) => void;
+  preload: (ids: readonly SfxId[]) => Promise<void>;
   onStart: () => void;
   onStartOver: () => void;
 };
 
-function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: TitleProps) {
+/** Before the first tap, every time the page opens: how to listen, what might be hard to take, and that it reads itself. */
+const NOTICE = [
+  '這是一個建議用聽的遊戲，請戴上耳機。',
+  '遊戲裡有突然的大聲響、很淡的閃光和畫面晃動，也有人受傷、死亡的情節。對光或聲音比較敏感的話，可以在右下角的選單關掉「畫面晃動與閃光」，或把音量調小。',
+  '對話預設自動進行，不需額外點擊，除了互動外，建議以此遊戲遊玩方式體驗最佳。',
+];
+
+/** Words that have come apart: three bands of the same text, the middle and bottom ones pushed off line (game.css);
+ *  only the first is read out. Still, never moving: nothing on the title flickers. */
+function Shards({ text, broken }: { text: string; broken: boolean }) {
+  if (!broken) return <>{text}</>;
+  return (
+    <span className="lt-shards">
+      <span className="lt-shard">{text}</span>
+      <span className="lt-shard" aria-hidden="true">{text}</span>
+      <span className="lt-shard" aria-hidden="true">{text}</span>
+    </span>
+  );
+}
+
+/**
+ * The water's edge, one irregular wave (three sines over WAVE_EM, so it tiles), drawn three ways in em units of the
+ * name: the waterline across the screen, and the masks that keep the name dry above it and under water below it.
+ * The name's line box is NAME_LINE_EM tall; the masks are 3 of those tall so the edge (up to ±0.24em) can travel
+ * past either end.
+ */
+const WAVE_EM = 6;
+const NAME_LINE_EM = 1.4;
+const waveAt = (x: number) => {
+  const t = (2 * Math.PI * x) / WAVE_EM;
+  return 0.13 * Math.sin(t + 0.4) + 0.06 * Math.sin(2 * t + 1.9) + 0.035 * Math.sin(3 * t + 4.1) + 0.015 * Math.sin(5 * t + 2.6);
+};
+const WAVE_XS = Array.from({ length: 49 }, (_, i) => (i * WAVE_EM) / 48);
+const edgeAt = (base: number) => WAVE_XS.map((x) => `${x.toFixed(3)},${(base + waveAt(x)).toFixed(3)}`);
+const svgUrl = (viewH: number, body: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${WAVE_EM} ${viewH}' preserveAspectRatio='none'>${body}</svg>`)}")`;
+const TITLE_WAVES = {
+  '--wave-line': svgUrl(0.8, `<polyline points='${edgeAt(0.4).join(' ')}' fill='none' stroke='rgba(236,230,218,0.5)' stroke-width='1.2' vector-effect='non-scaling-stroke'/>`),
+  // Dry: everything above an edge 2 line-heights down. Wet: everything below an edge 1 line-height down.
+  '--wave-dry': svgUrl(NAME_LINE_EM * 3, `<polygon points='0,0 ${WAVE_EM},0 ${edgeAt(NAME_LINE_EM * 2).reverse().join(' ')}' fill='black'/>`),
+  '--wave-wet': svgUrl(NAME_LINE_EM * 3, `<polygon points='0,${NAME_LINE_EM * 3} ${WAVE_EM},${NAME_LINE_EM * 3} ${edgeAt(NAME_LINE_EM).reverse().join(' ')}' fill='black'/>`),
+} as CSSProperties;
+
+/** The title's beats for game.css, so the drawing keeps time with the sound. */
+const TITLE_TIMING = {
+  ...TITLE_WAVES,
+  '--title-ding': `${TITLE_DING}ms`,
+  '--title-line-ms': `${TITLE_LINE_MS}ms`,
+  '--title-tide': `${TITLE_TIDE_AT}ms`,
+  '--title-tide-ms': `${TITLE_TIDE_MS}ms`,
+  '--title-line-life': `${TITLE_TIDE_AT - TITLE_DING + TITLE_TIDE_MS + 300}ms`,
+  '--title-letter': `${TITLE_LETTER_AT}ms`,
+  '--title-line': `${TITLE_LINE_AT}ms`,
+  '--title-hint': `${TITLE_HINT_AT}ms`,
+} as CSSProperties;
+
+function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartOver }: TitleProps) {
   const inProgress = save.started && !save.finished;
-  // Browsers keep sound shut until a tap, and the title is made of sound: before one, only the headphones line asks for it.
+  // Browsers keep sound shut until a tap, and the title is made of sound: before one, the notice asks for it.
   const [gate, setGate] = useState(!awake);
+  // The clocks keep time with each other, so they wait (briefly) until their recordings are all at hand.
+  const [go, setGo] = useState(false);
   useEffect(() => {
     if (gate) return;
-    const timers = TITLE_STEPS.map((step) => window.setTimeout(() => sound('drip', step.pos, { gain: step.gain }), step.at));
-    timers.push(window.setTimeout(() => sound('wind_gust', { dir: 'left', dist: 'mid' }, { gain: 0.7, to: { dir: 'right', dist: 'mid' } }), TITLE_WIND_AT));
+    let alive = true;
+    const timer = window.setTimeout(() => { if (alive) setGo(true); }, TITLE_PRELOAD_MS);
+    void preload(TITLE_SOUNDS).then(() => { if (alive) setGo(true); });
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [gate, preload]);
+  // Held in a ref: the parent passes a fresh callback each render, which must not restart the clocks.
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  useEffect(() => {
+    if (!go) return;
+    const sound = soundRef.current;
+    const at = (ms: number, play: () => void) => window.setTimeout(play, ms);
+    const timers = TITLE_TICKS.map((tick) => {
+      const clock = TITLE_CLOCKS[tick.clock];
+      return at(tick.at, () => sound('clock_tick', clock.pos, { gain: 0.5, angle: clock.angle, radius: clock.radius }));
+    });
+    timers.push(at(TITLE_DING, () => sound('clock_ding', { dir: 'front', dist: 'near' }, { gain: 1 })));
+    // The tide comes in over the name, and a smaller wave as it ebbs and comes back once.
+    timers.push(at(TITLE_TIDE_AT, () => sound('wave', { dir: 'front', dist: 'mid' }, { gain: 0.7, rate: 0.9 })));
+    timers.push(at(TITLE_TIDE_AT + TITLE_TIDE_MS * 0.5, () => sound('wave', { dir: 'front', dist: 'far' }, { gain: 0.4, rate: 0.85 })));
+    LETTER_BRAILLE.forEach((_, index) => timers.push(at(TITLE_READ_AT + index * TITLE_READ_CHAR_MS, () => (
+      sound('braille_read', { dir: 'front', dist: 'near' }, { gain: 0.5, angle: READ_ANGLES[index], radius: 1.6, variant: index, rate: READ_RATES[index] })
+    ))));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [gate, sound]);
+  }, [go]);
   const wake = () => { onWake(); setGate(false); };
   const chapter = CHAPTER_NUMERALS[save.chapter] ?? '';
   // The whole screen is the start button, and it has focus from the first frame: Enter or Space begins.
@@ -609,13 +748,44 @@ function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: Ti
   const [confirm, setConfirm] = useState(false);
   useEffect(() => { (save.finished && !gate ? firstChoice.current : ref.current)?.focus({ preventScroll: true }); }, [save.finished, gate]);
   useEffect(() => { if (confirm) confirmButton.current?.focus({ preventScroll: true }); }, [confirm]);
-  const water = (
-    <div className="lt-title-water">
-      <div className="lt-title-name">灰潮鎮</div>
-      {!gate && TITLE_STEPS.map((step) => [0, 240].map((later) => (
-        <span key={`${step.at}-${later}`} className={`lt-title-drop${later ? ' after' : ''}`} style={{ left: step.x, animationDelay: `${step.at + later}ms` }} aria-hidden="true" />
-      )))}
-    </div>
+  // Where she is: the name and the line under the braille take its look (COVER).
+  const state = coverState(save);
+  const look = COVER[state];
+  const cover = (
+    <>
+      <svg className="lt-ink-defs" aria-hidden="true" focusable="false">
+        <filter id="lt-ink" x="-20%" y="-40%" width="140%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      {go && TITLE_TICKS.map((tick) => {
+        const clock = TITLE_CLOCKS[tick.clock];
+        const at = { left: `calc(50% + ${clock.x.toFixed(3)} * min(46vw, 620px))`, top: `calc(50% + ${clock.y.toFixed(3)} * min(44vh, 420px))` };
+        return <span key={`${tick.clock}-${tick.at}`} className={`lt-title-tick dist-${clock.pos.dist}`} style={{ ...at, animationDelay: `${tick.at}ms` }} aria-hidden="true">{tick.tock ? '答' : '滴'}</span>;
+      })}
+      <div className="lt-title-ink">
+        <span className="lt-title-line" aria-hidden="true" />
+        <div className="lt-title-name">
+          <span className="lt-tide">
+            <span className="lt-tide-dry"><Shards text="退潮以後" broken={look.name === 'cracked' || look.name === 'shattered'} /></span>
+            <span className="lt-tide-wet" aria-hidden="true"><Shards text="退潮以後" broken={look.name === 'cracked' || look.name === 'shattered'} /></span>
+          </span>
+        </div>
+      </div>
+      <div className="lt-letter" aria-hidden="true">
+        {LETTER_BRAILLE.map((letter, index) => (
+          <div key={letter.char} className="lt-letter-cells" style={{ '--at': `${TITLE_READ_AT + index * TITLE_READ_CHAR_MS}ms` } as CSSProperties}>
+            {letter.cells.map((dots, cell) => (
+              <span key={cell} className="lt-braille">
+                {[1, 2, 3, 4, 5, 6].map((dot) => <i key={dot} className={dots.includes(dot) ? 'up' : undefined} />)}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="lt-letter-line"><Shards text={look.line} broken={look.look === 'broken' || look.look === 'shattered'} /></div>
+    </>
   );
   if (gate) {
     return (
@@ -632,7 +802,10 @@ function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: Ti
           if (!event.repeat) wake();
         }}
       >
-        <div className="lt-title-hint">建議戴上耳機遊玩<br />點一下繼續</div>
+        <div className="lt-notice">
+          {NOTICE.map((line) => <p key={line}>{line}</p>)}
+        </div>
+        <div className="lt-title-hint">點一下繼續</div>
       </div>
     );
   }
@@ -640,9 +813,8 @@ function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: Ti
   // After an ending a tap must not quietly forget everything: two ways back, and forgetting asks twice.
   if (save.finished) {
     return (
-      <div ref={ref} className={`lt-title lt-title-finished${leaving ? ' leaving' : ''}`} tabIndex={-1}>
-        {water}
-        <div className="lt-title-sub">第七封信</div>
+      <div ref={ref} className={`lt-title lt-title-finished cover-${state}${go ? ' go' : ''}${leaving ? ' leaving' : ''}`} style={TITLE_TIMING} tabIndex={-1}>
+        {cover}
         <div className="lt-title-choices">
           <button ref={firstChoice} type="button" className="lt-opt" onClick={onStart}>回到最終章的早上</button>
           {confirm
@@ -656,7 +828,8 @@ function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: Ti
   return (
     <div
       ref={ref}
-      className={`lt-title${leaving ? ' leaving' : ''}`}
+      className={`lt-title cover-${state}${go ? ' go' : ''}${leaving ? ' leaving' : ''}`}
+      style={TITLE_TIMING}
       role="button"
       tabIndex={0}
       aria-keyshortcuts="Enter Space"
@@ -667,12 +840,8 @@ function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: Ti
         if (!event.repeat) onStart();
       }}
     >
-      {water}
-      <div className="lt-title-sub">第七封信</div>
-      <div className="lt-title-hint">
-        建議戴上耳機遊玩<br />
-        {inProgress ? '點一下 繼續' : '點一下 開始'}
-      </div>
+      {cover}
+      <div className="lt-title-hint">{inProgress ? '點一下 繼續' : '點一下 開始'}</div>
       <div className="lt-title-meta">
         {inProgress ? (save.loop > 1 ? `${chapter}　第${toChineseNumber(save.loop)}次的十月三日` : chapter) : ''}
         {endings && `${inProgress ? '　·　' : ''}${endings}`}
@@ -789,7 +958,7 @@ function MemoryPanel({ director, onClose }: { director: Director; onClose: () =>
       <div className="lt-overlay-head" id="lt-memory-head" role="heading" aria-level={2} tabIndex={-1}>記憶</div>
       <div className="lt-panel">
         <div className="lt-count">{save.memories.length} ／ {MEMORY_CAPACITY}</div>
-        {save.memories.length === 0 && <div className="lt-empty">還沒有記住任何一句<br />長按一句話，就能把它記下來<br />以後或許用得上</div>}
+        {save.memories.length === 0 && <div className="lt-empty">還沒有記住任何一句<br />如果想要，長按一句話<br />以後或許用得上</div>}
         {[...save.memories].reverse().map((memory) => (
           <div className="lt-mem" key={memory.key}>
             <div className="lt-mem-body">
@@ -877,7 +1046,7 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
             <section className="lt-settings-section" aria-labelledby="lt-settings-display">
               <h2 id="lt-settings-display">顯示</h2>
               {fullscreenAvailable() && <Toggle label="全螢幕" on={full} onChange={setFullscreen} />}
-              <Toggle label="畫面晃動" on={settings.motion} onChange={(motion) => set({ motion })} />
+              <Toggle label="畫面晃動與閃光" on={settings.motion} onChange={(motion) => set({ motion })} />
               <Toggle label="聲音來源" on={settings.soundLabels} onChange={(soundLabels) => set({ soundLabels })} />
               <Options
                 label="字體大小"

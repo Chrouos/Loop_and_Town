@@ -5,6 +5,7 @@ import { interpolateClock, leanOf, placeLabel, type Box } from './geometry';
 import { DEFAULT_PROMPT, INTERACT_LESSON, Interaction, lastInput } from './Interactions';
 import type { Pos } from '../script/types';
 import { FONT_SIZES } from '../engine/save';
+import { Glow } from './Glow';
 import { Rain } from './Rain';
 import { gluePunctuation, type Phrase } from '../engine/text';
 
@@ -14,6 +15,7 @@ const NARROW_PX = 600;
 const MOVE_MS = 700;
 const LEAVE_MS = 420;
 const GONE_MS = 480;
+const NO_GLOWS: View['glows'] = [];
 /** How long the screen takes to clear after a daze (matches .lt-daze.clearing in game.css). */
 const DAZE_CLEAR_MS = 4100;
 // Lifts off from standstill and settles slowly: no kick on the first frame, and a slide stacked on one still
@@ -502,6 +504,7 @@ export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown,
   return (
     <div className={className} ref={root} style={{ ['--wound' as string]: (director.tension / 100).toFixed(2) }} {...inertProps(blocked)}>
       <Rain kind={view.phase === 'idle' || view.phase === 'ending' ? null : view.rain ?? null} centerKey={view.center?.key} still={!director.settings.motion} />
+      <Glow glows={view.phase === 'idle' || view.phase === 'ending' ? NO_GLOWS : view.glows} tone={view.phase === 'idle' || view.phase === 'ending' ? null : view.tone} />
       <div className={`lt-heart${beat}`} style={pulse?.glow} aria-hidden="true" />
       <div className="lt-world" {...inertProps(Boolean(view.recall || view.keep))}>
         <div className={`lt-daze${daze ? ` daze-${daze}` : ''}${dazeClearing ? ' clearing' : ''}`}>

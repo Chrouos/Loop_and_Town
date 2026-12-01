@@ -84,6 +84,8 @@ export type GameSave = {
   reached: string[];
   /** Set while replaying an earlier chapter from the chapter list: where (and on which loop of it) to return at midnight. */
   replay: { chapter: string; chLoop: number } | null;
+  /** The ending this run last reached (B included: she is still in the day); the title shows it. Gone with a new game. */
+  lastEnding?: 'a' | 'b' | 'c';
   /** Hidden tension 0–100: carried from chapter to chapter (it is one long day for her), eased a little each midnight. */
   tension: number;
   /** Lessons already given ('keep' = long-press a line, 'recall' = say a memory): each is taught once, then never again. */
@@ -240,6 +242,7 @@ function normalize(parsed: Partial<GameSave>): GameSave {
   save.scene = typeof parsed.scene === 'string' && parsed.scene ? parsed.scene : null;
   save.tension = level(parsed.tension);
   save.endings = strings(parsed.endings);
+  if (parsed.lastEnding !== 'a' && parsed.lastEnding !== 'b' && parsed.lastEnding !== 'c') delete save.lastEnding;
   save.seen = strings(parsed.seen);
   save.taught = strings(parsed.taught);
   save.heard = [...new Set(strings(parsed.heard))];

@@ -15,6 +15,21 @@ export type HeartLevel = (typeof HEART_LEVELS)[number];
 export const DAZE_LEVELS = ['off', 'light', 'heavy'] as const;
 export type DazeLevel = (typeof DAZE_LEVELS)[number];
 
+/**
+ * Light on the screen. She sees nothing, so nothing here is what is in front of her: `flash` is her own head (a blow,
+ * standing too fast, a migraine), `warm` / `cold` is what her skin feels from one side (sun, a stove, air conditioning),
+ * and the rest are colours she remembers seeing before she went blind, painted back in by a sound (docs/design.md §10.3).
+ */
+export const GLOW_KINDS = ['flash', 'warm', 'cold', 'siren', 'monitor', 'redlamp'] as const;
+export type GlowKind = (typeof GLOW_KINDS)[number];
+
+/**
+ * The air of a place, faint at the edges of the whole screen for a whole scene: what her skin and ears tell her about
+ * where she is (cold or warm, dry or damp, open or shut in, day or night), not anything she sees (docs/design.md §10.4).
+ */
+export const TONES = ['chill', 'morning', 'afternoon', 'dusk', 'warm', 'wood', 'sterile', 'dust', 'wet', 'night'] as const;
+export type Tone = (typeof TONES)[number];
+
 export const NOISE_LEVELS = ['off', 'light', 'heavy'] as const;
 export type NoiseLevel = (typeof NOISE_LEVELS)[number];
 /** Hidden tension, 0–100, carried across chapters: how wound up her body is from what has happened so far. */
@@ -92,6 +107,11 @@ export type Beat =
    *  until changed or the scene ends; 0 = back to theirs. */
   | { k: 'pace'; delta: number }
   | { k: 'daze'; level: DazeLevel }
+  /** `flash` comes and goes by itself; any other light stays (one of each kind) for `seconds`, or until `off` or a new
+   *  time or place. `off` puts every light out. */
+  | { k: 'glow'; kind: GlowKind | 'off'; pos: Pos; seconds?: number }
+  /** The air changes in the middle of a scene (the afternoon goes by, a door opens onto the street); `none` = black. */
+  | { k: 'tone'; tone: Tone | 'none' }
   /** Panic: the noise around her comes faster and louder until it crowds the voice she is trying to hear. */
   | { k: 'noise'; level: NoiseLevel; speed?: number; loud?: number; with?: LifeEvent[] }
   /** What just happened winds her up (+) or lets her breathe (−); see Director TENSION_BANDS. */
@@ -125,6 +145,8 @@ export type Scene = {
   place?: string;
   /** `landmarks`: where this scene puts a place's fixed sources (`ambience: [{ id, at: { tower: front-left } }]`). */
   ambience?: AmbienceList;
+  /** The air of the place; unset, a scene that carries straight on keeps the last one and anywhere else is black. */
+  tone?: Tone | 'none';
   cast: Record<string, Pos>;
   beats: Beat[];
   threads: Record<string, Beat[]>;
