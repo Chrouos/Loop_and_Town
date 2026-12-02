@@ -20,12 +20,16 @@ function useFading<T extends { key: number }>(items: T[], outMs: number): Shown<
   const [shown, setShown] = useState<Shown<T>[]>(() => items.map((item) => ({ item, out: false })));
   const [seen, setSeen] = useState(items);
   if (seen !== items) {
-    const live = new Set(items.map((item) => item.key));
+    const live = new Map(items.map((item) => [item.key, item]));
     const known = new Set(shown.map((entry) => entry.item.key));
     const now = performance.now();
     setSeen(items);
     setShown([
-      ...shown.map((entry) => live.has(entry.item.key) || entry.out ? entry : { ...entry, out: true, outAt: now }),
+      ...shown.map((entry) => {
+        const item = live.get(entry.item.key);
+        if (item) return item === entry.item ? entry : { item, out: false };
+        return entry.out ? entry : { ...entry, out: true, outAt: now };
+      }),
       ...items.filter((item) => !known.has(item.key)).map((item) => ({ item, out: false })),
     ]);
   }
@@ -60,7 +64,7 @@ export function Glow({ glows, tone, look, daze }: { glows: GlowItem[]; tone: Vie
             const at = glow.pos.dir === 'center' ? { left: '50%', top: '50%' } : placeOf(glow.pos);
             // Three layers keep fade-in, fade-out, and the pulse from competing for opacity.
             return (
-              <div key={glow.key} className={`lt-glow glow-${glow.kind} dist-${glow.pos.dist}${glow.pos.dir === 'center' ? ' around' : ''}`} style={{ left: at.left, top: at.top }}>
+              <div key={glow.key} className={`lt-glow glow-${glow.kind} dist-${glow.pos.dist}${glow.pos.dir === 'center' ? ' around' : ''}${glow.until !== undefined ? ' timed' : ''}`} style={{ left: at.left, top: at.top }}>
                 <div className={`lt-glow-fade${out ? ' out' : ''}`}><div className="lt-glow-light" /></div>
               </div>
             );

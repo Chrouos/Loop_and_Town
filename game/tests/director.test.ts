@@ -607,11 +607,12 @@ scenes:
     enterScene(director, run);
     run(300);
     expect(kinds()).toEqual(['flash', 'siren', 'warm']);
-    expect(director.view.glows.find((glow) => glow.kind === 'warm')?.pos).toEqual({ dir: 'left', dist: 'near' });
+    const sun = director.view.glows.find((glow) => glow.kind === 'warm')!;
+    expect(sun.pos).toEqual({ dir: 'left', dist: 'near' });
     run(1500);
     expect(kinds()).toEqual(['siren', 'warm']);
     until('我往前走了幾步。');
-    expect(director.view.glows).toEqual([expect.objectContaining({ kind: 'warm', pos: { dir: 'front-left', dist: 'mid' } })]);
+    expect(director.view.glows).toEqual([expect.objectContaining({ key: sun.key, kind: 'warm', pos: { dir: 'front-left', dist: 'mid' } })]);
     until('同一刻，還在街上。');
     expect(kinds()).toEqual(['warm']);
     until('天黑了。');

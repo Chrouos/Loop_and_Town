@@ -2214,9 +2214,10 @@ export class Director {
       // Fast-forwarding, a flash would only blink past.
       if (beat.kind === 'flash' && this.view.skipping) return;
       const until = beat.kind === 'flash' ? t + FLASH_MS : beat.seconds !== undefined ? t + beat.seconds * 1000 : undefined;
-      // One light of each kind: a second `warm` moves it (a new key, so it fades in where it is now).
+      // Keep the same light when it moves, so its position can ease toward the new spot.
+      const existing = beat.kind === 'flash' ? undefined : this.view.glows.find((glow) => glow.kind === beat.kind);
       const kept = beat.kind === 'flash' ? this.view.glows : this.view.glows.filter((glow) => glow.kind !== beat.kind);
-      this.view.glows = [...kept, { key: this.keyCounter++, kind: beat.kind, pos: beat.pos, ...(until !== undefined ? { until } : {}) }];
+      this.view.glows = [...kept, { key: existing?.key ?? this.keyCounter++, kind: beat.kind, pos: beat.pos, ...(until !== undefined ? { until } : {}) }];
     }
     this.bump();
   }

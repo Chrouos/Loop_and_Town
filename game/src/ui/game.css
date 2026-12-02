@@ -161,6 +161,10 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 .tone-night { --tone: var(--tone-night); }
 /* --size: how much of the screen it reaches over; --k: how strong it is. Near is bigger and brighter, like a near sound. */
 .lt-glow { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); --size: 92vmin; --k: 0.8; animation: lt-fade-in 2600ms var(--ease) both; }
+@media (prefers-reduced-motion: no-preference) {
+  .lt-stage:not(.still) .lt-glow { transition: left 1600ms var(--ease), top 1600ms var(--ease), width 1600ms var(--ease), height 1600ms var(--ease); }
+  .lt-stage:not(.still) .lt-glow-light { transition: opacity 1600ms var(--ease); }
+}
 .lt-glow.dist-near { --size: 120vmin; --k: 1; }
 .lt-glow.dist-far { --size: 66vmin; --k: 0.55; }
 .lt-glow.around { --size: 170vmax; }
@@ -170,6 +174,7 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 .lt-glow-light { opacity: var(--k); background: radial-gradient(closest-side, var(--glow) 0%, transparent 100%); }
 .glow-warm { --glow: var(--glow-warm); }
 .glow-cold { --glow: var(--glow-cold); }
+.lt-glow.timed:is(.glow-warm, .glow-cold) { animation-duration: 650ms; }
 .glow-redlamp { --glow: var(--glow-red); }
 .glow-monitor { --glow: var(--glow-green); }
 .glow-monitor .lt-glow-light { animation: lt-glow-beep 1100ms ease-out infinite; }

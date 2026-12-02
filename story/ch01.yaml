@@ -117,6 +117,7 @@ scenes:
       - pause: 2
       - narr: 折起來的手杖橫在腿上。我用拇指一節一節摸它的接頭，摸到最後一節，再從頭摸回來。
       - { wait: 10, clock: "06:14" }
+      - { glow: warm, at: right, dist: near }
       - narr: 窗外大概開始亮了。我只感覺得到臉頰那側比較暖。
       - narr: 走道另一邊有人在剝橘子，酸酸的味道一路飄過來。
       - { sfx: cough, at: back-left, dist: mid, text: 咳 }
@@ -325,6 +326,7 @@ scenes:
       - think: 五年了，不可能還在。
       - pause: 1
       - yuan: 我去開窗。
+      - { glow: cold, at: left, dist: mid, for: 6 }
       - { sfx: wind_gust, at: left, text: 颯 }
       - { sfx: wind_gust, at: front-left, text: 颯 }
       - { sfx: wind_gust, at: front-right, text: 颯 }
@@ -685,6 +687,7 @@ scenes:
       - { sfx: bicycle_bell, at: left, dist: far, text: 叮叮 }
       - narr: 我先往旁邊讓了一步。
       - pause: 1
+      - { glow: warm, at: back, dist: near, for: 3 }
       - { sfx: truck_pass_quiet, at: back, dist: near, text: ——！, vib: thud }
       - heart: fast
       - narr: 有什麼東西貼著我的背擦過去。
@@ -1889,16 +1892,16 @@ scenes:
         else:
           - think: 她剛剛還在講話。
       - narr: 我想停下來摸她的臉，手卻停不下來，還在照著數字往下壓。
-      - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
       - { glow: siren, at: back, dist: far, for: 7 }
+      - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
       - { sfx: step_run, at: back, dist: far, text: 噠噠噠噠 }
       - narr: 地板在震。很多雙鞋往這邊跑，跑到門口又停住，沒有人敢進來。
       - pause: 2
       - daze: off
       # 慌到這裡為止：她回過神，字跟著慢下來，最後那句「她不動了」一個字一個字落地。
       - pace: -3
-      - { sfx: siren_far, at: back, dist: mid, text: 喔咿——喔咿—— }
       - { glow: siren, at: back, dist: mid, for: 7 }
+      - { sfx: siren_far, at: back, dist: mid, text: 喔咿——喔咿—— }
       - narr: 警笛一聲一聲變清楚，我這才發現自己還跪在碎玻璃上。
       - if: flag.c1_1831_away
         then:
@@ -2006,8 +2009,8 @@ scenes:
       - if: know.k_zhixia_note_1831
         then:
           - think: 十八點三十一分，不是死亡時間。那她為什麼不回答？
-      - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
       - { glow: siren, at: back, dist: far, for: 7 }
+      - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
       - if: flag.c1_1831_away
         then:
           - { sfx: step_run, at: back, dist: far, to: front-left:mid, text: 噠噠噠 }
@@ -2118,8 +2121,8 @@ scenes:
       - narr: 我摸出手機按了一下側鍵，想知道剛剛停了多久。
       - phone: 十八點三十一分。
       - think: 半點的報時才響過，前後不到一分鐘。
+      - { glow: siren, at: front, dist: far, for: 7 }
       - { sfx: siren_far, at: front, dist: far, text: 喔咿——喔咿—— }
-      - { glow: siren, at: front, dist: far }
       - narr: 北邊，很遠。警笛一直沒有停。
       - if: know.k_ruoqing_station_plan
         then:
@@ -2129,7 +2132,6 @@ scenes:
       - narr: 我的指甲一直在桌面上刮，刮到自己聽見那個聲音，才把手收回來。
       - tension: 5
       - pause: 3
-      - glow: "off"
       - clock: "19:05"
       - if: flag.c1_yuan_with_me
         then:
@@ -2214,6 +2216,7 @@ scenes:
       - if: seen.c1_locate_success
         then:
           - narr: 膝蓋上貼了紗布，是救護車上的人幫我貼的。
+          - { glow: cold, at: front, dist: near, for: 5 }
           - narr: 褲管那一大片還沒乾透，電扇一吹過來，就冰冰地貼在腿上。
       - { sfx: lighter_lid, at: front, dist: near, text: 叮、喀 }
       - narr: 他還沒開口，菸味先從桌子那頭靠過來。
@@ -2452,6 +2455,8 @@ scenes:
       - yuan: 老闆換成他兒子了。味道差不多。
       - yuan: 放在妳右手邊，小心燙。
       - { sfx: cup_set, at: right, dist: near, text: 叩 }
+      - { glow: warm, at: right, dist: near, for: 5 }
+      - narr: 我伸手找湯匙，粥冒上來的熱氣先碰到手背。
       - narr: 我們吃粥，都沒講話。窗外的蟲一直叫。
       - { wait: 10 }
       - yuan: 下午妳拿給我看的那封信，收到的時候，沒想過先打給我？
