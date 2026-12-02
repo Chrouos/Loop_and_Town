@@ -48,6 +48,11 @@ HORN = 'asetrate=44100*0.8,aresample=44100,atempo=1.25,highpass=f=450,lowpass=f=
 BROADCAST_LEVEL = 'loudnorm=I=-20:TP=-3:LRA=7,aresample=44100'
 BROADCAST_SPEED = {'announcer': 1.0}
 HORN_SPEED = 1.1
+DISTRICT_ANNOUNCEMENT = '灰潮鎮，舊城更新說明會，今晚七點，鎮公所三樓——'
+# Keep the announcement intelligible as the van recedes, with the time and place spoken separately.
+DISTRICT_HORN = 'highpass=f=260,lowpass=f=4700,equalizer=f=2100:t=q:w=1:g=2,acompressor=threshold=0.16:ratio=2.5'
+DISTRICT_SPEED = 0.75
+DISTRICT_LEVEL = BROADCAST_LEVEL + ',volume=2dB'
 DIGITS = '零一二三四五六七八九'
 
 VOICES = {
@@ -72,8 +77,8 @@ def spoken_number(n: int) -> str:
     return out or '零'
 
 
-def clip_name(text: str, tts: str, effect: str = EFFECT, folder: str = 'reader', speed: float = 1.2) -> str:
-    key = f'{tts}|{effect}|{text}' if folder == 'reader' else f'{tts}|{effect}|{BROADCAST_LEVEL}|{speed}|{text}'
+def clip_name(text: str, tts: str, effect: str = EFFECT, folder: str = 'reader', speed: float = 1.2, level: str = BROADCAST_LEVEL) -> str:
+    key = f'{tts}|{effect}|{text}' if folder == 'reader' else f'{tts}|{effect}|{level}|{speed}|{text}'
     return f'{folder}/' + hashlib.sha1(key.encode('utf-8')).hexdigest()[:12] + '.m4a'
 
 
@@ -84,6 +89,13 @@ def broadcast_effect(speaker: str) -> str:
 def spoken(text: str) -> str:
     """What the TTS is handed: marks drawn for the eye (a trailing-off ……, a cut-off ——) become a breath or nothing."""
     return text.replace('……', '，').replace('…', '，').replace('——', '').replace('—', '').strip('，') or text
+
+
+def broadcast_words(text: str) -> str:
+    words = spoken(text)
+    if text == DISTRICT_ANNOUNCEMENT:
+        return words.replace('，', '。') + '。'
+    return words
 
 
 def speech_times(path: pathlib.Path) -> list:
@@ -173,36 +185,42 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     missing = [text for text, path in texts.items() if not (GAME / 'public' / 'audio' / path).exists()]
     BROADCAST_OUT.mkdir(parents=True, exist_ok=True)
-    casts = {}  # spoken text -> (clip path, effect, speed)
+    casts = {}  # story text -> (clip path, effect, speed, level)
     for cast in data['broadcasts']:
+        text = cast['text']
         effect = broadcast_effect(cast['speaker'])
         speed = BROADCAST_SPEED.get(cast['speaker'], HORN_SPEED)
-        casts[cast['text']] = (clip_name(cast['text'], args.tts, effect, 'broadcast', speed), effect, speed)
-    missing_casts = [text for text, (path, _, _) in casts.items() if not (GAME / 'public' / 'audio' / path).exists()]
+        level = BROADCAST_LEVEL
+        clip_key = text
+        if text == DISTRICT_ANNOUNCEMENT:
+            effect, speed, level = DISTRICT_HORN, DISTRICT_SPEED, DISTRICT_LEVEL
+            clip_key = broadcast_words(text)
+        casts[text] = (clip_name(clip_key, args.tts, effect, 'broadcast', speed, level), effect, speed, level)
+    missing_casts = [text for text, (path, _, _, _) in casts.items() if not (GAME / 'public' / 'audio' / path).exists()]
     with tempfile.TemporaryDirectory() as tmp:
         jobs = [(text, pathlib.Path(tmp) / f'{i}.wav', 1.2) for i, text in enumerate(missing)]
         cast_jobs = [(text, pathlib.Path(tmp) / f'b{i}.wav') for i, text in enumerate(missing_casts)]
         if jobs or cast_jobs:
-            synthesize(jobs + [(spoken(text), wav, casts[text][2]) for text, wav in cast_jobs], args.tts, args.python)
+            synthesize(jobs + [(broadcast_words(text), wav, casts[text][2]) for text, wav in cast_jobs], args.tts, args.python)
         for text, wav, _ in jobs:
             dest = GAME / 'public' / 'audio' / texts[text]
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-af', EFFECT, '-ac', '1', '-c:a', 'aac', '-b:a', '64k', str(dest)], check=True)
         for text, wav in cast_jobs:
-            path, effect, _ = casts[text]
-            # every broadcast at one level (the game places it by distance), with a short tail so the echo is not cut off
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-af', effect + f',{BROADCAST_LEVEL},apad=pad_dur=0.4', '-ac', '1', '-c:a', 'aac', '-b:a', '64k', str(GAME / 'public' / 'audio' / path)], check=True)
-    used_casts = {GAME / 'public' / 'audio' / path for path, _, _ in casts.values()}
+            path, effect, _, level = casts[text]
+            # Normalize the speech before adding a short tail so the echo is not cut off.
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(wav), '-af', f'{effect},{level},apad=pad_dur=0.4', '-ac', '1', '-c:a', 'aac', '-b:a', '64k', str(GAME / 'public' / 'audio' / path)], check=True)
+    used_casts = {GAME / 'public' / 'audio' / path for path, _, _, _ in casts.values()}
     for old in BROADCAST_OUT.glob('*.m4a'):
         if old not in used_casts:
             old.unlink()
-    cast_times = {text: speech_times(GAME / 'public' / 'audio' / path) for text, (path, _, _) in casts.items()}
+    cast_times = {text: speech_times(GAME / 'public' / 'audio' / path) for text, (path, _, _, _) in casts.items()}
     BROADCAST_MANIFEST.write_text('\n'.join([
         '// <generated by tools/render-reader.py — do not edit by hand>',
         '// What the town plays over a loudspeaker (`via: speaker`), pre-rendered under public/audio/broadcast/: the station,',
         '// the hospital calling a number, a van going by. The line comes in on screen as the recording says it.',
         '',
         '/** A line (as `readable()` gives it) → its clip. */',
-        f'export const BROADCAST_LINES: Record<string, string> = {json.dumps({t: p for t, (p, _, _) in casts.items()}, ensure_ascii=False, indent=2)};',
+        f'export const BROADCAST_LINES: Record<string, string> = {json.dumps({t: p for t, (p, _, _, _) in casts.items()}, ensure_ascii=False, indent=2)};',
         '',
         "/** When each clip is talking: [first word, end of the last, [quiet spots between words]] in seconds. */",
         'export const BROADCAST_TIMES: Record<string, [number, number, number[]]> = {',

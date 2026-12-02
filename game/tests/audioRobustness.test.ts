@@ -429,6 +429,32 @@ describe('a recording variant that arrives too late', () => {
   });
 });
 
+describe('recordings pending across an audio boundary', () => {
+  it.each(['scene change', 'hidden tab'] as const)('drops a late old effect after a %s, then plays new effects', async (boundary) => {
+    let release: () => void = () => undefined;
+    globalThis.fetch = ((url: string) => new Promise((resolve) => {
+      const answer = () => resolve({ ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(16) } as unknown as Response);
+      if (String(url).includes('chair_creak_2')) release = answer;
+      else answer();
+    })) as typeof fetch;
+    const engine = createAudioEngine();
+    await engine.unlock();
+    const ac = Ctx.live[0]!;
+    const pos = { dir: 'left', dist: 'near' } as const;
+    const started = ac.started;
+    engine.play('chair_creak', pos, { variant: 1 });
+    if (boundary === 'scene change') engine.hush?.();
+    else { engine.suspend(); engine.resume(); }
+    release();
+    await flush(80);
+    expect(ac.started).toBe(started);
+
+    engine.play('chair_creak', pos, { variant: 1 });
+    await flush(80);
+    expect(ac.started).toBeGreaterThan(started);
+  });
+});
+
 describe('master chain', () => {
   it('knows how much a compressor lifts everything on its own (Web Audio makeup gain)', () => {
     const db = (g: number) => 20 * Math.log10(g);

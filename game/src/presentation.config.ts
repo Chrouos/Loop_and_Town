@@ -15,7 +15,7 @@ export const defaultSettings = {
   volume: 0.8,
   ambience: 0.7,
   sfx: 0.85,
-  voice: 0.65,
+  voice: 0.75,
   vibration: true,
   reader: true,
   motion: true,

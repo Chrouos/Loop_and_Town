@@ -49,7 +49,7 @@ it('chapter two, replayed knowing about the east wall photos and his medical met
   expect(r.scenes.has('c2_station_stay')).toBe(true);
   expect(r.scenes.has('c2_station_after')).toBe(false);
   expect(r.said).toContain('十月三日，十八點三十一分，維修通道塌落。裡面沒有人。');
-  expect(r.said).toContain('若晴活著，陳醫生也活著。回到這一天，我總算把他留在正門外。');
+  expect(r.said).toContain('若晴活著，陳醫生也活著。這次我總算把他留在正門外了。');
 });
 
 it('chapter one, replayed knowing what she does at the institute and what 17:58 is to him', () => {

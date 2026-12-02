@@ -84,6 +84,17 @@ describe('memory input (recall)', () => {
     expect(director.view.choice).not.toBeNull();
   });
 
+  it('keeps the picker open if a requested memory is missing', () => {
+    const { director, untilChoice } = setup([{ id: 'm_pickup' }]);
+    untilChoice();
+    director.remember();
+    director.recallPick('missing');
+    expect(director.view.recall?.memories).toHaveLength(1);
+    director.recallPick(null);
+    expect(director.view.recall).toBeNull();
+    expect(director.view.choice).not.toBeNull();
+  });
+
   it('running out of time never picks the recall option', () => {
     const timed = SCRIPT
       .replace('      - choice:\n          options:', '      - choice:\n          timeout: 4\n          options:')

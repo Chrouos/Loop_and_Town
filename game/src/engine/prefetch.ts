@@ -32,6 +32,7 @@ export function soundsAround(script: GameScript, sceneId: string): SceneSounds {
         case 'cue': if (beat.sfx) into.sfx.add(beat.sfx); break;
         case 'amb': for (const id of beat.ids) { into.amb.add(id); amb.add(id); } break;
         case 'heart': into.sfx.add('heartbeat'); break;
+        case 'punch': into.sfx.add('braille_stylus'); break;
         case 'noise': for (const event of beat.with ?? []) if (!isVoice(event)) into.sfx.add(event.sfx); break;
         case 'locate':
           into.sfx.add(beat.sfx);

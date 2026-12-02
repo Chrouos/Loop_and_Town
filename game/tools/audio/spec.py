@@ -175,6 +175,8 @@ sfx('clock_wind', [lambda: highpass(cut('847217', 73.1, 75.3), 300), lambda: hig
     note='two short passages of an antique pocket watch being wound')
 sfx('clock_chime', [lambda: highpass(cut('234268', 11.55, 19.0), 80)], [234268], st=-21, fout=1.5,
     note='the last three strikes of a 100-year-old Finnish wall clock chiming six, with their decay')
+sfx('clock_ding', [lambda: highpass(cut('234268', 14.47, 19.0), 80)], [234268], st=-21, fin=0.01, fout=1.5,
+    note='the last strike alone of the same Finnish wall clock, with its decay (the title)')
 
 # ================================================================ town & interiors
 def layered(*parts):
@@ -301,9 +303,9 @@ sfx('page_turn', ev('164806', 3, a=0.5, b=7.5, hp=150, max_len=0.7, decay_db=28,
 sfx('envelope', [C('632116', 1.55, 3.30)], [632116], st=-22, fout=0.2, note='a paper envelope opened and a letter pulled out')
 sfx('pen_scratch', [C('333935', 9.10, 10.79), C('333935', 13.14, 14.79), C('333935', 24.96, 26.46)], [333935], st=-22, hp=200, limit=12, fin=0.05, fout=0.2,
     note='three passages of handwriting with a pencil on paper, close mic')
-sfx('braille_stylus', [CL('673782', 1.06, 2.56, lp=3200), CL('673782', 30.96, 32.04, lp=3200), CL('673782', 41.56, 42.24, lp=3200)], [673782], st=-22, hp=180, limit=12, fin=0.01, fout=0.08, rate=0.88,
-    note='punching braille dots with a slate and stylus (the hardest punches of the recording), kept between 180 Hz and 3.2 kHz '
-         'so the stylus thuds through the paper instead of clicking; played at rate 0.88')
+sfx('braille_stylus', [CL('673782', 1.114, 1.250, lp=3200), CL('673782', 31.013, 31.200, lp=3200), CL('673782', 41.886, 42.040, lp=3200)],
+    [673782], st=-24, hp=180, limit=12, fout=0.03,
+    note='three close recordings of a single braille stylus punch, with the short paper and slate decay after each impact')
 sfx('braille_read', [(lambda a=a, b=b: lowpass(cut('792457', a, b, 'L'), 3000, order=2)) for a, b in [(20.20, 20.80), (24.30, 25.00), (28.40, 28.95), (33.85, 34.30)]],
     [792457], st=-26, hp=150, limit=12, fin=0.04, fout=0.12, rate=0.85,
     note='a fingertip sliding over braille paper: four smooth passages from a woman reading braille (mid channel of the MS recording), '

@@ -3,7 +3,7 @@ import { SFX_SAMPLES } from '../audio/samples';
 import { DIRECTIONS, DISTANCES, VOICES, isAmbience, type AmbienceList, isDirection, isSfx, VIBRATIONS, type Direction, type Distance, type SfxId, type VibrationId, type VoiceId, VIAS, type Via } from '../audio/catalog';
 import type { LifeEvent, LifeLine } from '../engine/life';
 import { parseCond } from './conditions';
-import { DAZE_LEVELS, HEART_LEVELS, NOISE_LEVELS, SHAKE_LEVELS, TENSION_STEP_MAX, type Beat, type Chapter, type ChoiceOption, type DazeLevel, type EndKind, type HeartLevel, type Lesson, type NoiseLevel, type LineBeat, type Pos, type Scene, type ShakeLevel } from './types';
+import { DAZE_LEVELS, GLOW_KINDS, HEART_LEVELS, TONES, NOISE_LEVELS, SHAKE_LEVELS, TENSION_STEP_MAX, type Beat, type Chapter, type ChoiceOption, type DazeLevel, type EndKind, type GlowKind, type HeartLevel, type Lesson, type NoiseLevel, type LineBeat, type Pos, type Scene, type ShakeLevel, type Tone } from './types';
 
 export const CHARACTER_KEYS = ['yuan', 'ruoqing', 'boxun', 'tingan', 'zhiyuan', 'zhixia', 'man', 'woman', 'child', 'old_man', 'old_woman', 'announcer'] as const;
 const LINE_KEYS = new Set<string>(['narr', 'me', 'think', 'phone', ...CHARACTER_KEYS]);
@@ -12,6 +12,8 @@ const END_KINDS: EndKind[] = ['reset', 'ending_a', 'ending_b', 'ending_c'];
 
 type Errors = string[];
 type Obj = Record<string, unknown>;
+
+const CENTER_POS: Pos = { dir: 'center', dist: 'mid' };
 
 const isObj = (value: unknown): value is Obj => typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -88,6 +90,13 @@ function shake(value: unknown, where: string, errors: Errors): ShakeLevel | unde
   const level = String(value);
   if (!(SHAKE_LEVELS as readonly string[]).includes(level)) { errors.push(`${where}：未知震動強度「${level}」（${SHAKE_LEVELS.join('／')}）`); return undefined; }
   return level as ShakeLevel;
+}
+
+function tone(value: unknown, where: string, errors: Errors): Tone | 'none' | undefined {
+  const name = String(value);
+  if (name === 'none' || (TONES as readonly string[]).includes(name)) return name as Tone | 'none';
+  errors.push(`${where}：未知色調「${name}」（${TONES.join('／')}／none）`);
+  return undefined;
 }
 
 function parseLine(key: string, raw: Obj, where: string, errors: Errors): LineBeat | undefined {
@@ -309,6 +318,26 @@ function parseBeat(raw: unknown, where: string, errors: Errors): Beat | undefine
     const level = String(raw.daze);
     if (!(DAZE_LEVELS as readonly string[]).includes(level)) { errors.push(`${where}：未知恍惚「${level}」（${DAZE_LEVELS.join('／')}）`); return undefined; }
     return { k: 'daze', level: level as DazeLevel };
+  }
+  if ('glow' in raw) {
+    allow('glow', 'at', 'dist', 'for');
+    const kind = String(raw.glow);
+    if (kind === 'off') {
+      if (raw.at !== undefined || raw.dist !== undefined || raw.for !== undefined) errors.push(`${where}：glow: off 不用寫 at／dist／for`);
+      return { k: 'glow', kind: 'off', pos: CENTER_POS };
+    }
+    if (!(GLOW_KINDS as readonly string[]).includes(kind)) { errors.push(`${where}：未知光「${kind}」（${GLOW_KINDS.join('／')}／off）`); return undefined; }
+    const pos = parsePos(raw.at ?? 'center', where, errors, (str(raw.dist) as Distance) ?? 'mid');
+    if (!pos) return undefined;
+    const seconds = raw.for === undefined ? undefined : Number(raw.for);
+    if (seconds !== undefined && kind === 'flash') errors.push(`${where}：glow: flash 一閃就退，不用寫 for`);
+    else if (seconds !== undefined && !(seconds > 0)) errors.push(`${where}：glow 的 for 必須是正秒數`);
+    return { k: 'glow', kind: kind as GlowKind, pos, ...(seconds !== undefined && kind !== 'flash' ? { seconds } : {}) };
+  }
+  if ('tone' in raw) {
+    allow('tone');
+    const name = tone(raw.tone, where, errors);
+    return name ? { k: 'tone', tone: name } : undefined;
   }
   if ('noise' in raw) {
     allow('noise', 'speed', 'loud', 'with');
@@ -608,7 +637,7 @@ export function parseChapter(source: string, file: string, errors: Errors): Chap
     const where = `${file}.scenes[${index}]`;
     if (!isObj(rawScene)) { errors.push(`${where}：必須是 map`); continue; }
     for (const field of Object.keys(rawScene)) {
-      if (!['id', 'time', 'place', 'ambience', 'cast', 'beats', 'threads', 'next', 'life'].includes(field)) errors.push(`${where}：場景未知欄位「${field}」`);
+      if (!['id', 'time', 'place', 'ambience', 'tone', 'cast', 'beats', 'threads', 'next', 'life'].includes(field)) errors.push(`${where}：場景未知欄位「${field}」`);
     }
     const id = str(rawScene.id);
     if (!id) { errors.push(`${where}：缺少 id`); continue; }
@@ -640,6 +669,7 @@ export function parseChapter(source: string, file: string, errors: Errors): Chap
       time: str(rawScene.time),
       place: str(rawScene.place),
       ambience,
+      ...(rawScene.tone !== undefined ? { tone: tone(rawScene.tone, at, errors) } : {}),
       cast,
       beats: sceneBeats,
       threads,

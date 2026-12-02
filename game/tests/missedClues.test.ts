@@ -18,6 +18,6 @@ it('chapter two hands back what chapter one left on the desk', () => {
     d.tick(100);
   }
   expect(said).toContain('姊姊桌上那幾樣東西，我也還沒弄清楚。');
-  expect(said).toContain('那天在舊站大廳，東牆那邊有個東西一直在嗡。她大概就倒在那面牆腳，那是什麼，我到最後都沒摸到。');
+  expect(said).toContain('那天在舊站大廳，東牆那邊一直有東西在嗡。她大概就倒在那下面。那是什麼，我到最後都沒摸到。');
   for (const id of ['k_watch_1831', 'k_photo_tingan', 'k_notebook_1831', 'k_watch_engraving']) expect(d.knows.has(id), id).toBe(true);
 });

@@ -57,6 +57,47 @@ describe('settings added after the playtest', () => {
     expect(container.querySelector('[role="dialog"] [role="tablist"]')).not.toBeNull();
   });
 
+  it('keeps keyboard focus in the sound retest', () => {
+    vi.useFakeTimers();
+    mountPlaying();
+    openSettings();
+    flushSync(() => button('再聽一次').click());
+    const dialog = container.querySelector('[role="dialog"][aria-label="聲音測試"]');
+    expect(dialog).not.toBeNull();
+    const skip = button('跳過');
+    expect(document.activeElement).toBe(skip);
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true, bubbles: true });
+    skip.dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(skip);
+  });
+
+  it('continues the sound test from the same cue after returning to the tab', () => {
+    vi.useFakeTimers();
+    mountPlaying();
+    openSettings();
+    flushSync(() => button('再聽一次').click());
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const tick = (ms: number) => flushSync(() => { vi.advanceTimersByTime(ms); });
+    const visible = (value: boolean) => {
+      hidden.mockReturnValue(!value);
+      flushSync(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    };
+    try {
+      tick(1000);
+      visible(false);
+      tick(30_000);
+      expect(container.querySelector('.lt-recalib')?.textContent).toContain('先確認一下聲音的方向');
+      visible(true);
+      tick(1500);
+      expect(container.querySelector('.lt-recalib')?.textContent).toContain('先確認一下聲音的方向');
+      tick(120);
+      expect(container.querySelector('.lt-recalib .lt-text')?.textContent).toBe('左邊');
+    } finally {
+      hidden.mockRestore();
+    }
+  });
+
   it('no longer teaches tapping and keeping in the sound test, before there is anything to tap or keep', () => {
     vi.useFakeTimers();
     mountPlaying();
