@@ -73,8 +73,8 @@ export interface AudioEngine {
   /** Her phone's screen reader says this out loud (a synthesized voice: the reader is one). `aloud`: a moment that
    *  matters (18:31, a death, 119) is read at full level; otherwise the phone stays in the room, quieter. */
   speak?(text: string, aloud?: boolean): void;
-  /** The screen reader stops mid-word: a new line, a new scene. */
-  hush?(): void;
+  /** At a scene boundary, cut voices and discard effects that haven't finished loading. */
+  hush?(scope?: 'scene' | 'reader'): void;
   /** A recording the town plays over a loudspeaker (`via: speaker`), from `pos`, moving to `to` while it plays.
    *  Only lines with a clip in broadcastClips.ts; a new scene cuts it off. */
   broadcast?(text: string, pos: SpatialPos, to?: SpatialPos): void;
@@ -327,6 +327,7 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
   private readonly bedWaits = new Map<AmbienceId, object>();
   private layers = new Map<AmbienceId, AmbienceLayer>();
   private shots: Shot[] = [];
+  private effectGeneration = 0;
   private readonly shotIds = new WeakMap<Shot, SfxId>();
   private voices: Shot[] = [];
   private attentionTimer: ReturnType<typeof setTimeout> | null = null;
@@ -778,8 +779,10 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
     if (this.speaking || this.speechTimer !== null) this.setSpeaking(false);
   }
 
-  hush(): void {
+  hush(scope: 'scene' | 'reader' = 'scene'): void {
     this.stopReader();
+    if (scope === 'reader') return;
+    this.effectGeneration += 1;
     this.broadcastGen += 1;
     for (const shot of this.broadcasts) shot.kill(0.3);
     this.broadcasts = [];
@@ -994,17 +997,19 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
     const ac = this.ac;
     const bus = this.bus;
     if (ac && ac.state !== 'running') this.nudge();
-    if (!ac || !bus || ac.state !== 'running') return;
+    if (!ac || !bus || ac.state !== 'running' || this.held) return;
     if (!isSfx(id)) return;
+    const generation = this.effectGeneration;
+    const stillPlaying = () => generation === this.effectGeneration && !this.held && this.ac?.state === 'running';
     // Script numbers are converted to zero-based indices by the director.
     // Await the exact recording rather than substituting another loaded variant; like any recording, one that
     // arrives too late is dropped (it would land out of place), and one that cannot be had plays its recipe.
     if (opts?.variant !== undefined && this.sampleMode !== 'synth') {
       const asked = performance.now();
       void this.variantRecipe(id, opts.variant).then((recipe) => {
-        if (recipe === null) { this.shoot(id, pos, opts, SFX_RECIPES[id]); return; }
+        if (!stillPlaying()) return;
         if (performance.now() - asked > LATE_SAMPLE_MS) { this.dropped.set(id, (this.dropped.get(id) ?? 0) + 1); return; }
-        if (this.ac?.state === 'running') this.shoot(id, pos, opts, recipe);
+        this.shoot(id, pos, opts, recipe ?? SFX_RECIPES[id]);
       });
       return;
     }
@@ -1016,6 +1021,7 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
     if (bank && this.sampleMode !== 'synth' && bank.sfxEntry(id)) {
       const asked = performance.now();
       void bank.loadSfx(id).then((loaded) => {
+        if (!stillPlaying()) return;
         const late = performance.now() - asked > LATE_SAMPLE_MS;
         if (late) { this.dropped.set(id, (this.dropped.get(id) ?? 0) + 1); return; }
         this.shoot(id, pos, opts, this.sampleFor(id) ?? this.loadedRecipe(id, loaded) ?? SFX_RECIPES[id]);
@@ -1206,6 +1212,8 @@ class WebAudioEngine implements AudioEngine, AudioEngineDebug {
 
   suspend(): void {
     this.held = true;
+    this.effectGeneration += 1;
+    this.broadcastGen += 1;
     this.stopReader();
     this.ac?.suspend().catch(() => undefined);
   }

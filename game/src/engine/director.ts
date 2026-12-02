@@ -10,7 +10,7 @@ import { HEARD_SCALE, heardTiming, lineTiming, paceBreath, pacedSpeed, readingMs
 import { lineId } from '../script/parse';
 import { HUSH_MS, HUSH_SFX, isVoice, isWhispered, lifeOf, type LifeEvent } from './life';
 import { soundsAround } from './prefetch';
-import { MEMORY_CAPACITY, freshSave, type Checkpoint, type GameSave, type Memory, type SaveProblem, type Settings } from './save';
+import { MEMORY_CAPACITY, freshSave, unusedMemoryKey, type Checkpoint, type GameSave, type Memory, type SaveProblem, type Settings } from './save';
 
 // Presentation timings (scene-clock ms). Prototype parameters, core spec §26.
 export const SHIFT_MS = 700;
@@ -87,8 +87,9 @@ export const SNEAK_GRACE_MS = [800, 750, 650, 500];
 export const SNEAK_LISTEN_MS = 2200;
 /** 偷偷做: while she works, her hands make a small sound this often. */
 const SNEAK_HANDS_MS = 900;
-/** Panic with no scripted heart: she still hears her own, faintly, under everything (sound only, the screen stays still). */
-const UNDERTONE = { ms: 760, gain: 0.16, rate: 1.2 };
+/** A scripted heartbeat starts fading after this much scene time, even if dialogue carries on. */
+const HEART_ACCENT_MS = 10000;
+const HEART_ACCENT_FADE_MS = 3600;
 /** Tense and up: she hears her own breathing, quicker and shallower the tighter she is. Waiting, with nothing to do, it is louder. */
 const BREATH: Record<2 | 3, { ms: number; gain: number; rate: number }> = { 2: { ms: 4300, gain: 0.1, rate: 1 }, 3: { ms: 2700, gain: 0.17, rate: 1.15 } };
 /** What `<心率>` in a line reads as: resting rate for the heart she has right now, plus what the day has wound up. */
@@ -165,8 +166,8 @@ export type View = {
   interact: InteractView | null;
   focus: string | null;
   shiftingTo: Pos | null;
-  /** `first`: the first wait ever, which says it cannot be skipped. */
-  waiting: { startedAt: number; seconds: number; clock?: string; until?: string; first?: boolean } | null;
+  /** `elapsedMs`: time already spent before resuming. `first`: show the wait tutorial. */
+  waiting: { startedAt: number; seconds: number; elapsedMs?: number; clock?: string; until?: string; first?: boolean } | null;
   keep: Memory | null;
   memoryCount: number;
   ending?: 'a' | 'c';
@@ -299,11 +300,11 @@ export class Director {
   private heartGen = 0;
   /** The level the script asked for; the heart actually beating may be a step faster when she is wound up. */
   private heartAsked: HeartLevel = 'off';
+  private heartUntil = 0;
   /** Where the beat is heading, what it sounded like last, and the glide between the two. */
   private heartTarget: HeartLevel = 'off';
   private heartTone: HeartTone | null = null;
   private heartGlide: { from: HeartTone; at: number; ms: number } | null = null;
-  private undertoneGen = 0;
   private breathGen = 0;
   private noiseGen = 0;
   // The corner clock creeps along the main line between the times the script names.
@@ -420,7 +421,6 @@ export class Director {
     this.save.tension = back.tension;
     this.save.knowledge = [...back.knowledge];
     this.knowledge = new Set(back.knowledge);
-    this.save.memories = [...back.memories];
     this.save.flags = [...back.flags];
     this.save.seen = [...back.seen];
     this.view.memoryCount = this.save.memories.length;
@@ -525,7 +525,19 @@ export class Director {
     this.persist();
   }
 
-  setPaused(paused: boolean): void { this.paused = paused; }
+  setPaused(paused: boolean, freezeWait = false): void {
+    this.paused = paused;
+    const wait = this.save.wait;
+    const waiting = this.view.waiting;
+    if (!wait || !waiting || freezeWait === (wait.pausedRemainingMs !== undefined)) return;
+    const remainingMs = Math.max(0, waiting.startedAt + waiting.seconds * 1000 - this.view.t) / this.speed;
+    if (freezeWait) wait.pausedRemainingMs = remainingMs;
+    else {
+      wait.endsAt = this.out.wallNow() + remainingMs;
+      delete wait.pausedRemainingMs;
+    }
+    this.persist();
+  }
   /** Testing (?tension=70): put her straight into a band without playing up to it (a reload's resume point too). */
   setTension(value: number): void {
     this.addTension(Math.round(value) - this.save.tension, true);
@@ -577,19 +589,23 @@ export class Director {
     this.bump();
   }
   updateSettings(patch: Partial<Settings>): void {
+    const refreshChoice = patch.untimedChoices !== undefined && patch.untimedChoices !== this.settings.untimedChoices;
+    const disableReader = patch.reader === false && this.settings.reader;
     this.save.settings = { ...this.save.settings, ...patch };
     this.out.audio.setEnabled(this.save.settings.audio);
     this.out.audio.setVolume(this.save.settings.volume);
     this.out.audio.setAmbienceVolume(this.save.settings.ambience);
     this.out.audio.setSfxVolume(this.save.settings.sfx);
     this.out.audio.setVoiceVolume(this.save.settings.voice);
-    if (!this.save.settings.reader) this.out.audio.hush?.();
+    if (disableReader) this.out.audio.hush?.('reader');
+    const main = this.runs.get('main');
+    if (refreshChoice && main?.pendingChoice && this.view.choice) this.offerChoice(main, main.pendingChoice.beat, this.view.t, true);
     this.persist();
     this.bump();
   }
 
   tick(realDtMs: number): void {
-    if (this.paused || this.view.phase === 'idle' || this.view.phase === 'ending') return;
+    if (this.paused || this.view.keep || this.view.phase === 'idle' || this.view.phase === 'ending') return;
     let target = this.view.t + Math.max(0, Math.min(realDtMs, 250)) * this.speed;
     const focused = this.focusedLine();
     if (focused && !this.settings.autoAdvance && focused.end === Infinity) target = Math.min(target, Math.max(this.view.t, focused.revealEnd));
@@ -619,6 +635,7 @@ export class Director {
   }
 
   private hurryInner(): void {
+    if (this.view.keep) return;
     const t = this.view.t;
     if (this.view.phase === 'card' || this.view.phase === 'out') { this.advanceTo(Math.max(t, this.phaseUntil)); return; }
     if (this.view.phase !== 'scene' || this.view.waiting || this.view.choice || this.view.interact || this.shift) return;
@@ -670,17 +687,18 @@ export class Director {
     const main = this.runs.get('main');
     const pending = main?.pendingChoice;
     if (!main || !pending || pending.recallIndex === undefined || !this.view.recall) return;
+    const memory = memoryKey === null ? undefined : this.save.memories.find((candidate) => candidate.key === memoryKey);
+    if (memoryKey !== null && !memory) return;
     const option = pending.recallIndex >= 0 ? pending.options[pending.recallIndex] : undefined;
     this.view.recall = null;
-    if (memoryKey === null) {
+    if (!memory) {
       // Back to the choice; its clock starts again where it stopped.
       pending.deadline = this.view.t + (pending.remaining ?? Infinity);
+      pending.remaining = undefined;
       pending.recallIndex = undefined;
       this.bump();
       return;
     }
-    const memory = this.save.memories.find((candidate) => candidate.key === memoryKey);
-    if (!memory) { this.bump(); return; }
     this.triedRecall(pending.beat).add(memory.key);
     const accepted = option?.recall?.accept.find((entry) => entry.mem === memory.id);
     // Wrong where a memory was wanted stings a little; trying one where none was is just a thought.
@@ -700,7 +718,13 @@ export class Director {
 
   /** Whether a question is open right now, so the memory she carries can be said instead of chosen. */
   canRemember(): boolean {
-    return Boolean(this.runs.get('main')?.pendingChoice) && this.view.focus === 'main' && !this.view.recall;
+    return Boolean(this.runs.get('main')?.pendingChoice) && this.view.focus === 'main' && !this.view.recall && !this.view.keep;
+  }
+
+  choiceRemainingMs(key: number): number {
+    const pending = this.runs.get('main')?.pendingChoice;
+    if (!pending || this.view.choice?.key !== key) return 0;
+    return Math.max(0, pending.remaining ?? (pending.deadline - this.view.t));
   }
 
   /** The memory she can reach for at any question, whether or not this one takes a memory. */
@@ -761,7 +785,7 @@ export class Director {
     const main = this.runs.get('main');
     const pending = main?.pendingInteract;
     const view = this.view.interact;
-    if (!main || !pending || pending.beat.k !== 'locate' || view?.type !== 'locate') return;
+    if (!main || !pending || pending.beat.k !== 'locate' || view?.type !== 'locate' || view.wrong.includes(dir)) return;
     if (pending.beat.exact ? dir === pending.beat.at : directionsClose(dir, pending.beat.at)) { this.resolveInteract(main, true); this.advanceTo(this.view.t); return; }
     pending.triesLeft -= 1;
     this.out.audio.play('focus_shift', { dir, dist: 'mid' }, { gain: 0.5 });
@@ -805,13 +829,14 @@ export class Director {
     this.bump();
   }
 
-  holdEnd(): void {
+  holdEnd(interrupted = false): void {
     const main = this.runs.get('main');
     const pending = main?.pendingInteract;
     const view = this.view.interact;
     if (!main || !pending || pending.beat.k !== 'hold' || view?.type !== 'hold' || view.since === null) return;
     pending.heldFrom = undefined;
     this.view.interact = { ...view, since: null };
+    if (interrupted) { this.bump(); return; }
     // Too soon: the breath catches, the heart jumps back into her ears. Only the first few slips wind her up more.
     pending.slips = (pending.slips ?? 0) + 1;
     if (pending.slips <= HOLD_SLIPS_FELT) this.addTension(TENSION_AUTO.holdLost);
@@ -1074,6 +1099,7 @@ export class Director {
    * else the echo above it. The line she is hearing right now counts even before it has finished.
    */
   capture(key?: number): boolean {
+    if (this.view.keep || this.view.recall) return false;
     const center = this.view.center;
     const live = this.focusedLine();
     const hearing = Boolean(center && !this.shift && live && !live.learnChecked);
@@ -1083,8 +1109,10 @@ export class Director {
     if (!candidate || candidate.captured || candidate.kind === 'phone' && candidate.text.length < 4) return false;
     if (this.save.memories.some((memory) => memory.text === candidate.text && memory.loop === this.save.loop)) return false;
     candidate.captured = true;
+    const reserved = new Set([this.save.memories, this.save.entry?.memories, this.save.wait?.state?.memories]
+      .flatMap((list) => list?.map((memory) => memory.key) ?? []));
     const memory: Memory = {
-      key: `${this.save.loop}-${candidate.key}`,
+      key: unusedMemoryKey(`${this.save.loop}-${candidate.key}`, reserved),
       id: candidate.mem,
       text: candidate.text.replace(/\|/g, ''),
       label: candidate.label,
@@ -1233,7 +1261,8 @@ export class Director {
       const beat = scene.beats[resumeWait.index];
       if (beat?.k === 'wait') {
         main.stack[0].i += 1;
-        const remainingMs = Math.max(0, resumeWait.endsAt - this.out.wallNow()) * this.speed;
+        const remainingWallMs = resumeWait.pausedRemainingMs ?? Math.max(0, resumeWait.endsAt - this.out.wallNow());
+        const remainingMs = Math.min(beat.seconds * 1000, remainingWallMs * this.speed);
         this.startWait(main, beat, this.view.t, remainingMs, resumeWait.index);
       }
     }
@@ -1347,6 +1376,7 @@ export class Director {
   private schedule(at: number, fn: () => void) { this.timeline.push({ at, fn }); this.timeline.sort((a, b) => a.at - b.at); }
 
   private advanceTo(target: number): void {
+    if (this.view.keep) return;
     let guard = 0;
     while (guard++ < 5000) {
       if (this.view.phase === 'scene' && (this.pendingGoto || this.pendingEnd) && !this.listeningAside()) { this.flushPending(); continue; }
@@ -1538,7 +1568,10 @@ export class Director {
     if (readAloud) timing = { ...timing, holdMs: Math.max(timing.holdMs, readable(reads!).length * TTS_MS_PER_CHAR - timing.revealMs) };
     // A loudspeaker's recording: the line comes in as the recording says it.
     const cast = beat.via === 'speaker' && !skipping ? BROADCAST_TIMES[readable(text)] : undefined;
-    if (cast && this.settings.textSpeed !== 'instant') timing = voicedTiming(timing, cast);
+    if (cast) {
+      if (this.settings.textSpeed === 'instant') timing = { ...timing, holdMs: Math.max(timing.holdMs, cast[1] * 1000) };
+      else timing = voicedTiming(timing, cast);
+    }
     // A jolt is her body: the phone in her hand takes it too, as it does for a bare `shake` beat.
     if (beat.shake) { this.jolt(beat.shake); this.vibrate(SHAKE_VIBRATION[beat.shake]); }
     const pos = this.posFor(run, beat);
@@ -1658,7 +1691,8 @@ export class Director {
     // Taught only where she is listening: a wait that starts while she has turned away teaches on the next one.
     const first = !this.taught('wait') && this.view.focus === 'main';
     if (first) this.markTaught('wait');
-    this.view.waiting = { startedAt: t, seconds: durationMs / 1000, clock: beat.clock, until: beat.until, ...(first ? { first: true } : {}) };
+    const elapsedMs = beat.seconds * 1000 - durationMs;
+    this.view.waiting = { startedAt: t, seconds: durationMs / 1000, elapsedMs, clock: beat.clock, until: beat.until, ...(first ? { first: true } : {}) };
     if (beat.clock) this.setClock(beat.clock);
     if (index >= 0 && this.scene) {
       // A resume point of its own: a reload comes back here, with the story as it stood when the wait began.
@@ -1711,7 +1745,8 @@ export class Director {
     this.bump();
   }
 
-  private offerChoice(run: Run, beat: Extract<Beat, { k: 'choice' }>, t: number): void {
+  private offerChoice(run: Run, beat: Extract<Beat, { k: 'choice' }>, t: number, refresh = false): void {
+    const previous = refresh ? this.view.choice : null;
     const ctx = this.condContext();
     const options = beat.options.filter((option) => !option.cond || evalCond(option.cond, ctx));
     const original = beat.default !== undefined ? beat.options[beat.default] : undefined;
@@ -1736,10 +1771,14 @@ export class Director {
       return;
     }
     run.blocked = true;
-    run.pendingChoice = { beat, options, deadline: t + timeoutMs + SHIFT_MS, fallback };
-    const teach = options.some((option) => option.recall) && !this.taught('recall');
+    const recallIndex = refresh ? run.pendingChoice?.recallIndex : undefined;
+    const timeToPick = timeoutMs + SHIFT_MS;
+    run.pendingChoice = recallIndex === undefined
+      ? { beat, options, deadline: t + timeToPick, fallback }
+      : { beat, options, deadline: Infinity, fallback, recallIndex, remaining: timeToPick };
+    const teach = previous ? previous.teach : options.some((option) => option.recall) && !this.taught('recall');
     if (teach) this.markTaught('recall');
-    const first = !this.taught('choose');
+    const first = previous ? previous.first : !this.taught('choose');
     if (first) this.markTaught('choose');
     // Someone is asking her something: attention comes back.
     if (this.view.focus !== 'main' && this.shift?.to !== 'main') this.beginShift('main');
@@ -1752,7 +1791,7 @@ export class Director {
       ...(teach ? { teach: true } : {}),
       ...(first ? { first: true } : {}),
     };
-    this.out.audio.play('choice_appear', CENTER, { gain: 0.5 });
+    if (!refresh) this.out.audio.play('choice_appear', CENTER, { gain: 0.5 });
     this.bump();
   }
 
@@ -2035,7 +2074,7 @@ export class Director {
   }
 
   /**
-   * Her heart keeps beating on the scene clock (so it pauses with the game) until changed or the scene ends.
+   * Each cue is a short pulse on the scene clock (so it pauses with the game).
    * Tense or panicking, a scripted `fast` comes as `pound`; and the more wound up she is, the quicker and louder
    * each level beats. Changes are never a jump: each beat moves a little further from how it sounded toward the
    * new level, quickly when it climbs, slowly when it calms, and stopping is a slow fade. The screen (the red at
@@ -2045,9 +2084,15 @@ export class Director {
     this.heartAsked = level;
     const felt = this.feltHeart(level);
     if (this.heartTarget === felt) return;
+    this.heartUntil = felt === 'off' ? 0 : this.view.t + HEART_ACCENT_MS;
+    this.updateHeart(felt);
+  }
+
+  private updateHeart(felt: HeartLevel, easeMs = HEART_EASE_MS): void {
+    if (this.heartTarget === felt) return;
     const rising = felt !== 'off' && (this.heartTarget === 'off' || HEART[felt].gain > HEART[this.heartTarget].gain);
     this.heartTarget = felt;
-    this.heartGlide = { from: this.heartTone ?? HEART_START, at: this.view.t, ms: rising ? HEART_RISE_MS : HEART_EASE_MS };
+    this.heartGlide = { from: this.heartTone ?? HEART_START, at: this.view.t, ms: rising ? HEART_RISE_MS : easeMs };
     if (felt !== 'off') this.view.heart = { level: felt, glow: this.view.heart?.glow ?? 0, ms: this.view.heart?.ms ?? HEART_START.ms, beat: this.view.heart?.beat ?? 0 };
     if (!this.heartTone) this.beatHeart(++this.heartGen);
     this.bump();
@@ -2055,6 +2100,7 @@ export class Director {
 
   private beatHeart(gen: number): void {
     if (gen !== this.heartGen) return;
+    if (this.heartTarget !== 'off' && this.view.t >= this.heartUntil) this.updateHeart('off', HEART_ACCENT_FADE_MS);
     const glide = this.heartGlide;
     const goal = this.heartGoal();
     const p = glide ? Math.min(1, (this.view.t - glide.at) / glide.ms) : 1;
@@ -2087,7 +2133,6 @@ export class Director {
     this.heartTone = null;
     this.heartGlide = null;
     this.view.heart = null;
-    this.startUndertone();
     this.bump();
   }
 
@@ -2109,17 +2154,6 @@ export class Director {
     this.schedule(this.view.t + 1200, once);
   }
 
-  /** In a panic with nothing scripted, her heart is still there under everything: sound only, no pulse on screen. */
-  private startUndertone(): void {
-    const gen = ++this.undertoneGen;
-    const beatOnce = () => {
-      if (gen !== this.undertoneGen || this.view.tension < 3) return;
-      if (this.view.phase === 'scene' && !this.view.heart) this.out.audio.play('heartbeat', CENTER, { gain: UNDERTONE.gain, rate: UNDERTONE.rate });
-      this.schedule(this.view.t + UNDERTONE.ms, beatOnce);
-    };
-    beatOnce();
-  }
-
   /**
    * Tension moves; the band follows (with a little give on the way down). Crossing up into a new band is felt as
    * one hard beat, so the player knows something in her changed even when the script is quiet.
@@ -2130,8 +2164,8 @@ export class Director {
     if (this.save.tension === before) return;
     const rose = this.syncTension();
     // A heart already beating carries it (it climbs toward the new band); one more beat on top would stumble.
-    if (rose && !quiet && this.view.phase === 'scene' && this.heartTarget === 'off') {
-      this.out.audio.play('heartbeat', CENTER, { gain: 0.5 + this.view.tension * 0.15, rate: 1.1 });
+    if (rose && !quiet && this.view.phase === 'scene' && !this.view.heart) {
+      this.out.audio.play('heartbeat', CENTER, { gain: 0.25 + this.view.tension * 0.08, rate: 1.1 });
       this.vibrate('heartbeat');
     }
     this.persist();
@@ -2147,16 +2181,15 @@ export class Director {
     if (band === this.view.tension) return false;
     const rose = band > this.view.tension;
     this.view.tension = band as TensionBand;
-    // A heart already beating catches up with the band; panic starts the faint one underneath.
-    if (this.heartAsked !== 'off') this.setHeart(this.heartAsked);
-    if (band === 3) this.startUndertone();
+    // An audible cue catches up with the band without starting its time again.
+    if (this.heartTarget !== 'off') this.updateHeart(this.feltHeart(this.heartAsked));
     if (band >= 2) this.startBreath();
     return rose;
   }
 
   /** What her phone reads off her wrist right now. */
   private bpm(): number {
-    return Math.round(BPM[this.heartTarget] + this.save.tension * 0.3);
+    return Math.round(BPM[this.feltHeart(this.heartAsked)] + this.save.tension * 0.3);
   }
 
   private setDaze(level: DazeLevel): void {

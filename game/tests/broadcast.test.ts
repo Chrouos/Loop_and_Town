@@ -63,4 +63,33 @@ scenes:
     expect(casts[1].to).toMatchObject({ dir: 'back-left', dist: 'far' });
     expect(seen.get('下一站，灰潮鎮。')).toBe(Math.round(BROADCAST_TIMES['下一站，灰潮鎮。'][1] * 1000));
   });
+
+  it('leaves time to hear the promotional broadcast with instant text', () => {
+    const announcement = '灰潮鎮，舊城更新說明會，今晚七點，鎮公所三樓——';
+    const { script, errors } = buildScript([{ name: 'a.yaml', source: `
+chapter: 1
+title: 測試
+start: s1
+scenes:
+  - id: s1
+    beats:
+      - { man: ${announcement}, at: left, to: back:far, via: speaker }
+      - narr: 車開遠了。
+      - end: reset
+` }]);
+    expect(errors).toEqual([]);
+    const save = freshSave();
+    save.settings.textSpeed = 'instant';
+    save.settings.autoAdvance = true;
+    const director = new Director(script, save, { audio: silentAudio(), vibrate: () => undefined, persist: () => undefined, wallNow: () => 0 });
+    director.start();
+    for (let i = 0; i < 600 && director.view.center?.text !== announcement; i++) director.tick(50);
+    expect(director.view.center?.revealMs).toBe(0);
+    const speechMs = BROADCAST_TIMES[announcement][1] * 1000;
+    expect(speechMs).toBeGreaterThan(4000);
+    for (let t = 0; t + 50 < speechMs; t += 50) director.tick(50);
+    expect(director.view.center?.text).toBe(announcement);
+    director.tick(100);
+    expect(director.view.center?.text).toBe('車開遠了。');
+  });
 });

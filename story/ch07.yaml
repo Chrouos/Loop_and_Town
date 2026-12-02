@@ -38,9 +38,6 @@ scenes:
               - think: 上一次我叫庭安留下來。她留了，人也沒事，只傳來一句：下次妳可以先問我。
             else:
               - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天不打。
-      - if: know.lead_c7_four && !know.k_six_letters
-        then:
-          - think: 上一次予安念到第四封，我叫他停。剩下兩封，今天要聽完。
       - pause: 2
       - { sfx: cough, at: back-left, dist: mid, text: 咳 }
       - narr: 斜後方有人在剝橘子，皮一撕開，味道就散到整節車廂。
@@ -53,8 +50,12 @@ scenes:
           - think: 我已經聽他念完了。可是今天一醒來，它們又變回六封沒拆的信。
           - think: 今天不用再聽一次。她寫了什麼，我都記得。
         else:
-          - think: 五年了，我一封都沒有讓人念過。
-          - think: 今天我想知道她最後寫了什麼。筆記上的，還有寄給我的。
+          - if: know.lead_c7_four
+            then:
+              - think: 上一次予安念到第四封，我叫他停。剩下兩封，今天要聽完。
+            else:
+              - think: 五年了，我一封都沒有讓人念過。
+              - think: 今天我想知道她最後寫了什麼。筆記上的，還有寄給我的。
       - { think: 我怕的是，我已經知道了。, mem: m_c7_afraid }
       - narr: 我的手指沿著褲子的縫線來回摸，摸到那塊布都熱了。
       - { wait: 12, clock: "06:12" }
@@ -1196,91 +1197,101 @@ scenes:
           - goto: c7_shop_late
       - { sfx: cloth_rustle, at: center, dist: near, text: 窸 }
       - narr: 我從側背包裡拿出那疊信。橡皮筋早就乾掉了，手指一扳就斷。
-      - me: 予安，這個，你可以念給我聽嗎？
-      - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
-      - narr: 他接過最上面那一封，手就不動了。
-      - yuan: 這是……知夏姊的字。
-      - me: 五年前她寄給我的。六封，我一封都沒拆。
-      - me: 後來我看不見了，也不讓任何人念。
-      - pause: 1.5
-      - yuan: ……那為什麼是我？
-      - choice:
-          timeout: 12
-          default: 2
-          options:
-            - text: 「因為你不會念得很好聽。」
-              then:
-                - pause: 1
-                - yuan: ……嗯。這個我做得到。
-            - text: 「因為她把東西交給你，你都會好好拿著。」
-              then:
-                - pause: 2.5
-                - { sfx: tools_clink, at: front, dist: near, text: 叮 }
-                - narr: 他放下鑷子，沒有問我怎麼知道。
-            - text: （不回答，把整疊信推到他那邊）
-              then:
-                - { sfx: paper_rustle, src: 信封, at: front, dist: near, text: 沙 }
-                - narr: 整疊信停在他手邊。
-      - yuan: 等我一下，我拿拆信刀。
-      - { sfx: drawer, at: front, dist: near, text: 喀啦 }
-      - yuan: 照郵戳的順序？
-      - me: 嗯。
-      - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
-      - yuan: 第一封。九月十四號。
-      - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
-      - pause: 1
-      - yuan: 「到了嗎？宿舍冷不冷？厚的那件外套，我塞在妳行李箱最下面。」
-      - yuan: 「那天說的話，我收不回來。對不起。」
-      - think: 走了，就不要再回來。五年來，我一直以為那就是她最後想跟我說的話。
-      - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
-      - yuan: 第二封。
-      - yuan: 「我知道妳不會回信，沒關係。」
-      - yuan: 「學校後門那家麵店，我幫妳查過了，晚上開到十點。書念晚了可以去。」
-      - yuan: 「不要每天都吃超商喔。」
-      - think: 那家麵店我吃了兩年。我一直以為是我自己找到的。
-      - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
-      - yuan: 第三封。
-      - yuan: 「今天若晴又跑去圖書館外面，拍那面舊牆。」
-      - yuan: 「她問我妳在那邊好不好，我說很好。」
-      - pause: 1
-      - yuan: 「其實我不知道。」
-      - narr: 他念到「若晴」的時候，聲音放軟了一點，像在說一個就住在隔壁的人。
-      - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
-      - yuan: 第四封。
-      - yuan: 「有些事，我沒辦法跟妳說。」
-      - yuan: 「不是覺得妳還小。是我知道，妳聽了一定會回來。」
-      - think: 五年前讀到這一句，我大概會把信撕掉。她又在挑，什麼我可以知道。
-      - think: 可是她說對了。我回來了，這幾天每天都在做她怕我做的事。
-      - narr: 他念完，紙沒有放下，在等我。
-      - choice:
-          timeout: 15
-          default: 2
-          options:
-            - text: 「……先停一下。」
-              then:
-                - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
-                - narr: 他把信放在櫃台上，手停在紙邊。滿屋子的滴答走了一陣，誰都沒有說話。
-                - narr: 我把手掌貼在玻璃櫃台上，玻璃很涼，我等那股涼一路爬到手肘，呼吸才慢下來。
-                - me: 好了。念下一封。
-            - text: 「她憑什麼。」
-              then:
-                - pause: 2
-                - yuan: ……要我停嗎？
-                - me: 不用。五年前我想講這句，沒有講。現在講完了。
-                - tension: 4
-            - text: 「念下去。」
-              then:
-                - pause: 1
-            - text: （今天先聽到這裡）
-              then:
-                - pause: 2
-                - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
-                - narr: 他把第四封摺回去，跟沒拆的兩封疊在一起，用手壓平。
-                - yuan: 好。剩下兩封，我幫妳收著。
-                - yuan: 妳哪天想聽，再來。
-                - { think: 還剩兩封。今天我只聽得了這麼多。, learn: lead_c7_four }
-                - set: c7_letters_four
-                - goto: c7_shop_late
+      - if: know.lead_c7_four
+        then:
+          - me: 予安，你可以照郵戳排一下，從第五封念嗎？
+          - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
+          - yuan: ……前面四封呢？
+          - me: 前面四封，我已經聽過了。
+          - pause: 1
+          - { sfx: drawer, at: front, dist: near, text: 喀啦 }
+          - yuan: 好。從第五封。
+        else:
+          - me: 予安，這個，你可以念給我聽嗎？
+          - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
+          - narr: 他接過最上面那一封，手就不動了。
+          - yuan: 這是……知夏姊的字。
+          - me: 五年前她寄給我的。六封，我一封都沒拆。
+          - me: 後來我看不見了，也不讓任何人念。
+          - pause: 1.5
+          - yuan: ……那為什麼是我？
+          - choice:
+              timeout: 12
+              default: 2
+              options:
+                - text: 「因為你不會念得很好聽。」
+                  then:
+                    - pause: 1
+                    - yuan: ……嗯。這個我做得到。
+                - text: 「因為她把東西交給你，你都會好好拿著。」
+                  then:
+                    - pause: 2.5
+                    - { sfx: tools_clink, at: front, dist: near, text: 叮 }
+                    - narr: 他放下鑷子，沒有問我怎麼知道。
+                - text: （不回答，把整疊信推到他那邊）
+                  then:
+                    - { sfx: paper_rustle, src: 信封, at: front, dist: near, text: 沙 }
+                    - narr: 整疊信停在他手邊。
+          - yuan: 等我一下，我拿拆信刀。
+          - { sfx: drawer, at: front, dist: near, text: 喀啦 }
+          - yuan: 照郵戳的順序？
+          - me: 嗯。
+          - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
+          - yuan: 第一封。九月十四號。
+          - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
+          - pause: 1
+          - yuan: 「到了嗎？宿舍冷不冷？厚的那件外套，我塞在妳行李箱最下面。」
+          - yuan: 「那天說的話，我收不回來。對不起。」
+          - think: 走了，就不要再回來。五年來，我一直以為那就是她最後想跟我說的話。
+          - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
+          - yuan: 第二封。
+          - yuan: 「我知道妳不會回信，沒關係。」
+          - yuan: 「學校後門那家麵店，我幫妳查過了，晚上開到十點。書念晚了可以去。」
+          - yuan: 「不要每天都吃超商喔。」
+          - think: 那家麵店我吃了兩年。我一直以為是我自己找到的。
+          - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
+          - yuan: 第三封。
+          - yuan: 「今天若晴又跑去圖書館外面，拍那面舊牆。」
+          - yuan: 「她問我妳在那邊好不好，我說很好。」
+          - pause: 1
+          - yuan: 「其實我不知道。」
+          - narr: 他念到「若晴」的時候，聲音放軟了一點，像在說一個就住在隔壁的人。
+          - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
+          - yuan: 第四封。
+          - yuan: 「有些事，我沒辦法跟妳說。」
+          - yuan: 「不是覺得妳還小。是我知道，妳聽了一定會回來。」
+          - think: 五年前讀到這一句，我大概會把信撕掉。她又在挑，什麼我可以知道。
+          - think: 可是她說對了。我回來了，這幾天每天都在做她怕我做的事。
+          - narr: 他念完，紙沒有放下，在等我。
+          - choice:
+              timeout: 15
+              default: 2
+              options:
+                - text: 「……先停一下。」
+                  then:
+                    - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
+                    - narr: 他把信放在櫃台上，手停在紙邊。滿屋子的滴答走了一陣，誰都沒有說話。
+                    - narr: 我把手掌貼在玻璃櫃台上，玻璃很涼，我等那股涼一路爬到手肘，呼吸才慢下來。
+                    - me: 好了。念下一封。
+                - text: 「她憑什麼。」
+                  then:
+                    - pause: 2
+                    - yuan: ……要我停嗎？
+                    - me: 不用。五年前我想講這句，沒有講。現在講完了。
+                    - tension: 4
+                - text: 「念下去。」
+                  then:
+                    - pause: 1
+                - text: （今天先聽到這裡）
+                  then:
+                    - pause: 2
+                    - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
+                    - narr: 他把第四封摺回去，跟沒拆的兩封疊在一起，用手壓平。
+                    - yuan: 好。剩下兩封，我幫妳收著。
+                    - yuan: 妳哪天想聽，再來。
+                    - { think: 還剩兩封。今天我只聽得了這麼多。, learn: lead_c7_four }
+                    - set: c7_letters_four
+                    - goto: c7_shop_late
       - { sfx: paper_rustle, at: front, dist: near, text: 嘶 }
       - yuan: 第五封。
       - yuan: 「十月先不要回來，好不好？過年也先不要。」

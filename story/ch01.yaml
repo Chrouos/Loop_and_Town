@@ -35,7 +35,7 @@ scenes:
       - pause: 1
       - phone: 寄件人，林知夏。
       - shake: light
-      - heart: fast
+      - { sfx: tinnitus, at: center }
       - pace: -2
       - think: ……知夏？
       - pause: 0.5
@@ -46,7 +46,6 @@ scenes:
       - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
       - narr: 信紙抽出來，我的指尖先碰到一排很明顯的凸點。
       - narr: 我摸到一行點字。
-      - heart: slow
       - narr: 我把指尖放在最左邊那一格，紙很薄，凸點一壓就會塌，只能輕輕地滑。
       - touch:
           cells: [不, 要, 回, 來]
@@ -66,7 +65,6 @@ scenes:
       - think: ……對。有人知道我要回去。
       - think: 到底是誰。
       - pause: 1.5
-      - heart: off
       - pace: 0
       - think: 車票上個月就買好了，仲介也約好了，文件都排好了。
       - think: 我不可能因為這一封信就不回去。

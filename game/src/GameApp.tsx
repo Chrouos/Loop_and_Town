@@ -6,11 +6,11 @@ import { ATTRIBUTION_CREDITS } from './audio/credits';
 import { sampleUrl } from './audio/samples';
 import { parseSoundSources, type SoundSource } from './audio/sourceList';
 import { Director, toChineseNumber } from './engine/director';
-import { DEFAULT_SETTINGS, FONT_SIZES, MEMORY_CAPACITY, SAVE_KEY, loadSave, setAsideNewerSave, writeSave, type FontSize, type GameSave, type Memory, type SaveProblem } from './engine/save';
+import { DEFAULT_SETTINGS, FONT_SIZES, MEMORY_CAPACITY, SAVE_KEY, freshSave, loadSave, setAsideNewerSave, writeSave, type FontSize, type GameSave, type Memory, type SaveProblem } from './engine/save';
 import { TEXT_CPS_MAX, TEXT_CPS_MIN, type TextSpeed } from './engine/text';
 import { loadGameScript } from './script/load';
 import { CHAPTER_NUMERALS } from './script/types';
-import { arrowsBetween, CONTROL, inertProps, Stage, unstop, useModal } from './ui/Stage';
+import { arrowsBetween, CONTROL, inertProps, RECALL_KEYS, Stage, unstop, useModal } from './ui/Stage';
 import { COVER, coverState } from './ui/cover';
 import { placeOf } from './ui/geometry';
 import './ui/game.css';
@@ -101,8 +101,10 @@ async function requestWakeLock(): Promise<WakeLockLike | null> {
 
 function params() {
   const search = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+  const speed = Number(search.get('fast'));
+  const tension = Number(search.get('tension'));
   return {
-    speed: Math.max(1, Number(search.get('fast') ?? 1) || 1),
+    speed: Number.isFinite(speed) ? Math.min(100, Math.max(1, speed)) : 1,
     chapter: search.get('chapter'),
     // ?scene=c1_1752 starts at one scene (with earlier chapters' knowledge unless ?know=0); ?flags=a,b sets loop flags.
     scene: search.get('scene'),
@@ -114,7 +116,7 @@ function params() {
     dev: search.has('dev'),
     debug: search.has('debug'),
     // ?tension=70 starts her that wound up (testing the hidden tension bands).
-    tension: search.get('tension'),
+    tension: search.has('tension') && Number.isFinite(tension) ? tension : null,
   };
 }
 
@@ -159,17 +161,24 @@ function DeveloperPanel({ director }: { director: Director }) {
   );
 }
 
-export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
+export function GameApp({ storage = safeStorage(), fontsReady }: { storage?: Storage; fontsReady?: Promise<unknown> }) {
   const options = useMemo(params, []);
   const report = useMemo(() => loadGameScript(), []);
+  const startScene = options.scene && report.script.scenes.has(options.scene) ? options.scene : null;
+  const startChapter = options.chapter && report.script.order.includes(options.chapter) ? options.chapter : null;
+  const playtest = options.dev || options.scene !== null || options.chapter !== null || options.tension !== null;
+  const hintStorage = playtest ? undefined : storage;
   const audio = useMemo<AudioEngine>(() => createAudioEngine(), []);
   const director = useMemo(() => {
-    if (options.reset) { try { storage?.removeItem(SAVE_KEY); } catch { /* nothing to clear */ } }
-    const { save, problem } = loadSave(storage);
-    const created = new Director(report.script, save, { audio, vibrate, persist: (next: GameSave) => writeSave(storage, next), wallNow: () => Date.now() }, { speed: options.speed, saveProblem: problem });
-    if (options.tension !== null && Number.isFinite(Number(options.tension))) created.setTension(Number(options.tension));
+    if (options.reset && !playtest) { try { storage?.removeItem(SAVE_KEY); } catch { /* nothing to clear */ } }
+    const loaded = loadSave(options.reset && playtest ? undefined : storage, { readOnly: playtest });
+    const save = startScene || startChapter ? freshSave({ ...loaded.save, endings: [] }) : loaded.save;
+    const created = new Director(report.script, save, {
+      audio, vibrate, persist: (next: GameSave) => playtest || writeSave(storage, next), wallNow: () => Date.now(),
+    }, { speed: options.speed, saveProblem: playtest ? null : loaded.problem });
+    if (options.tension !== null) created.setTension(options.tension);
     return created;
-  }, [audio, options, report, storage]);
+  }, [audio, options, playtest, report, startChapter, startScene, storage]);
   useSyncExternalStore(director.subscribe, director.getVersion);
   const view = director.view;
   const fontStyle = { ...typographyStyle, '--text-scale': FONT_SIZES[director.settings.fontSize].scale } as CSSProperties;
@@ -178,6 +187,8 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   // The two corner buttons open two different things: what she carries, and the game's own menu.
   const [overlay, setOverlay] = useState<'memory' | 'menu' | 'calib' | null>(null);
   const menu = overlay !== null;
+  const menuOpen = useRef(menu);
+  const hiddenAt = useRef<number | null>(null);
   // Which page of the menu is open.
   const [menuTab, setMenuTab] = useState<MenuTab>('settings');
   const previousVolumes = useRef<Partial<Record<VolumeKey, number>>>({});
@@ -187,7 +198,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   }, []);
   const [note, setNote] = useState<CornerNote | null>(null);
   const [pulse, setPulse] = useState(0);
-  const [cueHint, setCueHint] = useState(() => { try { return storage?.getItem(HINT_KEY) !== 'done'; } catch { return true; } });
+  const [cueHint, setCueHint] = useState(() => { try { return hintStorage?.getItem(HINT_KEY) !== 'done'; } catch { return true; } });
 
   // Expose a small automation surface for headless verification.
   useEffect(() => { (window as unknown as { __game: unknown }).__game = { director, audio, setScreen }; }, [audio, director]);
@@ -208,20 +219,33 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
 
   // Leaving the page pauses the scene; a real-time wait keeps counting.
   useEffect(() => {
-    let hiddenAt = 0;
     const onVisibility = () => {
-      if (document.hidden) { hiddenAt = Date.now(); director.setPaused(true); audio.suspend(); }
-      else {
+      if (document.hidden) {
+        if (!menuOpen.current) hiddenAt.current ??= Date.now();
+        director.setPaused(true, menuOpen.current);
+        director.stopFastForward();
+        audio.suspend();
+      } else {
         audio.resume();
-        if (!menu) director.setPaused(false);
-        if (hiddenAt) director.catchUpWait(Date.now() - hiddenAt);
+        if (hiddenAt.current !== null) director.catchUpWait(Date.now() - hiddenAt.current);
+        hiddenAt.current = null;
+        director.setPaused(menuOpen.current, menuOpen.current);
       }
     };
+    if (document.hidden) onVisibility();
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [audio, director, menu]);
+  }, [audio, director]);
 
-  useEffect(() => { director.setPaused(menu); }, [director, menu]);
+  useEffect(() => {
+    menuOpen.current = menu;
+    if (document.hidden) {
+      if (menu) hiddenAt.current = null;
+      else hiddenAt.current ??= Date.now();
+    }
+    director.setPaused(menu || document.hidden, menu);
+    if (menu) director.stopFastForward();
+  }, [director, menu]);
 
   // On the black screen a mouse cursor left resting is the one thing in sight: it goes after 3 s still.
   const [calm, setCalm] = useState(false);
@@ -286,6 +310,15 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   const [retest, setRetest] = useState(false);
 
   const titlePreload = useCallback((ids: readonly SfxId[]) => audio.preload?.(ids) ?? Promise.resolve(), [audio]);
+  const returnToTitle = useCallback(() => {
+    audio.hush?.();
+    audio.silence(500);
+    audio.setAttention(0);
+    audio.setDaze(0);
+    audio.setNoise(1);
+    setOverlay(null);
+    setScreen('title');
+  }, [audio]);
 
   const applySettings = useCallback(() => {
     const settings = director.settings;
@@ -311,17 +344,18 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       await unlocked;
       applySettings();
       const rest = TITLE_FADE_MS - (performance.now() - startedAt);
-      if (rest > 0 && !reducedMotion()) await new Promise((resolve) => window.setTimeout(resolve, rest));
+      const fade = rest > 0 && !reducedMotion() ? new Promise((resolve) => window.setTimeout(resolve, rest)) : undefined;
+      await Promise.all([fade, fontsReady]);
     } finally { starting.current = false; setLeaving(false); }
     applySettings();
-    if (options.scene && director.jumpToScene(options.scene, options.know, options.flags)) { setScreen('play'); return; }
-    if (options.chapter) { setScreen('play'); director.jumpToChapter(options.chapter, options.know); return; }
+    if (startScene && director.jumpToScene(startScene, options.know, options.flags)) { setScreen('play'); return; }
+    if (startChapter) { setScreen('play'); director.jumpToChapter(startChapter, options.know); return; }
     if (director.save.finished && after !== 'over') { setScreen('play'); director.selectChapter('final'); return; }
     if (director.save.finished) director.newGame();
     if (!director.save.calibrated && options.speed === 1) { setScreen('calibrate'); return; }
     setScreen('play');
     director.start();
-  }, [applySettings, audio, director, options]);
+  }, [applySettings, audio, director, fontsReady, options, startChapter, startScene]);
 
   // The memory button: at a question she may say one of them; any other time it just shows what she carries.
   const openMemory = useCallback(() => {
@@ -365,16 +399,20 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   }, [director]);
   // A two-finger tap is the fast-forward, not a tap: its fingers neither hurry the line nor stop the fast-forward.
   const twoFinger = useRef(false);
+  const heldPointers = useRef(new Set<number>());
   useEffect(() => {
     if (screen !== 'play') return;
     const touches = new Set<number>();
     const down = (event: PointerEvent) => {
+      heldPointers.current.delete(event.pointerId);
+      if (event.target instanceof Element && event.target.closest('.lt-hold-pad')) heldPointers.current.add(event.pointerId);
       if (event.pointerType === 'touch') touches.add(event.pointerId);
       if (touches.size === 2 && !twoFinger.current) { twoFinger.current = true; fastForward(); return; }
       if (!twoFinger.current) director.stopFastForward();
     };
     const up = (event: PointerEvent) => {
       touches.delete(event.pointerId);
+      if (heldPointers.current.has(event.pointerId)) window.setTimeout(() => heldPointers.current.delete(event.pointerId), 0);
       // Cleared after this release has been handled (the stage's own pointerup runs after this capture listener).
       if (touches.size === 0 && twoFinger.current) window.setTimeout(() => { twoFinger.current = false; }, 0);
     };
@@ -385,6 +423,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       window.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointerup', up, true);
       window.removeEventListener('pointercancel', up, true);
+      heldPointers.current.clear();
     };
   }, [director, fastForward, screen]);
 
@@ -413,16 +452,16 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
     return () => { window.removeEventListener('pointerdown', press, true); window.removeEventListener('focusin', focus, true); };
   }, []);
 
-  // Keyboard: Space/Enter hurries, holding Space (or K) keeps the line, digits choose, M opens her memories, H what
-  // she just heard, holding F fast-forwards past what she has heard before, Esc closes whatever is on top (or opens
-  // the menu). Space/Enter on a control the keyboard reached press that control. Any key but F ends a fast-forward.
+  // Space/Enter hurries, holding Space (or K) keeps the line, digits choose, M opens memories, and F fast-forwards.
+  // Esc closes the top dialog or opens the menu. Space/Enter on a focused control activates it.
   useEffect(() => {
     if (screen !== 'play') return;
     let holdTimer: number | null = null;
     let spaceTaken = false;
     const down = (event: KeyboardEvent) => {
-      const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if ((event.key === 'f' || event.key === 'F') && bare) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      if (event.repeat && /^(Escape|[mM0-9])$/.test(event.key)) return;
+      if (event.key === 'f' || event.key === 'F') {
         if (!event.repeat && !overlay && !view.keep && !view.recall) fastForward();
         return;
       }
@@ -431,25 +470,26 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       if (overlay === 'calib') return;
       if (view.recall) {
         if (event.key === 'Escape') { director.recallPick(null); return; }
-        const memory = /^[1-9]$/.test(event.key) ? view.recall.memories[Number(event.key) - 1] : undefined;
+        const index = event.key.length === 1 ? RECALL_KEYS.indexOf(event.key) : -1;
+        const memory = view.recall.memories[index];
         if (memory) director.recallPick(memory.key);
         return;
       }
       const target = event.target instanceof HTMLElement ? event.target : null;
       const onControl = Boolean(target?.matches(CONTROL)) && target !== pointerOn.current;
-      const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (event.key === 'Escape') {
         if (overlay) setOverlay(null);
         else if (view.keep) director.skipKeep();
         else openMenu();
         return;
       }
-      if ((event.key === 'm' || event.key === 'M') && plain) {
+      if (view.keep) return;
+      if (event.key === 'm' || event.key === 'M') {
         if (overlay === 'memory') setOverlay(null);
         else if (!overlay) openMemory();
         return;
       }
-      if (menu || view.keep) return;
+      if (menu) return;
       if (/^[1-9]$/.test(event.key) && view.choice) {
         const option = view.choice.options[Number(event.key) - 1];
         if (option) director.choose(option.index);
@@ -462,7 +502,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
         if (to) { event.preventDefault(); to.focus(); }
         return;
       }
-      if ((event.key === 'k' || event.key === 'K') && plain) {
+      if (event.key === 'k' || event.key === 'K') {
         if (!event.repeat) keepLine();
         return;
       }
@@ -487,12 +527,20 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       // The press was the stage's: the button the pointer left focused must not fire on release.
       if (spaceTaken) { event.preventDefault(); spaceTaken = false; }
     };
+    const blur = () => {
+      if (holdTimer !== null) window.clearTimeout(holdTimer);
+      holdTimer = null;
+      spaceTaken = false;
+      director.stopFastForward();
+    };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
     return () => {
       if (holdTimer !== null) window.clearTimeout(holdTimer);
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
     };
   }, [director, fastForward, keepLine, menu, menuTab, openMemory, openMenu, overlay, screen, view.choice, view.keep, view.recall]);
 
@@ -524,14 +572,18 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
           <SaveNotice
             problem={view.saveProblem}
             onDismiss={() => director.dismissSaveProblem()}
-            onStartOver={() => { setAsideNewerSave(storage); director.startOverHere(); }}
+            onStartOver={() => {
+              if (!setAsideNewerSave(storage)) return false;
+              director.startOverHere();
+              return true;
+            }}
           />
         )}
       </div>
     );
   }
   if (screen === 'calibrate') return <div className="lt-app" style={fontStyle}><Calibration audio={audio} onDone={finishCalibration} /></div>;
-  if (view.phase === 'ending') return <div className="lt-app" style={fontStyle}><Ending which={view.ending ?? 'c'} onBack={() => { setScreen('title'); }} /></div>;
+  if (view.phase === 'ending') return <div className="lt-app" style={fontStyle}><Ending which={view.ending ?? 'c'} onBack={returnToTitle} /></div>;
 
   // Every question lights the memory button the same way, wanted or not, so its lighting up gives nothing away.
   const answering = Boolean(view.choice) && view.focus === 'main' && !view.recall;
@@ -544,7 +596,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       className={`lt-app${calm && !menu ? ' calm' : ''}`}
       style={fontStyle}
       onPointerUp={(event) => {
-        if (menu || twoFinger.current) return;
+        if (heldPointers.current.delete(event.pointerId) || behind || twoFinger.current || event.button !== 0) return;
         const target = event.target as HTMLElement;
         if (target.closest('button') || target.closest('.lt-interact') || director.view.interact) return;
         director.hurry();
@@ -554,8 +606,13 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
         director={director}
         view={view}
         onCapture={() => setPulse((value) => value + 1)}
+        onHold={(pointerId) => {
+          heldPointers.current.add(pointerId);
+          return !twoFinger.current;
+        }}
         firstCueHint={cueHint}
-        onCueHintShown={() => { setCueHint(false); try { storage?.setItem(HINT_KEY, 'done'); } catch { /* ignore */ } }}
+        onCueHintShown={() => { setCueHint(false); try { hintStorage?.setItem(HINT_KEY, 'done'); } catch { /* ignore */ } }}
+        hintStorage={hintStorage}
         blocked={menu}
         onKeep={keepLine}
         onFastForward={fastForward}
@@ -606,7 +663,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
           tab={menuTab}
           onTab={setMenuTab}
           onClose={() => setOverlay(null)}
-          onTitle={() => { setOverlay(null); setScreen('title'); }}
+          onTitle={returnToTitle}
           onSettings={applySettings}
           onCalibrate={() => setOverlay('calib')}
           dev={options.dev}
@@ -828,7 +885,7 @@ function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartO
   return (
     <div
       ref={ref}
-      className={`lt-title cover-${state}${go ? ' go' : ''}${leaving ? ' leaving' : ''}`}
+      className={`lt-title cover-${state}${inProgress ? ' continuing' : ''}${go ? ' go' : ''}${leaving ? ' leaving' : ''}`}
       style={TITLE_TIMING}
       role="button"
       tabIndex={0}
@@ -858,13 +915,15 @@ const SAVE_NOTICE: Record<SaveProblem, string> = {
   failed: '進度存不下來，可能是瀏覽器的空間滿了，或是開著無痕視窗。',
 };
 
-function SaveNotice({ problem, onDismiss, onStartOver, behind = false }: { problem: SaveProblem; onDismiss: () => void; onStartOver?: () => void; behind?: boolean }) {
+function SaveNotice({ problem, onDismiss, onStartOver, behind = false }: { problem: SaveProblem; onDismiss: () => void; onStartOver?: () => boolean; behind?: boolean }) {
+  const [backupFailed, setBackupFailed] = useState(false);
   // Lost or unsaved progress interrupts (alert); a backup that loaded fine is only news (status).
   return (
     <div className={`lt-save-note problem-${problem}`} role={problem === 'restored' ? 'status' : 'alert'} onPointerUp={(event) => event.stopPropagation()} {...inertProps(behind)}>
       <p className="lt-save-text">{SAVE_NOTICE[problem]}</p>
+      {backupFailed && problem === 'newer' && <p className="lt-save-text" role="status">備份失敗，原本的存檔還在。請稍後再試。</p>}
       <div className="lt-save-actions">
-        {problem === 'newer' && onStartOver && <button type="button" className="lt-opt" onClick={(event) => { event.stopPropagation(); onStartOver(); }}>用這一版重新開始</button>}
+        {problem === 'newer' && onStartOver && <button type="button" className="lt-opt" onClick={(event) => { event.stopPropagation(); setBackupFailed(!onStartOver()); }}>用這一版重新開始</button>}
         <button type="button" className="lt-opt" onClick={(event) => { event.stopPropagation(); onDismiss(); }}>知道了</button>
       </div>
     </div>
@@ -897,18 +956,48 @@ function Calibration({ audio, onDone, again = false }: { audio: AudioEngine; onD
   useEffect(() => {
     if (!running) return;
     if (!again) audio.setAmbience(['room_tone'], 1500);
-    const timers = CALIBRATION.map((entry, index) => window.setTimeout(() => {
-      if (index === CALIBRATION.length - 1) { finish(); return; }
-      setStep(index);
-      if (entry.cue) audio.play('cane_tap', { dir: entry.cue.dir, dist: 'mid' }, { gain: 1 });
-    }, entry.at));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    let next = 0;
+    let elapsed = 0;
+    let visibleSince: number | null = null;
+    let timer: number | undefined;
+    const pause = () => {
+      window.clearTimeout(timer);
+      if (visibleSince !== null) elapsed += Date.now() - visibleSince;
+      visibleSince = null;
+    };
+    const schedule = () => {
+      if (visibleSince === null) return;
+      const entry = CALIBRATION[next];
+      const remaining = entry.at - elapsed - (Date.now() - visibleSince);
+      timer = window.setTimeout(() => {
+        if (document.hidden) { pause(); return; }
+        const index = next++;
+        if (next === CALIBRATION.length) { finish(); return; }
+        setStep(index);
+        if (entry.cue) audio.play('cane_tap', { dir: entry.cue.dir, dist: 'mid' }, { gain: 1 });
+        schedule();
+      }, Math.max(0, remaining));
+    };
+    const onVisibility = () => {
+      if (document.hidden) pause();
+      else if (!done.current && visibleSince === null) {
+        visibleSince = Date.now();
+        schedule();
+      }
+    };
+    onVisibility();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      pause();
+    };
   }, [again, audio, finish, running]);
   // Focus the stage so a key held from the title cannot activate a choice.
   const ref = useRef<HTMLDivElement>(null);
   const testButton = useRef<HTMLButtonElement>(null);
   const skipButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => { ref.current?.focus({ preventScroll: true }); }, [running]);
+  useModal(ref, undefined, again);
+  useEffect(() => { if (!again) ref.current?.focus({ preventScroll: true }); }, [again, running]);
   const chooseDirection = (event: ReactKeyboardEvent) => {
     if (running || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
@@ -923,7 +1012,7 @@ function Calibration({ audio, onDone, again = false }: { audio: AudioEngine; onD
   const text = running ? entry?.text : CALIBRATION_PROMPT;
   const place = entry?.cue ? placeOf({ dir: entry.cue.dir, dist: 'mid' }) : null;
   return (
-    <div ref={ref} className="lt-stage lt-calib" onKeyDown={chooseDirection} tabIndex={-1} role="region" aria-label="聲音測試">
+    <div ref={ref} className="lt-stage lt-calib" onKeyDown={chooseDirection} tabIndex={-1} role={again ? 'dialog' : 'region'} aria-modal={again || undefined} aria-label="聲音測試">
       {place && entry?.cue && <><div key={`r${step}`} className="lt-ripple" style={{ left: place.left, top: place.top }} /><span key={`c${step}`} className="lt-p kind-sfx dist-mid" style={{ left: place.left, top: place.top }} aria-hidden="true">{entry.cue.text}</span></>}
       <div className="lt-center">
         <div aria-live="polite">

@@ -48,6 +48,10 @@ HORN = 'asetrate=44100*0.8,aresample=44100,atempo=1.25,highpass=f=450,lowpass=f=
 BROADCAST_LEVEL = 'loudnorm=I=-20:TP=-3:LRA=7,aresample=44100'
 BROADCAST_SPEED = {'announcer': 1.0}
 HORN_SPEED = 1.1
+DISTRICT_ANNOUNCEMENT = '灰潮鎮，舊城更新說明會，今晚七點，鎮公所三樓——'
+# The announcement has information she needs to catch while the van is moving away.
+DISTRICT_HORN = 'highpass=f=320,lowpass=f=4400,acompressor=threshold=0.16:ratio=2.5'
+DISTRICT_SPEED = 0.88
 DIGITS = '零一二三四五六七八九'
 
 VOICES = {
@@ -177,6 +181,8 @@ def main() -> None:
     for cast in data['broadcasts']:
         effect = broadcast_effect(cast['speaker'])
         speed = BROADCAST_SPEED.get(cast['speaker'], HORN_SPEED)
+        if cast['text'] == DISTRICT_ANNOUNCEMENT:
+            effect, speed = DISTRICT_HORN, DISTRICT_SPEED
         casts[cast['text']] = (clip_name(cast['text'], args.tts, effect, 'broadcast', speed), effect, speed)
     missing_casts = [text for text, (path, _, _) in casts.items() if not (GAME / 'public' / 'audio' / path).exists()]
     with tempfile.TemporaryDirectory() as tmp:

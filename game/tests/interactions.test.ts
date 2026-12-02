@@ -98,6 +98,17 @@ describe('hands and ears interactions', () => {
     expect(director.loopFlags.has('lost')).toBe(true);
   });
 
+  it('a direction already ruled out cannot spend a second try', () => {
+    const { director, run, until } = setup();
+    until('touch'); director.touchDone(); until('locate');
+    director.locatePick('left');
+    director.locatePick('left');
+    expect(director.view.interact).toMatchObject({ type: 'locate', triesLeft: 1, wrong: ['left'] });
+    director.locatePick('right');
+    run(100);
+    expect(director.loopFlags.has('found')).toBe(true);
+  });
+
   it('punch waits for the slate, then moves on', () => {
     const { director, run, until } = setup();
     until('touch'); director.touchDone(); until('locate'); director.locatePick('right'); until('punch');

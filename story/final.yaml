@@ -43,52 +43,19 @@ scenes:
         then:
           - think: 我在機房說過「再一次」。
           - think: 那一次醒來，也是六點十二分。
-          - if: know.lead_f_tingan
-            then:
-              - think: 有一次，我拿庭安不知道的事去敲她的門。門從裡面鎖了兩圈。
-          - if: know.lead_f_yuan_pushed
-            then:
-              - think: 有一次，我拿五點五十八分去撬予安。他背對著我，說：「請妳先回去。」
-          - if: know.lead_f_yuan_quiet
-            then:
-              - think: 有一次，予安說了「好」，可是他自己想要什麼，一個字都沒講。
-          - if: know.lead_f_ruoqing
-            then:
-              - think: 有一次，我跟若晴講她會死。她一路走回吧檯，背帶扣一直響。
-          - if: know.lead_f_boxun
-            then:
-              - think: 有一次，我拿陳醫生自己的死去壓他。他只給我一份影本。
-          - if: know.lead_f_zhiyuan
-            then:
-              - think: 有一次，我逼周警官當場就講。抽屜就沒有拉開。
-          - if: know.lead_f_tingan_source
-            then:
-              - think: 有一次，庭安跟我要一個她對得上的來源。我能給的，只有我記得的事。
-          - if: know.lead_f_yuan_kit
-            then:
-              - think: 有一次，予安講到他爸那箱工具就停了。工具後來去了哪裡，我接不上話。
-          - if: know.lead_f_ruoqing_photos
-            then:
-              - think: 有一次，若晴問我怎麼知道她拍過那面牆。我答不出來，她就把照片收著。
-          - if: know.lead_f_boxun_record
-            then:
-              - think: 有一次，陳醫生問我手上有沒有他核對得了的東西。我兩手空空。
-          - if: know.lead_f_zhiyuan_voice
-            then:
-              - think: 有一次，周警官要我講出那台錄音機裡錄了什麼。我講不出來，抽屜就一直關著。
-          - if: know.lead_f_cabinet
+      - if: know.k_f_again && know.lead_f_breath
+        then:
+          - think: 有一次，我把耳朵貼在東牆的鐵皮上，從頭到尾只聽到自己在喘。
+        else:
+          - if: know.k_f_again && know.lead_f_cabinet
             then:
               - think: 有一次，我聽出嗡鳴在右邊，卻摸不到是哪一個櫃子。
-          - if: know.lead_f_breath
-            then:
-              - think: 有一次，我把耳朵貼在東牆的鐵皮上，從頭到尾只聽到自己在喘。
-          - if: know.lead_f_hum_missed
-            then:
-              - think: 有一次在舊站大廳，我指得太快。三個聲音，我一個都沒有聽完。
-          - pause: 1.5
-      - if: "know.lead_f_hum_missed && !know.k_f_again"
+            else:
+              - if: know.lead_f_hum_missed
+                then:
+                  - think: 有一次在舊站大廳，我指得太快。三個聲音，我一個都沒有聽完。
+      - if: know.k_f_again || know.lead_f_hum_missed
         then:
-          - think: 有一次在舊站大廳，我指得太快。三個聲音，我一個都沒有聽完。
           - pause: 1.5
       - { sfx: rail_clack, at: back, dist: near, text: 喀噠、喀噠 }
       - narr: 鐵軌的接縫從腳底一節一節傳上來。
@@ -320,6 +287,13 @@ scenes:
       - narr: 屋子裡有支手機在桌上震。她沒有去接。
       - tingan: 編輯在催。今天要交一版稿子，我還差一半。妳講快一點。
       - narr: 手機不震了。再過去一點，就是海。
+      - if: know.lead_f_tingan_source
+        then:
+          - think: 有一次，庭安跟我要一個她對得上的來源。我能給的，只有我記得的事。
+        else:
+          - if: know.lead_f_tingan
+            then:
+              - think: 有一次，我拿庭安不知道的事去敲她的門。門從裡面鎖了兩圈。
       - choice:
           options:
             - text: （把手杖收起來，問她能不能進去坐）
@@ -523,6 +497,17 @@ scenes:
           - narr: 我坐下。扶手上有一道裂縫，剛好卡得進指甲。
           - think: 有一次，他就坐在我對面，把那六封信念給我聽。
           - think: 念到第六封，他停了好久。整間店只剩錶在走。
+      - if: know.lead_f_yuan_kit
+        then:
+          - think: 有一次，予安講到他爸那箱工具就停了。工具後來去了哪裡，我接不上話。
+        else:
+          - if: know.lead_f_yuan_pushed
+            then:
+              - think: 有一次，我拿五點五十八分去撬予安。他背對著我，說：「請妳先回去。」
+            else:
+              - if: know.lead_f_yuan_quiet
+                then:
+                  - think: 有一次，予安說了「好」，可是他自己想要什麼，一個字都沒講。
       # 她以前偷偷翻過別人的抽屜（第四章、第五章）：同樣的空檔又來了一次，這一次她不做。選項只有一個。
       # 她坐在舊扶手椅（A），櫃台左端在正前方近處，布簾在正前方遠處（docs/scene-layouts.md）。
       - if: know.k_c4_drawer_opened || know.k_c5_drawer_opened || know.lead_c4_caught || know.lead_c5_caught
@@ -780,6 +765,13 @@ scenes:
           - if: know.k_ruoqing_portfolio
             then:
               - think: 下午那封通知。外地的攝影課。
+      - if: know.lead_f_ruoqing_photos
+        then:
+          - think: 有一次，若晴問我怎麼知道她拍過那面牆。我答不出來，她就把照片收著。
+        else:
+          - if: know.lead_f_ruoqing
+            then:
+              - think: 有一次，我跟若晴講她會死。她一路走回吧檯，背帶扣一直響。
       - choice:
           options:
             - text: （點一杯黑咖啡，等她不忙的時候）
@@ -958,6 +950,13 @@ scenes:
       - if: "flag.f_slot5"
         then:
           - boxun: 我五點多要出去一趟。妳的時間不多。
+      - if: know.lead_f_boxun_record
+        then:
+          - think: 有一次，陳醫生問我手上有沒有他核對得了的東西。我兩手空空。
+        else:
+          - if: know.lead_f_boxun
+            then:
+              - think: 有一次，我拿陳醫生自己的死去壓他。他只給我一份影本。
       - choice:
           options:
             - text: （等他先開口）
@@ -1139,6 +1138,13 @@ scenes:
       - pause: 2
       - zhiyuan: ……我姓周。
       - zhiyuan: 督察明天要來查證物室，我在對清冊。妳講快一點。
+      - if: know.lead_f_zhiyuan_voice
+        then:
+          - think: 有一次，周警官要我講出那台錄音機裡錄了什麼。我講不出來，抽屜就一直關著。
+        else:
+          - if: know.lead_f_zhiyuan
+            then:
+              - think: 有一次，我逼周警官當場就講。抽屜就沒有拉開。
       - choice:
           options:
             - text: （坐下，等他把電扇關小）

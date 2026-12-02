@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { GameApp } from '../src/GameApp';
 import type { Director, View } from '../src/engine/director';
-import { NEWER_KEY, SAVE_KEY, SAVE_VERSION, freshSave, writeSave } from '../src/engine/save';
+import { BACKUP_KEY, NEWER_KEY, SAVE_KEY, SAVE_VERSION, freshSave, writeSave } from '../src/engine/save';
 
 vi.mock('../src/audio/engine', async () => ({ createAudioEngine: (await import('./harness')).silentAudio }));
 
@@ -34,8 +34,8 @@ function show(game: Game, patch: Partial<View>) {
   flushSync(() => game.director.updateSettings({}));
 }
 
-const press = (key: string, target: EventTarget = document.activeElement ?? window) => {
-  flushSync(() => { target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); });
+const press = (key: string, target: EventTarget = document.activeElement ?? window, init?: KeyboardEventInit) => {
+  flushSync(() => { target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })); });
 };
 const release = (key: string, target: EventTarget = document.activeElement ?? window) => {
   flushSync(() => { target.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true })); });
@@ -149,6 +149,24 @@ describe('save notice on the title', () => {
     expect(container.querySelector('.lt-save-note')).toBeNull();
   });
 
+  it('offers to try the newer-save backup again when storage refuses it', () => {
+    const raw = JSON.stringify({ ...freshSave(), version: SAVE_VERSION + 1, started: true });
+    localStorage.setItem(SAVE_KEY, raw);
+    const game = render();
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    try {
+      flushSync(() => button('用這一版重新開始').click());
+      expect(container.querySelector('.lt-save-note [role="status"]')).not.toBeNull();
+      expect(localStorage.getItem(SAVE_KEY)).toBe(raw);
+      expect(game.director.view.saveProblem).toBe('newer');
+    } finally {
+      full.mockRestore();
+    }
+    flushSync(() => button('用這一版重新開始').click());
+    expect(localStorage.getItem(NEWER_KEY)).toBe(raw);
+    expect(container.querySelector('.lt-save-note')).toBeNull();
+  });
+
   it('an unreadable save: one sentence and 知道了', () => {
     localStorage.setItem(SAVE_KEY, '{not json');
     const game = render();
@@ -192,4 +210,105 @@ describe('save notice on the title', () => {
     expect(container.querySelector('.lt-save-note')).not.toBeNull();
     vi.restoreAllMocks();
   });
+});
+
+describe('playtest links', () => {
+  it.each(['?scene=c1_house', '?chapter=2', '?dev', '?reset&scene=c1_house', '?reset&scene=unknown_scene', '?tension=70'])(
+    'leaves the normal save and backup intact when opened with %s',
+    async (search) => {
+      const main = { ...freshSave(), started: true, calibrated: true, chapter: '4', scene: 'c4_train', reached: ['1', '2', '3', '4'] };
+      writeSave(localStorage, main);
+      const original = localStorage.getItem(SAVE_KEY);
+      const backup = localStorage.getItem(BACKUP_KEY);
+      const path = window.location.pathname;
+      window.history.replaceState(null, '', path + search);
+      try {
+        const { director } = render();
+        flushSync(() => container.querySelector<HTMLElement>('.lt-title')!.click());
+        await new Promise((resolve) => window.setTimeout(resolve, 950));
+        expect(container.querySelector('.lt-stage')).toBeTruthy();
+        flushSync(() => director.updateSettings({ volume: 0.2 }));
+        expect(director.settings.volume).toBe(0.2);
+        expect(localStorage.getItem(SAVE_KEY)).toBe(original);
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(backup);
+      } finally {
+        window.history.replaceState(null, '', path);
+      }
+    },
+  );
+});
+
+describe('interrupted play input', () => {
+  it('a held Escape does not reopen or close a menu repeatedly', () => {
+    mountPlaying();
+    press('Escape');
+    press('Escape', window, { repeat: true });
+    expect(container.querySelector('[role="dialog"][aria-label="選單"]')).not.toBeNull();
+  });
+
+  it('reserves modified digits and ignores repeats for story choices', () => {
+    const game = mountPlaying();
+    show(game, { choice: { key: 3, options: [{ text: '「好。」', index: 0 }], startedAt: 0 } });
+    const choose = vi.spyOn(game.director, 'choose');
+    press('1', window, { metaKey: true });
+    press('1', window, { repeat: true });
+    expect(choose).not.toHaveBeenCalled();
+    press('1', window);
+    expect(choose).toHaveBeenCalledWith(0);
+  });
+
+  it('stops fast-forward upon losing focus before keyup', () => {
+    const game = mountPlaying();
+    game.director.setPaused(false);
+    press('f', window);
+    expect(game.director.view.skipping).toBe(true);
+    flushSync(() => { window.dispatchEvent(new Event('blur')); });
+    expect(game.director.view.skipping).toBe(false);
+  });
+
+  it('closing a menu while hidden keeps the story paused and remembers elapsed time away', () => {
+    const game = mountPlaying();
+    game.director.setPaused(false);
+    show(game, { waiting: { startedAt: 0, seconds: 20 } });
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000);
+    const visibilityChanged = () => flushSync(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    try {
+      press('Escape');
+      hidden.mockReturnValue(true);
+      visibilityChanged();
+      now.mockReturnValue(2_000);
+      press('Escape');
+      game.director.tick(100);
+      expect(game.director.view.t).toBe(0);
+      now.mockReturnValue(5_000);
+      hidden.mockReturnValue(false);
+      visibilityChanged();
+      expect(game.director.view.t).toBe(3_000);
+    } finally {
+      hidden.mockRestore();
+      now.mockRestore();
+    }
+  });
+});
+
+it('can pick the tenth memory with the shortcut shown in its row', () => {
+  const game = mountPlaying();
+  show(game, { recall: { key: 1, memories: Array.from({ length: 10 }, (_, i) => ({
+    key: String(i + 1), text: '一句話', kind: 'narr' as const, loop: 1, chapter: '1',
+  })) } });
+  const recall = vi.spyOn(game.director, 'recallPick');
+  expect(container.querySelector('.lt-recall-item:last-child')?.getAttribute('aria-keyshortcuts')).toBe('0');
+  press('0');
+  expect(recall).toHaveBeenCalledWith('10');
+});
+
+it.each([['Infinity', 1], ['1e99', 100], ['20', 20]])('keeps ?fast=%s in the supported range', (fast, expected) => {
+  const path = window.location.pathname;
+  window.history.replaceState(null, '', path + '?fast=' + fast);
+  try {
+    expect(render().director.speed).toBe(expected);
+  } finally {
+    window.history.replaceState(null, '', path);
+  }
 });

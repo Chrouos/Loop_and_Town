@@ -53,8 +53,8 @@ export type Settings = {
 
 /**
  * What a reload puts back: the story state as of a resume point (entering the scene, or its latest wait).
- * Tension, knowledge and memories change mid-scene and are written at once, but a reload replays from the resume
- * point, so without this the replay would count them twice and take the other side of an `if: !know.x`.
+ * Tension and knowledge roll back to the resume point so replay doesn't count them twice or take a different branch.
+ * The top-level memory list keeps manual edits across reloads. Checkpoints still carry a copy for older saves.
  */
 export type Checkpoint = { tension: number; knowledge: string[]; memories: Memory[]; flags: string[]; seen: string[] };
 
@@ -74,7 +74,7 @@ export type GameSave = {
   flags: string[];
   seen: string[];
   /** A real-time wait in progress (or the scene's last one): `mark` fingerprints the beats up to it, `state` is the story then. */
-  wait?: { scene: string; index: number; endsAt: number; mark?: string; state?: Checkpoint };
+  wait?: { scene: string; index: number; endsAt: number; pausedRemainingMs?: number; mark?: string; state?: Checkpoint };
   /** The story as she entered `scene`; a reload without a usable wait starts the scene over from this. */
   entry?: Checkpoint;
   calibrated: boolean;
@@ -165,18 +165,22 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
 type Loaded = { save: GameSave; problem: SaveProblem | null };
 
 /** Read the save: migrate, normalize, validate. A damaged one falls back to the backup; a newer one is never written over. */
-export function loadSave(storage: Storage | undefined): Loaded {
+export function loadSave(storage: Storage | undefined, { readOnly = false }: { readOnly?: boolean } = {}): Loaded {
   let raw: string | null = null;
   try { raw = storage?.getItem(SAVE_KEY) ?? null; } catch { return { save: freshSave(), problem: null }; }
   if (!raw) return { save: freshSave(), problem: null };
   const primary = parseSave(raw);
   if (primary.save) {
-    try { storage?.setItem(BACKUP_KEY, raw); } catch { /* quota: the main save is fine anyway */ }
+    if (!readOnly) {
+      try { storage?.setItem(BACKUP_KEY, raw); } catch { /* quota: the main save is fine anyway */ }
+    }
     return { save: primary.save, problem: null };
   }
   // From a newer build: play on without saving rather than write over it (writeSave refuses while it is there).
   if (primary.newer) return { save: freshSave(), problem: 'newer' };
-  try { storage?.setItem(CORRUPT_KEY, raw); } catch { /* nowhere to keep it */ }
+  if (!readOnly) {
+    try { storage?.setItem(CORRUPT_KEY, raw); } catch { /* nowhere to keep it */ }
+  }
   let backup: string | null = null;
   try { backup = storage?.getItem(BACKUP_KEY) ?? null; } catch { /* none */ }
   const restored = backup ? parseSave(backup).save : undefined;
@@ -189,12 +193,15 @@ export function readSave(storage: Storage | undefined): GameSave {
 }
 
 /** The player chose to start over here: keep the newer save aside, then this build may write again. */
-export function setAsideNewerSave(storage: Storage | undefined): void {
+export function setAsideNewerSave(storage: Storage | undefined): boolean {
   try {
-    const raw = storage?.getItem(SAVE_KEY);
-    if (raw) storage?.setItem(NEWER_KEY, raw);
-    storage?.removeItem(SAVE_KEY);
-  } catch { /* nothing to do */ }
+    if (!storage) return false;
+    const raw = storage.getItem(SAVE_KEY);
+    if (raw === null || !fromNewerBuild(raw)) return false;
+    storage.setItem(NEWER_KEY, raw);
+    storage.removeItem(SAVE_KEY);
+    return true;
+  } catch { return false; }
 }
 
 /** false = not written (private mode, quota, or a newer build's save is there): the player should be told. */
@@ -252,7 +259,7 @@ function normalize(parsed: Partial<GameSave>): GameSave {
   save.knowledge = knowledge(parsed.knowledge);
   // This loop's flags that had no chapter prefix took the one of the chapter they belong to.
   const prefix = save.chapter === 'final' ? 'f' : `c${save.chapter}`;
-  save.flags = strings(parsed.flags).map((id) => (UNPREFIXED_FLAGS.has(id) ? `${prefix}_${id}` : id));
+  save.flags = flags(parsed.flags, prefix);
   // 讀屏 (the phone's reader) has its own slider again, so the saved level stays (settings() clamps it to 0–1).
   // Saves from before the chapter list: every chapter up to the current one counts as reached.
   if (!Array.isArray(parsed.reached)) {
@@ -261,19 +268,24 @@ function normalize(parsed: Partial<GameSave>): GameSave {
   } else save.reached = strings(parsed.reached).filter((key) => CHAPTER_ORDER.includes(key as never));
   const replay = parsed.replay;
   save.replay = isObject(replay) && typeof replay.chapter === 'string' ? { chapter: replay.chapter, chLoop: count(replay.chLoop) } : null;
-  const entry = checkpoint(parsed.entry);
+  const entry = checkpoint(parsed.entry, prefix);
   if (entry) save.entry = entry; else delete save.entry;
   const wait = parsed.wait;
   if (isObject(wait) && typeof wait.scene === 'string' && Number.isInteger(wait.index) && wait.index >= 0 && Number.isFinite(wait.endsAt)) {
-    const state = checkpoint(wait.state);
-    save.wait = { scene: wait.scene, index: wait.index, endsAt: wait.endsAt, ...(typeof wait.mark === 'string' ? { mark: wait.mark } : {}), ...(state ? { state } : {}) };
+    const state = checkpoint(wait.state, prefix);
+    const pausedRemainingMs = typeof wait.pausedRemainingMs === 'number' && Number.isFinite(wait.pausedRemainingMs) ? Math.max(0, wait.pausedRemainingMs) : undefined;
+    save.wait = { scene: wait.scene, index: wait.index, endsAt: wait.endsAt, pausedRemainingMs, ...(typeof wait.mark === 'string' ? { mark: wait.mark } : {}), ...(state ? { state } : {}) };
   } else delete save.wait;
   return save;
 }
 
-function checkpoint(value: unknown): Checkpoint | undefined {
+function checkpoint(value: unknown, prefix: string): Checkpoint | undefined {
   if (!isObject(value)) return undefined;
-  return { tension: level(value.tension), knowledge: knowledge(value.knowledge), memories: memories(value.memories), flags: strings(value.flags), seen: strings(value.seen) };
+  return { tension: level(value.tension), knowledge: knowledge(value.knowledge), memories: memories(value.memories), flags: flags(value.flags, prefix), seen: strings(value.seen) };
+}
+
+function flags(value: unknown, prefix: string): string[] {
+  return [...new Set(strings(value).map((id) => UNPREFIXED_FLAGS.has(id) ? `${prefix}_${id}` : id))];
 }
 
 function knowledge(value: unknown): string[] {
@@ -305,8 +317,25 @@ const LINE_KINDS: LineKind[] = ['narr', 'me', 'think', 'phone', 'char'];
 
 function memories(value: unknown): Memory[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((memory): memory is Memory => isObject(memory) && typeof memory.key === 'string' && typeof memory.text === 'string'
+  const valid = value.filter((memory): memory is Memory => isObject(memory) && typeof memory.key === 'string' && typeof memory.text === 'string'
     && LINE_KINDS.includes(memory.kind as LineKind) && typeof memory.chapter === 'string' && Number.isFinite(memory.loop));
+  const reserved = new Set(valid.map((memory) => memory.key));
+  const seen = new Set<string>();
+  return valid.map((memory) => {
+    if (!seen.has(memory.key)) {
+      seen.add(memory.key);
+      return memory;
+    }
+    const key = unusedMemoryKey(memory.key, reserved);
+    reserved.add(key);
+    return { ...memory, key };
+  });
+}
+
+export function unusedMemoryKey(base: string, reserved: ReadonlySet<string>): string {
+  let key = base;
+  for (let suffix = 2; reserved.has(key); suffix++) key = `${base}-${suffix}`;
+  return key;
 }
 
 const isObject = (value: unknown): value is Record<string, any> => typeof value === 'object' && value !== null && !Array.isArray(value);
