@@ -85,11 +85,12 @@ scenes:
     director.start();
     for (let i = 0; i < 600 && director.view.center?.text !== announcement; i++) director.tick(50);
     expect(director.view.center?.revealMs).toBe(0);
-    const speechMs = BROADCAST_TIMES[announcement][1] * 1000;
-    expect(speechMs).toBeGreaterThan(4000);
-    for (let t = 0; t + 50 < speechMs; t += 50) director.tick(50);
+    const [firstWord, lastWord] = BROADCAST_TIMES[announcement];
+    expect(lastWord - firstWord).toBeGreaterThan(5);
+    const almostDone = director.view.center!.startedAt + lastWord * 1000 - 20;
+    while (director.view.t < almostDone) director.tick(Math.min(almostDone - director.view.t, 250));
     expect(director.view.center?.text).toBe(announcement);
-    director.tick(100);
+    director.tick(40);
     expect(director.view.center?.text).toBe('車開遠了。');
   });
 });
