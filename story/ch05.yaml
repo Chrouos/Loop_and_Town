@@ -43,8 +43,8 @@ scenes:
               - think: 上一次他從布簾後面出來，我的手還在他櫃台底下。他沒有罵我，只說要找什麼跟他講。
           - think: 今天，我只想好好跟他吃一頓飯。
         else:
-          - narr: 我醒來的時候，先摸了摸眼皮。在機房哭過的那一次，什麼都沒留下來。
-          - narr: 手心倒是熱的，好像剛剛才捧過那碗麵。
+          - narr: 我醒來的時候，先摸了摸眼皮，一點都不腫。在機房哭成那樣，什麼都沒留下來。
+          - narr: 兩隻手倒是熱的，像還捧著什麼。
           - think: 昨晚他幫我點的麵，不加蔥。
           - think: 我們在老家門口分開。他的腳步往巷口走，左腳比右腳重一點。
           - pause: 2
@@ -248,7 +248,7 @@ scenes:
           - move: { yuan: "front:far" }
           - { sfx: cloth_rustle, at: front, dist: far, text: 沙, src: 布簾 }
           - narr: 布簾放下來，他的聲音隔了一層布。
-          - think: 點字板那個抽屜旁邊，還有一個。他剛剛清東西，抽屜一個一個拉出來過，就那一個沒有響。
+          - think: 點字板那個抽屜旁邊，還有一個。他說什麼都要清掉，那一個卻一直沒拉。
           - choice:
               timeout: 10
               default: 1
@@ -278,7 +278,7 @@ scenes:
                               cells: [鐘, 樓, 舊, 線]
                               style: groove
                               prompt: 複寫紙的背面，筆壓過的地方是凹的
-                          - think: 複寫的單子，跟收據收在一起。有人從這裡拿走了什麼，拿去找鐘樓的舊線。
+                          - think: 複寫單。寫的是鐘樓的舊線，夾在修錶的收據裡。
                           - narr: 我把紙塞回收據底下，抽屜推回去。
                           - { sfx: drawer, at: front, dist: near, text: 喀 }
                           - { sfx: cloth_rustle, at: front, dist: far, text: 沙, src: 布簾 }
@@ -335,7 +335,7 @@ scenes:
           - choice:
               timeout: 12
               options:
-                - text: 「對。借用單上，壓著鐘樓的舊線。」
+                - text: 「對。一張複寫單，壓著鐘樓的舊線。」
                   then:
                     - pause: 3
                     - narr: 他還握著我的手腕，沒有用力，也沒有放開。
@@ -442,7 +442,7 @@ scenes:
           - narr: 我伸手過去，一次就碰到杯壁。
           - if: flag.c5_caught
             then:
-              - yuan: 妳連我抽屜放什麼都知道，杯子放哪也不用我講吧。
+              - yuan: 杯子放哪妳也知道。早上那麼多抽屜，妳偏偏開那一個。
             else:
               - yuan: 妳知道櫃子少了一個箱子，杯子放哪也不用我講。
           - yuan: 妳到底從哪裡知道這些？
@@ -482,7 +482,8 @@ scenes:
                 - yuan: 我不問。
                 - { sfx: glass_clink, at: front-left, dist: near, text: 喀啷, src: 冰塊 }
                 - { sfx: drawer, at: front, dist: mid, text: 喀啦 }
-                - narr: 他沒再說什麼，起身去前面了。
+                - narr: 他起身去前面了。過了一會兒，腳步才又走回來。
+                - { sfx: step_uneven, at: front, dist: mid, to: front:near, text: 咚、叩 }
           - pause: 1.5
           - yuan: 下午我要去拿零件。妳要喝咖啡的話，我帶妳過去。
           - goto: c5_cafe
@@ -575,7 +576,7 @@ scenes:
                           - pause: 2
                           - yuan: ……嗯。至少妳沒有騙我。
                           - { sfx: cup_scrape, at: front, dist: near, text: 嘎 }
-                          - narr: 他把我的冰茶往我這邊推了一點。之後我們都沒有再講話。
+                          - narr: 他把我的冰茶往我這邊推了一點。好一會兒，我們誰都沒講話。
                     silence:
                       - pause: 3
                       - yuan: 妳不用回答。
@@ -654,7 +655,7 @@ scenes:
           - narr: 我從列車上醒來那一刻開始講。月台、卡住的門、十八點三十一分。他聽著，杯子一直沒有拿起來。
           - pause: 2
           - yuan: ……我還是不信。
-          - yuan: 可是那句話是我的。我沒辦法當作沒聽到。
+          - yuan: 可是那句話，我沒辦法當作沒聽到。
       - if: flag.c5_noon_truth
         then:
           - narr: 講完了，肩膀一鬆，我才發現它一直繃著。
@@ -931,7 +932,7 @@ scenes:
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
       - { glow: cold, at: front, dist: mid, for: 5 }
-      - narr: 從咖啡店出來，風迎面吹，領口一下就涼了。門口的腳步裡，沒有那個一重一輕的。
+      - narr: 從咖啡店出來，風迎面吹，領口一下就涼了。門口來來去去的腳步裡，沒有一重一輕的那一個。
       - think: 他說五點左右。手機報過五點，又過了好一陣子。
       - { sfx: truck_reverse, at: left, dist: far, text: 嗶、嗶、嗶 }
       - narr: 下班的人從兩邊擠過騎樓。我背貼著咖啡店的玻璃門，把手杖收在胸前，怕敲到別人的腳。
@@ -1394,7 +1395,7 @@ scenes:
                     - narr: 話一出口，我的腳在桌子底下往後縮，鞋跟抵住椅子底下的橫桿。
                     - pause: 4
                     - { sfx: chopsticks, at: front, dist: near, text: 叩 }
-                    - narr: 他好一陣子沒有出聲，電視在報明天的浪高。
+                    - narr: 他沒有出聲。電視在報明天的浪高，報完了，又換下一則。
                     - { yuan: ……那班車開得很準時。, mem: m_c5_on_time }
                     - pause: 2
                     - yuan: 灰潮鎮唯一還算準時的東西。
@@ -1489,7 +1490,7 @@ scenes:
       - wait: 3.2
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹——, vib: bell }
       - wait: 3.2
-      - think: 姊。妳那時候記著的，也有像那碗麵這樣的事嗎？
+      - think: 姊。妳那時候，除了誰會死、死在幾點，也記得這種小事嗎？
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹—— }
       - wait: 3.2
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹——, vib: bell }

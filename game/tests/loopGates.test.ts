@@ -219,8 +219,8 @@ describe('chapter 5 gates', () => {
     : prefer(/拉開旁邊那個抽屜/, ...then, /今天我已經過了很多次呢/, /我把我知道的告訴你/)(options);
 
   it('going through his drawer and owning it gets the toolbox, but that night the truth only half lands: no 17:58', () => {
-    const result = play('5', drawer(/借用單/), 2, 'right', 'careful');
-    expect(result.optionsSeen.some((texts) => texts.some((text) => text.includes('借用單')))).toBe(true);
+    const result = play('5', drawer(/複寫單/), 2, 'right', 'careful');
+    expect(result.optionsSeen.some((texts) => texts.some((text) => text.includes('複寫單')))).toBe(true);
     expect(result.knowledge.has('k_c5_drawer_opened')).toBe(true);
     expect(result.knowledge.has('k_tower_kit')).toBe(true);
     expect(result.knowledge.has('lead_c5_pried')).toBe(true);
