@@ -341,16 +341,24 @@ ${beats.trim().split('\n').map((line) => `      ${line}`).join('\n')}
     expect(heard.length).toBe(done);
   });
 
-  it('a sustained scripted heartbeat fades on its own and can start again at the next cue', () => {
-    // ~17.5 s to climb, 10 s held, 3.6 s to fade.
-    const { director, heard, run } = play('- heart: pound\n- pause: 33\n- heart: pound');
-    run(32500);
-    expect(heard.length).toBeGreaterThan(4);
+  it('a scripted heartbeat covers the next few lines, fades after them, and can start again at the next cue', () => {
+    // Climbs (~17.5 s), then covers six lines; the seventh line starts the fade.
+    const lines = Array.from({ length: 7 }, (_, i) => `- narr: 第${i + 1}句。`).join('\n');
+    const { director, heard, run } = play(`- heart: pound\n- pause: 18\n${lines}\n- pause: 6\n- heart: pound`);
+    run(18500);
+    expect(director.view.heart?.level).toBe('pound');
+    for (let i = 0; i < 400 && director.view.heart; i++) run(50);
     expect(director.view.heart).toBeNull();
     const faded = heard.length;
-    run(2500);
+    run(12000);
     expect(heard.length).toBeGreaterThan(faded);
     expect(director.view.heart?.level).toBe('pound');
+  });
+
+  it('a long pause or wait does not use the heartbeat up; only story lines do', () => {
+    const { director, run } = play('- heart: fast\n- pause: 40');
+    run(39000);
+    expect(director.view.heart?.level).toBe('fast');
   });
 
   it('asked again for the heart she already has, it keeps beating instead of fading', () => {

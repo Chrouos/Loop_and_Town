@@ -88,8 +88,9 @@ export const SNEAK_GRACE_MS = [800, 750, 650, 500];
 export const SNEAK_LISTEN_MS = 2200;
 /** 偷偷做: while she works, her hands make a small sound this often. */
 const SNEAK_HANDS_MS = 900;
-/** A scripted heartbeat starts fading after this much scene time, even if dialogue carries on. */
-const HEART_ACCENT_MS = 10000;
+/** A scripted heartbeat, once it has climbed, covers this many more story lines, then starts fading.
+ *  Counted in lines, not seconds, so a slow reader, a pause, a wait or an interaction never cuts it short. */
+const HEART_ACCENT_LINES = 6;
 const HEART_ACCENT_FADE_MS = 3600;
 /** Tense and up: she hears her own breathing, quicker and shallower the tighter she is. Waiting, with nothing to do, it is louder. */
 const BREATH: Record<2 | 3, { ms: number; gain: number; rate: number }> = { 2: { ms: 4300, gain: 0.1, rate: 1 }, 3: { ms: 2700, gain: 0.17, rate: 1.15 } };
@@ -301,7 +302,8 @@ export class Director {
   private heartGen = 0;
   /** The level the script asked for; the heart actually beating may be a step faster when she is wound up. */
   private heartAsked: HeartLevel = 'off';
-  private heartUntil = 0;
+  /** Story lines the scripted heart still covers before it fades (see HEART_ACCENT_LINES). */
+  private heartLines = 0;
   /** Where the beat is heading, what it sounded like last, and the glide between the two. */
   private heartTarget: HeartLevel = 'off';
   private heartTone: HeartTone | null = null;
@@ -1609,6 +1611,7 @@ export class Director {
       // Never stuck on a lesson: someone whose long-press the screen reader swallows still gets past it.
       this.schedule(revealEnd + TEACH_GIVE_UP_MS, () => { if (this.teachKey === center.key) this.releaseLesson(); });
     }
+    if (run.id === 'main') this.countHeartLine();
     const manualHold = (!this.settings.autoAdvance && focused && !skipping) || teaching;
     run.line = { beat, center, revealEnd, end: manualHold ? Infinity : revealEnd + timing.holdMs, learnChecked: false };
     run.busyUntil = run.line.end;
@@ -2086,11 +2089,20 @@ export class Director {
     const felt = this.feltHeart(level);
     // Asked again for the heart she already has: it keeps going instead of fading under a long scene.
     if (this.heartTarget === felt) {
-      if (felt !== 'off') this.heartUntil = Math.max(this.heartUntil, this.view.t + HEART_ACCENT_MS);
+      if (felt !== 'off') this.heartLines = Math.max(this.heartLines, HEART_ACCENT_LINES);
       return;
     }
-    this.heartUntil = felt === 'off' ? 0 : this.view.t + this.heartRiseMs(felt) + HEART_ACCENT_MS;
+    this.heartLines = felt === 'off' ? 0 : HEART_ACCENT_LINES;
     this.updateHeart(felt);
+  }
+
+  /** A new story line: the scripted heart covers it, or, its lines used up, starts to fade. Climbing, it does not count. */
+  private countHeartLine(): void {
+    if (this.heartTarget === 'off') return;
+    const glide = this.heartGlide;
+    if (glide && this.view.t < glide.at + glide.ms && this.heartTone && this.heartTone.gain < HEART[this.heartTarget].gain) return;
+    if (this.heartLines > 0) this.heartLines--;
+    else this.updateHeart('off', HEART_ACCENT_FADE_MS);
   }
 
   /** How long the heart takes to climb to this level from where it is now: the further, the longer. */
@@ -2111,7 +2123,6 @@ export class Director {
 
   private beatHeart(gen: number): void {
     if (gen !== this.heartGen) return;
-    if (this.heartTarget !== 'off' && this.view.t >= this.heartUntil) this.updateHeart('off', HEART_ACCENT_FADE_MS);
     const glide = this.heartGlide;
     const goal = this.heartGoal();
     const p = glide ? Math.min(1, (this.view.t - glide.at) / glide.ms) : 1;

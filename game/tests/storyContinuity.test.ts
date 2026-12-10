@@ -54,6 +54,6 @@ describe('the six letters across chapter seven loops', () => {
 
 it('recalls one failed attempt on the final morning even after several failures', () => {
   const { lines } = readScene('f_train', ['k_f_again', 'lead_f_tingan', 'lead_f_yuan_pushed', 'lead_f_breath', 'lead_f_hum_missed']);
-  expect(lines).toContain('我在機房說過「再一次」。');
+  expect(lines).toContain('我在機房那裡說過「再一次」。');
   expect(lines.filter((line) => line.startsWith('有一次'))).toHaveLength(1);
 });
