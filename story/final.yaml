@@ -1639,6 +1639,8 @@ scenes:
       - { sfx: blackout, at: front, dist: near, text: ——, vib: thud }
       - narr: 燈管的滋滋聲斷了。
       - tension: 20
+      # 18:29 的 fast 撐到這裡會淡掉；停電這一下再撐住，聽三個嗡鳴的時候心跳還在。
+      - heart: fast
       - { man: 又停電了喔！, as: 門外的工人, at: back, dist: far }
       - { sfx: glass_break, at: front-left, dist: far, text: 啪嚓 }
       - narr: 大廳裡沒有人出聲。
@@ -2455,6 +2457,8 @@ scenes:
                         - narr: 我沒有再說話。鍵盤停了，她也沒有再問。
                     - if: flag.ev_tingan
                       then:
+                        # 23:40 的 slow 已經淡了：先 fast，抓膝蓋那一下才 pound。
+                        - heart: fast
                         - if: know.k_my_death_page
                           then:
                             - think: 那一頁上寫的是我。再來一次，它可能又寫一次，寫我，或寫別人。
@@ -2872,6 +2876,7 @@ scenes:
       - if: "know.k_not_best_day"
         then:
           - think: 不要再找「最好的一天」。知夏的紙條這樣寫。我摸過那一行，還是坐在這裡等下一次。
+      - heart: fast
       - narr: 我把額頭抵在膝蓋上。鐘聲從台階一路震上來，震進我的牙齒。
       - wait: 3
       - { sfx: bell_toll, at: front, dist: far, text: 噹——, vib: bell }
