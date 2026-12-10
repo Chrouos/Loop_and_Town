@@ -847,6 +847,7 @@ scenes:
               - { ruoqing: 今天晚上，我先把那張報名表填完。, mem: m_c2_form_tonight }
               - set: c2_ruoqing_safe
               - heart: off
+              - narr: 我的手心一鬆，才發現手杖的握把被我捏得熱熱的。
               - tension: -12
               - goto: c2_evening
           - if: "!flag.c2_notice_asked"
@@ -878,8 +879,8 @@ scenes:
           - heart: off
           - tension: -10
           - narr: 我一直握著手杖的左手，到這時候才放開。掌心上都是握把的紋路。
-          - think: 她說陳醫生等她很久了，我沒有接話。
-          - think: ……是她自己決定的。
+          - think: 陳醫生還在等她。
+          - think: ……是她自己說要晚一天的。
           - goto: c2_evening
         else:
           - goto: c2_goes
@@ -897,7 +898,9 @@ scenes:
       - narr: 她把筆電搬到櫃台後面，打字打一陣就停一陣。
       - { ruoqing: 陳醫生說他六點會在舊車站等我。, learn: k_ruoqing_station_plan }
       - ruoqing: 我等一下再打給他啦。
-      - think: 等一下。他現在大概已經在去舊車站的路上了。正門還封著。
+      - think: 等一下。
+      - think: 若晴不去了。可是六點半，舊車站那邊還是會出事。
+      - think: 現在要站在那裡的人，換成他了。
       - heart: fast
       - { sfx: chair_scrape, at: center, dist: near, text: 嘎 }
       - narr: 我把椅子往後推，人卻還坐著，沒有站起來。
@@ -932,7 +935,7 @@ scenes:
       - { sfx: wind_gust, at: front, dist: far, text: 颯—— }
       - narr: 牆後面是空掉的大廳，風從破窗鑽進去繞一圈，又鑽出來。
       - { sfx: gravel_step, at: front, dist: mid, text: 沙……沙 }
-      - narr: 入口前有人在等，等得不太耐煩。風裡帶著一點消毒水的味道。
+      - narr: 入口前的碎石被人踩過來又踩回去，走兩步就折回來。風裡帶著一點消毒水的味道。
       - { sfx: phone_buzz, at: front, dist: mid, text: 嗡 }
       - { boxun: 喂。……三床家屬到了的話，請他們先坐，同意書我七點前回去簽。, as: 男人的聲音 }
       - { boxun: 外面那家醫院又打來？跟他們說我明天回。, as: 男人的聲音 }
@@ -998,10 +1001,10 @@ scenes:
       - if: flag.c2_bx_named
         then:
           - boxun: 這是知夏留下的東西，本來要交給若晴。
-          - boxun: 是她從研究所資料室帶出來的。資料室有一個上鎖的櫃子，鑰匙她留給我。
+          - boxun: 是她從研究所資料室帶出來的。
         else:
-          - boxun: 這份是知夏從研究所資料室帶出來的。資料室有一個上鎖的櫃子，鑰匙她留給我。
-      - boxun: 沒交到若晴手上，就鎖回原處。我跟她講好的。
+          - boxun: 這份是知夏從研究所資料室帶出來的。
+      - boxun: 沒交到若晴手上，就鎖回資料室的櫃子。鑰匙她留給我，這是我們講好的。
       - { boxun: 正門封了，從旁邊的員工通道上去比較近。, learn: k_maintenance_passage }
       - me: 員工通道？
       - { boxun: 舊站以前的維修通道，停用很多年了。, mem: m_c2_passage }
@@ -1263,7 +1266,8 @@ scenes:
       - { ruoqing: 好像什麼事都可以等我。, mem: m_c2_can_wait }
       - if: know.k_maintenance_passage
         then:
-          - think: 舊的維修通道。那條路停用很多年了，鐵門整片都是鏽。
+          - think: 舊的維修通道。
+          - narr: 我的手指扣在杯耳上，扣到指節發痠，杯子裡的咖啡晃了一下。
         else:
           - think: 舊車站。六點半以前，他人會在那裡面。
       - choice:
@@ -1323,6 +1327,9 @@ scenes:
           - { yuan: ……嗯。, via: phone }
           - tension: 8
       - pause: 4
+      - { sfx: coffee_grind, at: front-right, dist: mid, text: 嘎啦嘎啦 }
+      - narr: 警笛停了以後，店裡又開始磨豆子。我一直沒有起來，手機握在手裡，拇指在側鍵上放了好幾次，都沒有按下去。
+      - pause: 2
       - { sfx: phone_ring, at: back-left, dist: mid, text: 鈴鈴—— }
       - clock: "19:30"
       - phone: 十九點三十分。
@@ -1407,7 +1414,11 @@ scenes:
       - { sfx: pour_water, at: front-right, dist: mid, text: 嘩—— }
       - move: { ruoqing: front }
       - { sfx: strap_click, at: front, dist: near, text: 喀 }
-      - ruoqing: 欸，妳從剛剛就一直坐在那邊耶。很累齁？
+      - if: flag.c2_bx_stays
+        then:
+          - ruoqing: 欸，妳從剛剛就一直坐在那邊耶。很累齁？
+        else:
+          - ruoqing: ……妳從剛剛就一直坐在那邊。
       - { sfx: cup_set, at: front, dist: near, text: 叩 }
       - ruoqing: 溫水啦。妳咖啡都沒喝。
       - narr: 杯子推到我手邊，杯壁溫溫的。我兩隻手捧住它，手指這才慢慢不抖了。
@@ -1550,15 +1561,15 @@ scenes:
       - { sfx: cough_w, at: center, dist: near, text: 咳、咳咳 }
       - narr: 嘴裡有鐵鏽味，大概是剛剛咬破了舌頭，我一點都不覺得痛。
       - daze: off
-      - narr: 咳到最後，耳鳴停了。灰塵還在一點一點往下掉。
+      - narr: 咳到最後，耳鳴停了。灰塵還在一點一點往下掉，落在我的手背上。
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - { phone: 心率 <心率>，過高，已記錄。十八點三十一分。, learn: k_c2_ruoqing_died_again }
       - learn: k_in_station_hall
       - if: "!know.k_cabinet_warm"
         then:
-          - narr: 我撐著地往右邊爬，爬到牆腳，手背撞上一塊鐵板。燙的，我一下子把手縮回來。
+          - narr: 我撐著地往右邊爬，往她剛剛站的那個窗邊爬。手背先撞上的是一塊鐵板，燙的，我一下子把手縮回來。
           - { sfx: hum_fall, at: right, dist: near, text: 嗡…… }
-          - { think: 東牆上釘著一個鐵櫃，剛才那一聲是從這裡面出來的。, learn: k_cabinet_warm, mem: m_c2_cabinet }
+          - { think: 牆上釘著一個鐵櫃。剛剛那一聲，是從這裡面出來的。, learn: k_cabinet_warm, mem: m_c2_cabinet }
     next: c2_night
 
   # ─────────────────────────────────────────── 18:20 大廳（第二次以上還跟進來：怎麼救都救不了）
@@ -1855,15 +1866,12 @@ scenes:
               - narr: 我的拇指還壓在錶背上，停在第二行的刻痕上。
               - think: 還會有下一個。
               - think: ……是他。
-              - if: seen.c2_station && !flag.c2_bx_named
+              - if: seen.c2_station
                 then:
-                  - think: 他在正門外等若晴回電，等不到，就自己往通道走了。
+                  - think: 我就站在正門外，聽他往通道那邊走。
+                  - think: 我知道六點半會怎樣。我還是讓他走了。
                 else:
-                  - if: flag.c2_bx_named
-                    then:
-                      - think: 我在正門外叫住他，跟他說若晴不會來了。他說，那也好，然後往通道那邊走。
-                    else:
-                      - think: 櫃台上那支手機震的時候，他大概就站在正門外，等她接。
+                  - think: 櫃台上那支手機震的時候，他大概就站在正門外，等她接。
               - if: flag.c2_yuan_to_passage
                 then:
                   - think: 我叫予安跑去通道口。他在鐵門外面叫了好幾聲，裡面沒有人應。
@@ -1884,13 +1892,16 @@ scenes:
                   - if: know.k_c2_photos_heard
                     then:
                       - think: 她念照片給我聽的時候，我也聽得進去。理髮店門口那個阿伯，我到現在都記得。
-                  - { think: 後來一想到十八點三十一分，我開口就只剩叫她不要去。她為什麼非今天去拿不可，我沒有再問過。, learn: k_c2_never_asked, mem: m_c2_never_asked }
+                  - think: 後來我一開口，就只剩叫她不要去。
+                  - pause: 1
+                  - { think: 她為什麼非今天去拿不可……我一次都沒有再問。, learn: k_c2_never_asked, mem: m_c2_never_asked }
                   - if: flag.c2_yuan_with_me
                     then:
                       - { sfx: wood_creak, at: back-left, dist: near, text: 嘎 }
                       - narr: 門外，他換了一次坐姿。他還在。
                 else:
-                  - think: 我想救的人又死了一次。
+                  - narr: 我把錶翻回正面，又翻過去。指腹每次都停在同一行刻痕上。
+                  - think: 若晴又去了。
                   - if: flag.c2_ruoqing_goes
                     then:
                       - { think: 我又替她決定了一次。, mem: m_c2_decided_again }
@@ -1927,7 +1938,11 @@ scenes:
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹——, vib: bell }
       - if: flag.c2_ruoqing_safe
         then:
-          - think: 若晴大概還醒著，在想那封通知要怎麼回。
+          - if: flag.c2_bx_stays
+            then:
+              - think: 若晴大概還醒著，在想那封通知要怎麼回。
+            else:
+              - think: 若晴大概也還醒著。那張報名表，她今天晚上應該填不下去了。
         else:
           - think: 若晴。
       - wait: 3
@@ -1979,7 +1994,11 @@ scenes:
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹—— }
       - if: flag.c2_ruoqing_safe
         then:
-          - think: 若晴大概還醒著，在想那封通知要怎麼回。
+          - if: flag.c2_bx_stays
+            then:
+              - think: 若晴大概還醒著，在想那封通知要怎麼回。
+            else:
+              - think: 若晴大概也還醒著。那張報名表，她今天晚上應該填不下去了。
         else:
           - if: flag.c2_hall_lost && flag.c2_yuan_with_me
             then:

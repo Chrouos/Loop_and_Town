@@ -208,6 +208,7 @@ scenes:
           - narr: 我把手機從耳邊拿開，掌心都是汗。
           - think: 剛剛等待音響著的時候，他們兩個在另一條線上講話。
           - think: ……他們的聲音，我聽過那麼多次。那一通，我一個字都沒聽到。
+          - narr: 我把手機放在膝蓋上，掌心在褲子上抹了兩次，才又拿起來。
       - phone: 撥號中。葉庭安。
       - { sfx: phone_ringback, at: right, dist: near, text: 嘟—— }
       - { tingan: 喂？哪位？……妳怎麼會有這支號碼？, via: phone }
@@ -488,7 +489,7 @@ scenes:
               then:
                 - { sfx: page_turn, at: front, dist: near, text: 啪 }
                 - narr: 闔上之前，我把那一頁壓平。手掌在封面上多停了一下。
-      - think: 她為什麼擦掉？是改變主意了，還是不想讓我看到？
+      - think: 擦到紙都起毛了。她坐在這裡擦了多久？
     next: c6_walk
 
   # ─────────────────────────── 公共紀錄：圖書館 ───────────────────────────
@@ -540,7 +541,7 @@ scenes:
       - heart: fast
       - tension: 8
       - { sfx: breath, at: center, dist: near }
-      - narr: 閱覽室很安靜。我這才發現自己的呼吸越來越急。
+      - narr: 館員的鍵盤停了。閱覽室裡只剩我的呼吸，一口比一口短。
       - if: know.k_slate_in_shop
         then:
           - narr: 我的手指記得那個形狀。鋁框，一排一排的小格子，木頭柄的點字筆。
@@ -680,6 +681,7 @@ scenes:
       - pause: 1.5
       - { zhiyuan: 「十八點零三分。收到。」, learn: k_tape_1803, mem: m_c6_1803 }
       - pause: 2.5
+      - narr: 手杖從我手裡滑了一下，杖尖在地上刮出一聲。我把它抓回來，握在兩個膝蓋中間。
       - me: 撥出去的人，寫自己收到。
       - zhiyuan: 這兩行我當年也念了很多遍。
       - zhiyuan: 念到後來，就不念了。
@@ -1062,7 +1064,8 @@ scenes:
         then:
           - think: 筆記本上那一行，擦掉了，凹痕還在。
         else:
-          - think: 我摸得到的只有點。點底下有什麼，要有人替我看。
+          - narr: 信上的點，我摸過很多遍了。點和點中間，有幾個地方不太平，像被什麼壓過。
+          - think: 點底下有什麼，我摸不出來。
       - { sfx: envelope, at: front, dist: near, text: 沙 }
       - me: 還有一樣，想請妳幫我看。
       - narr: 我把信從外套內側拿出來，放在桌上推過去。
@@ -1205,11 +1208,12 @@ scenes:
             - narr: 我蹲下去，兩隻手在地上摸，摸過水溝蓋的鐵條，才摸到手杖的尖。
             - heart: slow
             - narr: 手肘一陣一陣地麻，袖子底下熱熱的，應該是破皮了。
+            - narr: 我往右摸到咖啡店的門框，扶著站了一會兒，等手不抖了才放開。
             - set: c6_dusk_hit
       - if: "!flag.c6_d_cafe"
         then:
           - { sfx: camera_shutter, at: right, dist: mid, text: 喀嚓 }
-          - narr: 我停下來。
+          - narr: 我在門口停下來。
           - think: 只有十分鐘。
           - { sfx: shop_bell, at: right, dist: near, text: 叮鈴 }
           - { sfx: strap_click, at: right, dist: near, text: 喀 }
@@ -1498,9 +1502,12 @@ scenes:
           timeout: 30
       - narr: 背面是一格一格的小凹洞。點字板是從這一面壓的，左右要反過來打。
       - narr: 有兩格壓得特別深，有一格歪了。還有一格摸起來毛毛的，像打錯了，又用指甲把它推平。
+      - pause: 2
+      - narr: 我把信放回桌上，手機翻過來。手指還黏黏的，解鎖滑了兩次才開。
       - phone: 撥號中。許若晴。
       - { sfx: phone_ringback, at: right, dist: near, text: 嘟—— }
       - { ruoqing: 喂？我在店裡啦。……妳還好嗎？, via: phone }
+      - me: 嗯。妳在店裡就好。
       - phone: 撥號中。灰潮鎮醫院。
       - { sfx: phone_ringback, at: right, dist: near, text: 嘟—— }
       - { boxun: ……我在醫院。出了什麼事嗎？, via: phone }
@@ -1510,15 +1517,15 @@ scenes:
           - phone: 周予安：店裡沒事。可以下班了嗎？
           - if: flag.c6_caught
             then:
-              - think: 我又想把每個人都放回安全的格子裡。結果他們待在原地，是自己商量好的。
+              - think: 若晴跟陳醫生，一通都沒有照我的意思。只有予安，我說什麼他就做什麼。
             else:
-              - think: 若晴在店裡，陳醫生在醫院，是他們自己講好的。只有予安，是我叫他待著的。
+              - think: 若晴在店裡，陳醫生在醫院。只有予安，是我叫他待著的。
         else:
           - if: flag.c6_caught
             then:
               - think: 若晴跟陳醫生自己改了時間。我早上那兩通電話，他們一通都沒有照我的意思。
             else:
-              - think: 若晴在店裡，陳醫生在醫院，是他們自己講好的。
+              - think: 若晴在店裡，陳醫生在醫院。
           - think: 予安在店裡修阿伯那支錶。那是他自己本來就要做的事。
       - if: know.k_library_return || know.k_pencil_under_braille
         then:
@@ -1689,7 +1696,10 @@ scenes:
       - me: 阿伯的錶呢？
       - yuan: 下午拿走了。他戴上去，貼在耳朵旁邊聽了很久，說走得跟他太太在的時候一樣。
       - me: 房仲也走了？
-      - yuan: 走了。他說櫃子要清空才好拍照。
+      - pause: 1
+      - yuan: ……走了。妳怎麼知道有房仲？
+      - me: 鎮上很小。
+      - yuan: 他說櫃子要清空才好拍照。
       - { sfx: cloth_rustle, at: front, dist: near, text: 窸 }
       - narr: 他沒有坐下，站在桌子另一邊。
       - yuan: 我清抽屜的時候……
@@ -1964,7 +1974,7 @@ scenes:
       - narr: 我想起早上列車還沒進站，我就摸了一次外套口袋。信還貼著胸口。他已經在月台上了。
       - heart: off
       - tension: -10
-      - narr: 我的手不知道什麼時候又握起來了。鬆開的時候，掌心留著幾道指甲印。
+      - narr: 我的手不知道什麼時候又握起來了。要張開的時候，指頭都僵了，一根一根才扳得開。
       - pause: 3
       - think: 第一個晚上他說，他不會信。但他會去接我。
       - if: flag.c6_at_shop
@@ -1978,6 +1988,11 @@ scenes:
           - yuan: 我回去了。板子……我明天拿去還。
           - { sfx: step_uneven, at: front, dist: mid, to: back:mid, text: 咚、叩 }
           - move: { yuan: back }
+          - me: 予安。
+          - yuan: 嗯？
+          - me: ……明天早上，車不會誤點。
+          - pause: 1.5
+          - yuan: 嗯。
           - { sfx: door_close, at: back, dist: near, text: 碰 }
     next: c6_night
 
@@ -2014,12 +2029,12 @@ scenes:
               - think: 只有月台上那一句，我還是叫予安待著。
       - if: flag.c6_found_out
         then:
-          - think: 我以為我已經很懂他了。他的腳步、他不加糖、他五點五十八分沒接的電話。
+          - think: 他的腳步、他不加糖、他手肘抬起來的高度，我都摸熟了。
           - think: 這張紙，他放了五年，我一次都沒有摸到。
       - if: flag.c6_told_me
         then:
           - think: 他可以不講。他還是自己走過來，把板子放在桌上。
-      - think: 我是從哪一天開始這樣的？
+      - think: 我是從哪一天開始，覺得每個人的傍晚都要我來排？
     next: c6_bell
 
   # ─────────────────────────── 23:59 鐘聲 ───────────────────────────

@@ -306,7 +306,7 @@ scenes:
               then:
                 - phone: 偵測到手寫文字。
                 - phone: 林念冬。
-                - narr: 讀屏咬字很清楚，像在點名。
+                - narr: 報讀咬字很清楚，像在點名。
                 - phone: 十八點三十一分。
                 - { phone: 死亡。, learn: k_my_death_page, mem: m_c7_my_death }
             - text: 「妳念給我聽。」
@@ -374,12 +374,11 @@ scenes:
       - pause: 2
       - me: 那天她連門口都讓給我了。
       - me: ……她是故意的。
-      - tingan: 她知道妳會怎麼回。
-      - tingan: 講哪一句妳一定會走，她都知道。
+      - tingan: 嗯。她知道妳會怎麼回。
       - pause: 2
       - { tingan: 她是想救妳。, mem: m_c7_save_you }
       - pause: 1.5
-      - { tingan: 可是想救妳，不代表她什麼方法都可以用。連妳的人生，都先替妳決定好了。, mem: m_c7_no_right }
+      - { tingan: 可是那天要不要走，她沒有問妳。, mem: m_c7_no_right }
       - pause: 3
       - choice:
           timeout: 15
@@ -592,7 +591,7 @@ scenes:
       - pause: 4
       - me: 「如果」。
       - tingan: 嗯。她說的是「如果」。
-      - tingan: 她希望妳永遠不要回來。可是她也知道，她管不了妳一輩子。
+      - tingan: 她講完就走了。沒有等我說好。
       - choice:
           timeout: 15
           default: 2
@@ -781,6 +780,7 @@ scenes:
           - tingan: 我陪妳走到坡下。計程車上不來。
           - move: { tingan: left }
           - { sfx: raincoat_rustle, at: left, dist: near, text: 沙、沙 }
+          - narr: 我把左手肘抬起來，停在她那一邊。這一次她沒有問我幹嘛，手直接扣上來。
           - { sfx: car_pass, at: front, dist: mid, text: 噗噗噗 }
           - narr: 坡底下有一台車開過來，在路邊停住，引擎沒熄。她鬆手的時候，先把我的手放回手杖上。
           - tingan: 六點半，我在門口。
@@ -1038,7 +1038,7 @@ scenes:
                 - { boxun: 妳憑什麼——, via: phone }
                 - if: know.k_boxun_which_time
                   then:
-                    - think: 這一句我說過。在另一個今天，它很有用。
+                    - think: 在另一個今天，我拿他自己問過的一句話，讓他把那張紙念給我聽。
                 - me: 憑我聽過。你照我說的做就好。
                 - pause: 2.5
                 - { boxun: ……我會判斷。, via: phone }
@@ -1412,8 +1412,12 @@ scenes:
       - yuan: 嗯。
       - pause: 2
       - { sfx: chair_creak, src: 椅子, at: center, dist: near, text: 吱 }
-      - narr: 我把兩手壓在大腿上，坐直。
-      - me: 我還有事要告訴你。我不會叫你做什麼，我只是要你知道。
+      - if: flag.c7_letters_opened
+        then:
+          - narr: 我用手背把下巴擦乾，再把兩手壓在大腿上，坐直。
+        else:
+          - narr: 我把兩手壓在大腿上，坐直。
+      - me: 予安，還有一件事。……我講完，你自己決定。
       - me: 十八點三十一分，舊車站會出事。也可能不會。我不知道。
       - if: flag.c7_placed
         then:
@@ -1423,7 +1427,6 @@ scenes:
           - me: ……有幾個，我是叫他們照我說的做。
           - yuan: 那他們會照做嗎？
           - me: 我不知道。
-          - narr: 他們每一個，回答以前都停了一下。
         else:
           - me: 若晴、陳醫生、周警官，該講的我都講了。
           - yuan: 他們怎麼說？
