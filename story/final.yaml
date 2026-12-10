@@ -60,7 +60,7 @@ scenes:
           - pause: 1.5
       - { sfx: rail_clack, at: back, dist: near, text: 喀噠、喀噠 }
       - narr: 鐵軌的接縫從腳底一節一節傳上來。
-      - narr: 我沒有站起來，也沒有在腦子裡把今天再排一遍。
+      - narr: 我沒有馬上站起來。不用排，今天會怎麼走，腦子裡自己就跑出來了。
       - if: know.k_maintenance_passage
         then:
           - think: 若晴傍晚會走進舊站大廳。她不去的那一次，陳醫生十八點十二分一個人走進側邊的通道。
@@ -293,7 +293,7 @@ scenes:
       - tingan: 林家的妹妹。妳要問研究所什麼事？
       - { sfx: phone_buzz, at: front, dist: mid, text: 嗡、嗡 }
       - narr: 屋子裡有支手機在桌上震。她沒有去接。
-      - tingan: 編輯在催。今天要交一版稿子，我還差一半。妳講快一點。
+      - tingan: 主編在催。今天要交一版稿子，我還差一半。妳講快一點。
       - narr: 手機不震了。再過去一點，就是海。
       - if: know.lead_f_tingan_source
         then:
@@ -446,12 +446,12 @@ scenes:
               - tingan: 今年春天，舊站那邊多接了一條備援。
               - { tingan: 主路徑斷了，備援會接手。備援斷了，主路徑也會接回去。, mem: m_f_two_paths }
               - tingan: 所以只關一條，等於沒關。
-              - me: 可是那次我知道的人都活著，為什麼到了午夜還是重來？
+              - me: 可是有一次，我認識的人一個都沒死，午夜還是重來了。為什麼？
               - tingan: 簡單講，帳對不上，它就退回早上六點十二分重算。
               - { sfx: wave, at: front, dist: far, text: 嘩—— }
               - tingan: 今年春天接回備援以後才變這樣。今天的紀錄，要到研究所再比。
               - { sfx: phone_buzz, at: front, dist: mid, text: 嗡、嗡 }
-              - tingan: 稿子晚一天交，頂多被總編唸。
+              - tingan: 稿子晚一天交，頂多被主編唸。
               - tingan: 我去。這件事我幫人瞞太久了。
               - set: ev_tingan
             else:
@@ -463,7 +463,7 @@ scenes:
               - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
               - { sfx: typing, at: front, dist: mid, text: 噠噠噠 }
               - narr: 她沒有趕我，只是回去寫她的稿子。
-              - think: 她要一個查得到的出處。我給不出來。
+              - narr: 我在門邊站了一下。鍵盤一直沒停。
               - { sfx: step, at: center, dist: near, text: 叩、叩 }
               - narr: 我把那張紙對摺，塞進口袋。下樓的扶手被海風吹得濕濕的，我一階一階踩穩了才走。
               - set: ev_tingan_partial
@@ -544,7 +544,11 @@ scenes:
           - { sfx: cloth_rustle, at: front, dist: far, text: 沙, src: 布簾 }
           - { sfx: step_uneven, at: front, dist: far, to: front:near, text: 咚、叩 }
           - move: { yuan: front }
-          - yuan: 他問錶好了沒。我說下午。
+          - if: "!flag.f_slot5"
+            then:
+              - yuan: 他問錶好了沒。我說下午。
+            else:
+              - yuan: 阿伯說錶很準，打來跟我講一聲而已。
       - yuan: 妳說要拜託我一件事。
       - choice:
           options:
@@ -620,7 +624,8 @@ scenes:
                       - pause: 2.5
                       - yuan: ……知夏姊寫的？
                       - me: 嗯。第六封信，最後一行。
-                      - narr: 他沒有再問是哪一封。起子在他指間轉了半圈，停住。
+                      - { sfx: tools_clink, at: front, dist: near, text: 叮 }
+                      - narr: 他沒有再問是哪一封。起子碰了一下工作檯，就沒有再響。
                       - me: 所以今天，我講完，你再說。
                       - set: [f_y_resp, f_y_recall, f_y_proof]
                 miss:
@@ -693,8 +698,6 @@ scenes:
               - { sfx: pen_scratch, at: front, dist: near, text: 沙沙沙 }
               - yuan: 舊線的接頭。三個銅片，中間那片比較長。
               - narr: 他把紙塞進我手裡，就回去修錶了。紙摺了兩次，摺線壓得很平。
-              - think: 剛剛講到他爸那箱工具，盒子就蓋上了。
-              - think: 他會幫忙，他一直都會。
               - think: ……那半句，他還沒講完。
               - set: ev_yuan_partial
               - learn: lead_f_yuan_kit
@@ -702,7 +705,7 @@ scenes:
           - if: "flag.f_y_push_1758"
             then:
               - pause: 3
-              - narr: 他手上的起子一直沒有放下來，也沒有再轉。
+              - narr: 工作檯上一點聲音都沒有，連起子都沒有放下來的那一聲。
               - yuan: ……妳怎麼會知道。
               - heart: fast
               - { sfx: breath, at: center, dist: near, text: 呼、呼 }
@@ -927,7 +930,7 @@ scenes:
               - { sfx: typing, at: front-right, dist: mid, text: 噠噠 }
               - narr: 她抱著筆電站起來回吧檯，打一個字，刪一個字。
               - ruoqing: 傍晚我不會去舊站啦。我晚上要寄報名，這個比較急。
-              - think: 她要先確定，我真的聽過那些照片。
+              - narr: 吧檯那邊，刪除鍵又按了好幾下。
               - set: ev_ruoqing_partial
               - learn: lead_f_ruoqing_photos
         else:
@@ -1115,7 +1118,6 @@ scenes:
               - boxun: 知夏的，還有五年前另外那一位，不行。他們不是我的東西，也不是妳的。
               - narr: 紙被放進我手裡，只有一張，邊角很利。
               - boxun: 傍晚如果還有需要，我帶這一份過去。
-              - think: 他要的是一樣他自己寫過、自己核對得了的東西。
               - { sfx: step, at: front, dist: mid, to: front-right:far, text: 叩……叩…… }
               - { sfx: hand_rub, at: front-right, dist: far, text: 噗、沙沙 }
               - narr: 他往病歷室走了，走到一半停了一下。
@@ -1209,7 +1211,7 @@ scenes:
       - if: "flag.f_z_resp"
         then:
           - me: 今晚需要有人證明，我們做了什麼、幾點做的。
-          - me: 不能只是我講的。要是別人拿去查得到的紀錄。
+          - me: 不能只有我講。要別人拿去也查得到。
           - me: 你如果把那台錄音機正式登錄，你自己可能會被調查。
           - me: 要不要交，是你的事。交出去以後的風險，我不能替你說沒關係。
           - pause: 2
@@ -1246,7 +1248,8 @@ scenes:
               - zhiyuan: 從現在開始，每樣東西經過誰的手，我一筆一筆記。
               - { zhiyuan: 這台錄音機，用我的名字登錄。, mem: m_f_my_name }
               - zhiyuan: 清冊最後一行，我自己補。督察來，就給他看這一行。
-              - zhiyuan: 那天晚上的事，我欠一個交代。拖五年了。
+              - { sfx: lighter_lid, at: front, dist: near, text: 叮、喀 }
+              - narr: 打火機的蓋子打開，又蓋回去。這次他蓋得很慢。
               - if: "flag.f_z_recall"
                 then:
                   - zhiyuan: 第一筆，我先記我自己。
@@ -1261,7 +1264,6 @@ scenes:
               - zhiyuan: 這些是公開的，我可以講。
               - zhiyuan: 今晚真的出事，打一一〇。我會到。
               - narr: 抽屜沒有拉開。他又翻回清冊，筆尖一張一張點下去。
-              - think: 抽屜裡有東西，我知道。裡面錄了什麼，我講不出來。
               - set: ev_zhiyuan_partial
               - learn: lead_f_zhiyuan_voice
         else:
@@ -1414,6 +1416,12 @@ scenes:
           - narr: 右前方那張椅子，一直沒有人拉開。
       - me: 我把今天知道的，全部講一次。
       - narr: 我從第一個十月三日講起。那天若晴死在大廳。後來有一次，是陳醫生死在通道裡。
+      - if: flag.ev_ruoqing
+        then:
+          - { sfx: strap_click, at: front-right, dist: mid, text: 喀 }
+          - narr: 右前方的背帶扣響了一下，就沒有再響。我沒有停，也沒有放慢。
+      - { sfx: hand_rub, at: left, dist: near, text: 沙沙 }
+      - narr: 左邊搓手的聲音斷了一拍，又接上去。
       - narr: 親耳聽到的，和後來別人告訴我的，我分開講。
       - narr: 還有那個誰都沒死、午夜照樣重來的晚上。
       - narr: 我也講我不知道的：午夜的鐘是誰在敲，這一次做了到底有沒有用。
@@ -1460,7 +1468,7 @@ scenes:
                     then:
                       - me: 我姊交代過一個人，如果我有一天還是回來，要記得一件事。
                       - me: 「不要讓她變成我。」
-                      - me: 這幾天，我差一點就變成她了。所以今天，我不排你們的位置。
+                      - me: 這幾天，我差一點就變成她了。
                       - pause: 2
                       - if: "flag.ev_tingan"
                         then:
@@ -1520,8 +1528,10 @@ scenes:
           - tingan: 同步日誌。每天十八點三十一分，會開一個交接的窗口。
           - tingan: 你們聽，三份的時間都對得上，而且來源完全不一樣。
           - tingan: 它每天要找一個人來對帳，本來會換人。
+          - heart: slow
           - tingan: 今天一直是同一個。……是妳。
           - tension: 6
+          - heart: fast
           - if: know.k_my_death_page
             then:
               - think: 知夏那一頁上，也是這個名字。後面寫著十八點三十一分。
@@ -1529,7 +1539,8 @@ scenes:
           - me: 跟知夏那次一樣？
           - tingan: 這一部分一樣。再往下，我還不能斷言。
           - tingan: 至少舊紀錄裡，沒有任何血緣條件。
-          - narr: 陳醫生那份影本還在我手邊。我把它拉過來，用手掌壓平。
+          - narr: 陳醫生那份影本還在我手邊。我把它拉過來，用手掌壓平，壓到手不抖了才放開。
+          - heart: off
           - think: 紙上的時間，不是我講的。
           - think: ……我記得的那些，終於有別人也拿得出來。
         else:
@@ -1583,7 +1594,7 @@ scenes:
         else:
           - if: know.k_cabinet_warm
             then:
-              - think: 若晴不在。可是那個櫃子我摸過。有一個十月三日，我在那面牆腳摸過它。燙的，裡面一直在嗡。
+              - think: 若晴不在。可是有一個十月三日，我在那面牆腳摸過那個櫃子。燙的，裡面一直在嗡。
             else:
               - if: know.k_c1_last_photo
                 then:
@@ -1776,7 +1787,7 @@ scenes:
             else:
               - if: know.k_cabinet_warm
                 then:
-                  - think: 跟那天摸到的是同一個。她的手壓過的那條線，就從它底下出來。
+                  - think: 跟那天摸到的是同一個。那條粗電線，就從它底下鑽出來。
                 else:
                   - if: know.k_c1_last_photo
                     then:
@@ -1818,6 +1829,10 @@ scenes:
       - { man: 有人在裡面嗎？這裡在施工，要走就從側邊那個缺口出去喔。, at: front-left, dist: far, as: 工人 }
       - if: flag.ev_ruoqing
         then:
+          - { sfx: strap_click, at: back, dist: mid, text: 喀 }
+          - narr: 門口那邊，背帶扣響了一聲。
+          - narr: 我站著把那一聲聽完，才想起來要換氣。
+          - tension: -4
           - { ruoqing: 我先回店裡弄報名。照片也傳給你們，哪裡不清楚再打給我。, at: back, dist: mid }
           - { ruoqing: 晚點我再過來。, at: back, dist: mid }
           - { sfx: strap_click, at: back, dist: mid, to: back:far, text: 喀、喀…… }
@@ -1872,7 +1887,7 @@ scenes:
           # 第一章重聽時周警官念過的那張完整的紙（k_c1_note_full）：她先喊停。只有燒剩的半句（k_c1_note_burnt），她到這裡才接得上。
           - if: know.k_c1_note_full
             then:
-              - narr: 予安的手指已經捏住那條線了。
+              - narr: 我的手背碰到予安的指節。他已經捏住那條線了。
               - { me: 先不要拔。, shake: light }
               - me: 等她那邊的備援也撤掉。只關一條，它會從另一條自己接回來。
               - { tingan: ……對。我說拔再拔。, at: right, dist: near, as: 電話裡的庭安, via: phone }
@@ -1888,7 +1903,7 @@ scenes:
                   - think: 自己接回來。那張燒掉一大半的紙上，就剩這幾個字。
           - yuan: ……了解。
           - { sfx: breath_m, at: right, dist: near, text: 呼…… }
-          - narr: 他的手指捏著那條線，沒有動。
+          - narr: 他的指節貼著我的手背，一動也沒動。
           - narr: 我貼在鐵皮上的手掌也不敢動，指尖壓到發麻。
           - pause: 2
           - { tingan: 備援權限撤銷……跑完了。好，拔。, at: right, dist: near, as: 電話裡的庭安, via: phone }
@@ -2267,6 +2282,7 @@ scenes:
         then:
           - zhiyuan: 三個來源。紀錄、醫院，還有妳的耳朵。
           - { zhiyuan: 妳的耳朵我也照記。證人，林小姐。, mem: m_f_witness }
+          - narr: 我摸了一下剛剛貼著機櫃的那隻耳朵。耳廓還是燙的。
           - set: g4
         else:
           - if: "!flag.ev_zhiyuan"
@@ -2571,8 +2587,6 @@ scenes:
       - narr: 風，很遠的車，右邊有人在呼吸。
       - wait: 5
       - narr: 鐘沒有響。
-      - tension: -25
-      - heart: off
       - pause: 3
       - narr: 這片安靜，我從頭聽到尾。
       - wait: 4
@@ -2581,8 +2595,10 @@ scenes:
       - pause: 3
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - { phone: 十月四日，零點零分。, mem: m_f_oct4 }
+      - tension: -25
+      - heart: off
       - narr: 我的手還抓著手杖。剛才握得太緊，手指得一根一根鬆開。
-      - narr: 我沒有放開側鍵，叫它再念一次心率。
+      - narr: 我按住側鍵，叫它再念一次心率。
       - phone: 心率 <心率>。
       - pause: 4
       - yuan: ……妳在哭嗎？
@@ -2666,7 +2682,7 @@ scenes:
         then:
           - think: 那封信一直壓在他桌上那疊紙的最底下。郵票的齒孔，刮過我的手背一次。
       - pause: 2
-      - narr: 我打給仲介，請他把估價單寄成讀屏能念的檔案。簽名的事，等我把每一頁讀完再約。
+      - narr: 我打給仲介，請他把估價單寄成手機報讀念得出來的檔案。簽名的事，等我把每一頁聽完再約。
       - { sfx: envelope, at: center, dist: near, text: 沙 }
       - narr: 我把信拿出來。那一行凸點，每一格都壓得很深。
       - if: "know.k_yuan_sent_letter"
@@ -2719,11 +2735,12 @@ scenes:
       - narr: 我的手搭在他手肘上，沒有接話。
       - yuan: 我想重新申請學校。以前一直說明年再去，結果就過了這麼多年。
       - yuan: 店先關三個月。我去問問課，順便整理一下。
-      - { yuan: 要不要回來開，到時候再說。這次是我想去。, mem: m_f_yuan_decides }
+      - { yuan: 要不要回來開，到時候再說。, mem: m_f_yuan_decides }
+      - narr: 講完這句，我手底下那隻手肘才鬆下來。
       - if: "know.k_tower_kit"
         then:
           - me: 你爸那箱工具，要拿回來嗎？
-          - yuan: 嗯。我想自己去看，他們借去接了什麼。
+          - yuan: 嗯。接在那個櫃子裡的，我想自己一條一條拆回來。
       - if: "know.k_yuan_went_station"
         then:
           - me: 五年前，你也在這裡。

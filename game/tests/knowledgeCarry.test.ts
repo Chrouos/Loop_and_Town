@@ -44,6 +44,6 @@ describe('knowledge carries over when she lives a day again', () => {
     expect(roomPicks[1]).toContain('（摸相框）');
     expect(roomPicks[2]).not.toContain('（摸相框）');
     expect(director.knows.has('k_photo_tingan')).toBe(true);
-    expect(tinganOptions[2]).toContain('「你認識林知夏嗎？」');
+    expect(tinganOptions[2]).toContain('「妳認識林知夏嗎？」');
   });
 });
