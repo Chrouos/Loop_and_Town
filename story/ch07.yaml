@@ -205,7 +205,7 @@ scenes:
       - tingan: 她最後一批筆記。我一直沒有公開。
       - tingan: 拿出去給人看，會像一份名單。誰可以死的名單。
       - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
-      - tingan: 這些是五年前的。上面的編號不是第幾次重來喔，她重來過的不只一天。
+      - tingan: 這些是五年前的。上面的號碼，是她試過的第幾種安排。重來的次數，比這個多。
       - tingan: 第十四。
       - tingan: 若晴，存活。陳柏勳，死亡。
       - pause: 2
