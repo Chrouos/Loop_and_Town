@@ -19,7 +19,8 @@ scenes:
         then:
           # 第一次在同一個早上醒來：她不知道這叫重來，只知道若晴還活著。
           - phone: 鬧鐘。十月三日。六點十二分。
-          - heart: fast
+          # 先是搞不清楚（slow），想到若晴還活著才快起來（fast）。
+          - heart: slow
           - { sfx: rail_clack, at: back, dist: near, text: 喀噠、喀噠 }
           - narr: 我整個人彈起來，背撞上椅背。手杖從膝蓋上滑下去，在地板上滾了半圈。
           - think: 十月三日？
@@ -31,6 +32,7 @@ scenes:
           - narr: 走道另一邊有人在剝橘子，酸味飄過來。後面那個人咳了一聲，跟上次一模一樣。
           - think: 若晴。
           - { think: 若晴！, shake: light }
+          - heart: fast
           - think: 她還活著。現在才六點多，她還沒出門，什麼事都還沒發生。
           - think: 晚上她不能去車站。不能讓她去。
           # 第一章 18:30 喊了她，或是沒喊：兩種都是她自己記得的事。
@@ -45,6 +47,7 @@ scenes:
                   - narr: 我的手不知不覺握成了拳頭。
           - tension: 8
           - { sfx: pant, at: center, dist: near, text: 呼、呼 }
+          - heart: fast
           - narr: 我彎下去摸手杖，摸到了又抓不穩，喘得跟跑過步一樣。
           - think: 她傍晚出門，六點多到舊車站。十八點三十一分。還有十二個小時……夠嗎？
           - me: 打給若晴。
@@ -1070,6 +1073,7 @@ scenes:
       - phone: 十八點二十四分。
       - { sfx: hum_rise, at: right, dist: far, text: 嗡—— }
       - narr: 通道深處有東西開始響了，很低，胸口跟著悶起來。
+      - heart: slow
       - { wait: 30, clock: "18:24", until: "18:31" }
       - clock: "18:31"
       - { sfx: light_buzz, at: front, dist: mid, text: 滋滋—— }
@@ -1078,6 +1082,7 @@ scenes:
       - { sfx: thud, at: right, dist: far, text: 咚……咚…… }
       - narr: 回聲過了好久才散掉。
       - { sfx: silence_drop }
+      - heart: fast
       - me: 陳醫生？
       - pause: 2
       - { me: 陳醫生！, shake: hard }
@@ -1112,6 +1117,7 @@ scenes:
       - clock: "18:24"
       - { sfx: hum_rise, at: right, dist: far, text: 嗡—— }
       - narr: 通道深處有東西開始響了，很低，胸口跟著悶起來。
+      - heart: slow
       - boxun: 妳也聽到了？
       - me: 嗯。
       - { wait: 30, clock: "18:24", until: "18:31" }
@@ -1121,7 +1127,8 @@ scenes:
       - { sfx: metal_crash, at: right, dist: far, text: 轟——, vib: crash }
       - { sfx: thud, at: right, dist: far, text: 咚……咚…… }
       - narr: 回聲過了好久才散掉。
-      - heart: pound
+      # 他就站在旁邊：是後怕，不是失去。心跳快，不到最快。
+      - heart: fast
       - narr: 我一把抓住圍欄的鐵網。剛剛他要走的，就是那條路。
       - tension: 8
       - pause: 3
@@ -1139,7 +1146,7 @@ scenes:
           - { yuan: 我們先走。, at: back-right }
           - narr: 予安的手臂伸過來。我抓著它，一步一步走回碎石路上。
           - { sfx: gravel_step, at: center, dist: near, text: 沙、沙 }
-      - heart: off
+      - heart: slow
     next: c2_after
 
   - id: c2_station_after
@@ -1165,6 +1172,7 @@ scenes:
           - { text: 啊——, sfx: gasp_crowd, src: 圍觀的人, at: [right, front-right], dist: far }
           - { text: 吵吵鬧鬧, sfx: crowd_walla, src: 圍觀的人, at: [back, right, front-right], dist: far }
       - narr: 有人在喊，有人在講電話，有人一直問是誰。我分不出哪一句是在講通道裡的人。
+      - heart: fast
       - { sfx: step_run, at: left, dist: mid, text: 噠噠噠 }
       - { man: 在裡面！通道裡面啦！, as: 陌生的男聲 }
       - { man: 上面的鐵架整個塌下來，壓在他身上……, as: 陌生的男聲 }
@@ -1208,6 +1216,7 @@ scenes:
           - { yuan: 我們先走。, at: back-right }
           - yuan: 妳在發抖。扶著我。
           - daze: off
+          - heart: slow
           - narr: 他的手臂是熱的。我抓著它走，腳底下才又踩得到碎石。
           - { sfx: gravel_step, at: center, dist: near, text: 沙、沙 }
           - tension: -10
@@ -1323,6 +1332,7 @@ scenes:
       - pause: 2
       - narr: 她的聲音一下子變平了，像在念別人家的事。
       - { ruoqing: 陳醫生……在舊車站的通道裡。, learn: k_boxun_died }
+      - heart: fast
       - tension: 18
       - ruoqing: 他們說大概六點半。通道上面的鐵架塌下來。
       - daze: light
@@ -1334,6 +1344,7 @@ scenes:
       - move: { ruoqing: left }
       - narr: 她走到我桌邊。我伸手碰到她的袖子，她沒有躲開。
       - daze: off
+      - heart: slow
       - narr: 她的手臂也在抖。這時候，我才又聽到冰箱的聲音。
       - { sfx: fan_hum, at: back, dist: mid, text: 嗡——, src: 冰箱 }
     next: c2_after
@@ -1660,6 +1671,7 @@ scenes:
             - narr: 我往前面爬，手掌按進碎玻璃裡，前面什麼都沒有。
             - { narr: 最後是膝蓋撞到它的。它就在我左後方，離我剛剛站的地方不到一步。, shake: light }
       - clock: "18:28"
+      - heart: fast
       - { sfx: pant, at: center, dist: near, text: 呼、呼 }
       - narr: 我喘得太大聲了。整個大廳都是我自己喘氣的回音。
       - think: 她在哪裡？
@@ -1700,6 +1712,7 @@ scenes:
       - { sfx: tinnitus, at: center }
       - daze: heavy
       - { me: 若晴？, shake: hard }
+      - heart: pound
       - narr: 我跪下去往右邊摸，摸到她的鞋，鞋帶還綁著兩個圈。再往上是她的膝蓋，我碰到了，她沒有縮。
       - daze: light
       - narr: 口袋裡有一個很小的聲音，一直在叫小姐。
@@ -1712,6 +1725,7 @@ scenes:
           - { sfx: hum_fall, at: right, dist: near, text: 嗡…… }
           - { think: 東牆上釘著一個鐵櫃。剛才那一聲，是從這裡面出來的。, learn: k_cabinet_warm, mem: m_c2_cabinet }
       - daze: off
+      - heart: slow
       - if: flag.c2_yuan_with_me
         then:
           - { sfx: step_uneven, at: back, dist: mid, text: 咚叩、咚叩 }
@@ -1772,6 +1786,7 @@ scenes:
       - pause: 4
       - clock: "19:05"
       - { sfx: phone_ring, at: back-left, dist: mid, text: 鈴鈴—— }
+      - heart: slow
       - { old_woman: 喂？對，若晴是我們店裡的。, as: 店長 }
       - pause: 2
       - { sfx: glass_break, at: back-left, dist: mid, text: 鏘, vib: tap, shake: light }

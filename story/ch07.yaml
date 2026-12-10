@@ -286,6 +286,8 @@ scenes:
     beats:
       - { sfx: page_turn, at: front, dist: near, text: 啪沙 }
       - narr: 最後面夾著一張單獨的紙，摺過兩次。
+      # 打開之前先沉下去（slow），讀到「死亡」才衝上去（pound）；回過神降到 fast，手機那句「過高」時心跳還在。
+      - heart: slow
       - { sfx: breath, at: front-right, dist: near }
       - narr: 我把它打開。庭安那口氣一直沒有吐出來。
       - narr: 摺痕被我壓平，一放手又翹起來。我只好用兩根手指按住紙的兩個角。
@@ -335,6 +337,7 @@ scenes:
           - narr: 耳朵裡一直在響。庭安好像在叫我，我聽不清楚。
           - narr: 那張紙還捏在我手裡，捏到指尖發麻。
           - daze: light
+          - heart: pound
           - think: 我死過。
           - think: 那一天，只有她記得。
           - pause: 2.5
@@ -344,6 +347,7 @@ scenes:
           - daze: off
           - { sfx: chair_scrape, at: back, dist: near, text: 嘎 }
           - narr: 慢慢地，我又聽得到左邊那排機器了。
+          - heart: fast
           - narr: 庭安把椅子扶起來，推到我腿後面。我坐下去，大口吸了一次氣。
           - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
           - phone: 心率 <心率>，過高，已記錄。九點二十一分。
@@ -1485,6 +1489,7 @@ scenes:
       - { sfx: blackout, at: front, dist: mid, text: ——, vib: thud }
       - { amb: [room_tone], fade: 0.1 }
       - narr: 冰箱停了。滿屋子的滴答像被誰按住，停了一拍。
+      - heart: fast
       - pause: 2
       - { sfx: watch_tick, at: front, dist: near, text: 滴答 }
       - { sfx: clock_tick, at: back-left, dist: mid }
@@ -1494,6 +1499,7 @@ scenes:
       - narr: 然後上發條的那些繼續走。插電的那些，沒有回來。
       - { sfx: breath, at: center, dist: near }
       - narr: 少了一半的聲音，店裡一下子空了。我吐了一口氣，才發現自己一直憋著。
+      - heart: fast
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - phone: 心率 <心率>，過高，已記錄。十八點三十一分。
       - yuan: ……妳還好嗎？
@@ -1536,6 +1542,7 @@ scenes:
       - if: flag.c7_p_boxun
         then:
           - tension: 15
+          - heart: fast
           - learn: lead_c7_boxun
       - pause: 2
       - clock: "18:36"
@@ -1548,6 +1555,7 @@ scenes:
           - { man: 派出所。……周警官？他在舊站，現在不方便接。, as: 電話裡的值班員警, at: right, via: phone }
           - { man: 他剛剛無線電回報，大廳的玻璃整片下來，他的腳卡在底下。, as: 電話裡的值班員警, at: right, learn: k_c7_hall_glass, via: phone }
           - tension: 18
+          - heart: fast
           - if: flag.c7_p_ruoqing
             then:
               - { man: 裡面還有一個咖啡店的女生。他說她在哭，應該還能動。, as: 電話裡的值班員警, at: right, via: phone }
@@ -1574,6 +1582,7 @@ scenes:
               - { zhiyuan: 有一個女生剛剛從側門跑進去，我拉不住。, via: phone }
               - { zhiyuan: 她手臂割到，在流血。救護車在路上。, via: phone }
               - tension: 12
+              - heart: fast
               - learn: lead_c7_ruoqing
               - if: flag.c7_p_boxun
                 then:
@@ -1619,7 +1628,8 @@ scenes:
       - if: flag.c7_hurt
         then:
           - daze: off
-          - heart: off
+          # 電回來，她要去醫院：從 pound 降到 fast，還沒停。到急診才換 slow。
+          - heart: fast
           - { sfx: light_buzz, at: front, dist: mid, text: 滋、滋 }
           - { sfx: fridge_click, at: back, dist: mid, text: 嗡—— }
           - { amb: [clock_shop], fade: 0.6 }

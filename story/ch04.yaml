@@ -1859,15 +1859,19 @@ scenes:
           - { tingan: 剛剛在坡上，妳讓我扶。她從來不讓我扶。, learn: k_c4_held_tingan }
           - pause: 1.5
       - tingan: 我現在要食言了。
+      # 她要說了：心先沉（slow）→「她看過妳死」（fast）→「十八點三十一分」（pound）。
+      - heart: slow
       - set: c4_t_told
       - pause: 2
       - tingan: 妳離開那年，她跟妳吵的那一架。
       - tingan: 她不是突然變成那樣的。
       - pause: 2
       - { tingan: 她看過妳死。, learn: k_zhixia_saw_my_death, mem: m_c4_saw_you_die }
+      - heart: fast
+      - tension: 8
       - tingan: 在灰潮鎮。十八點三十一分。
       - heart: pound
-      - tension: 20
+      - tension: 12
       - { sfx: metal_hit, at: front, dist: near, text: 匡！, shake: hard }
       - narr: 我一掌拍在桌上，鐵桌往前滑了一截，上面的東西全跳了一下。
       - pause: 3
@@ -2043,7 +2047,8 @@ scenes:
             then:
               - think: 下午在坡上，我才跟庭安說，我跟她不一樣。
           - pause: 2
-          - heart: fast
+          # 想通姊姊過的是什麼日子：不是嚇到，是整個人往下沉。心跳重、慢，不是快。
+          - heart: slow
           - narr: 喉嚨裡先跑出一個聲音，很小，小到連我自己都差點沒聽見。
           - me: 啊……
           - pause: 2
@@ -2122,11 +2127,13 @@ scenes:
             then:
               - { sfx: cup_scrape, at: front, dist: near, text: 嘎, src: 茶杯 }
               - narr: 電視換到地方新聞的配樂，我就把茶杯推到桌子中間，推到手肘碰不到的地方。
+              # 她知道它要來：配樂一響心就提起來（slow），聽到名字才快（fast，緊張過 55 自己爬到 pound）。
+              - heart: slow
               - { old_man: ……今晚六點半左右，灰潮鎮舊車站發生意外。, as: 電視, at: back-left, via: tv }
               - { old_man: 一名二十三歲女性，送醫後不治……, as: 電視, at: back-left, via: tv }
               - { sfx: cup_set, at: right, dist: mid, text: 叩 }
               - { old_woman: 是咖啡店的若晴啦。造孽喔。, as: 老闆娘 }
-              - heart: pound
+              - heart: fast
               - tension: 15
               - narr: 每一個字我都聽過。明明知道它會來，耳朵裡還是嗡的一聲。我的手伸到桌子底下，握住那根橫木。
               - think: 二十三歲。我連她中午有沒有吃飯都沒問。
@@ -2145,6 +2152,8 @@ scenes:
               - think: 我又讓它發生了一次。
             else:
               - { old_man: ……今晚六點半左右，灰潮鎮舊車站發生意外。, as: 電視, at: back-left, via: tv }
+              # 第一次聽到：「舊車站」先讓心跳快起來，聽到若晴的名字才到最快。
+              - heart: fast
               - { old_man: 一名二十三歲女性，送醫後不治……, as: 電視, at: back-left, via: tv }
               - { sfx: cup_set, at: right, dist: mid, text: 叩 }
               - { old_woman: 是咖啡店的若晴啦。造孽喔。, as: 老闆娘 }

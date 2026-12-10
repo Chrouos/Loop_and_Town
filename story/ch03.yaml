@@ -263,6 +263,7 @@ scenes:
             - set: c3_pulled
           fail:
             - { sfx: truck_pass_quiet, at: right, dist: near, text: 嘶——, vib: thud }
+            - heart: fast
             - narr: 我的手伸出去的時候，車身已經貼著予安擦過去，他的袖子被風掀起來，打在我手背上。
             - yuan: ……欸。
             - narr: 我抓住他的手肘，自己的手在抖，過了好一陣子才停。
@@ -426,6 +427,7 @@ scenes:
                 - ruoqing: 妳講得好像真的一樣。
                 - ruoqing: ……我不信喔。
                 - { sfx: cane_tap, at: center, dist: near, text: 叩叩叩 }
+                - heart: fast
                 - narr: 握著手杖的那隻手一直在抖。
                 - set: c3_truth
             - text: 「陳醫生要給妳的那份東西，對妳很重要吧？」
@@ -1194,6 +1196,7 @@ scenes:
             else:
               - { ruoqing: 我拿了東西就走啦！這是我自己的事，妳不要管我！, at: front, dist: far, mem: m_c3_my_own_business }
           - { sfx: car_horn, at: left, dist: near, text: 叭——, shake: hard }
+          - heart: fast
           - narr: 我才往馬路踩一步，一台車就從左邊擦過去。我退回人行道，膝蓋一直在抖。
           - tension: 8
       - if: "!flag.c3_boxun_stays && !flag.c3_r_dies"
@@ -1449,6 +1452,7 @@ scenes:
       - narr: 很多雙鞋往對面跑。有人把我的手杖撿回來，塞進我手裡，什麼都沒說就走了。
       - { man: 是若晴啦……東牆那邊，救護的說已經沒有呼吸了。, as: 陌生的男聲, learn: k_c3_ruoqing_went }
       - noise: "off"
+      - heart: pound
       - tension: 20
       - learn: k_ruoqing_died
       - daze: heavy
@@ -1478,6 +1482,7 @@ scenes:
       - clock: "19:01"
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - phone: 心率 <心率>，過高，已記錄。十九點零一分。
+      - heart: slow
       - narr: 我坐在路緣上，柏油還留著白天的熱。手杖橫在腿上，我不知道要站起來做什麼。
       # 有人陪著，不問她怎麼了。
       - if: seen.c3_vigil
@@ -1552,6 +1557,7 @@ scenes:
       - { man: 是醫院的陳醫生啦……, as: 陌生的男聲, learn: k_c3_boxun_died_again }
       - { man: 上面的鐵架塌下來，救護的說已經沒有呼吸了。, as: 陌生的男聲 }
       - noise: "off"
+      - heart: pound
       - tension: 20
       - daze: heavy
       - { sfx: tinnitus, at: center }
@@ -1567,6 +1573,7 @@ scenes:
       - phone: 心率 <心率>，過高，已記錄。十九點零一分。
       - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
       - { glow: siren, at: back, dist: far, for: 10 }
+      - heart: slow
       - narr: 警笛還在轉，轉到第三圈，我才分得出它是從背後來的。
       - think: 若晴在家，予安在店裡。
       - { think: 只有陳醫生，我沒有留住。, mem: m_c3_except_one }
@@ -1879,6 +1886,12 @@ scenes:
       - wait: 3
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹——, vib: bell }
       - think: 遛狗的腳步沒有停，笑聲也沒有斷。沒有人聽見。
+      # 等鐘的空檔心跳不能斷，後面怪自己那一下才是從這裡往上爬。
+      - if: flag.c3_failed_before
+        then:
+          - heart: slow
+        else:
+          - heart: fast
       - wait: 3
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹——, vib: bell }
       - wait: 3

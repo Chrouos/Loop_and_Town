@@ -179,6 +179,8 @@ scenes:
           - { boxun: ……妳稍等。她剛好打進來。, via: phone }
           - narr: 電話那頭換成了等待音。我把手機貼在耳朵上，貼到耳朵都熱了。
           - pause: 4
+          # 心跳一段一段上去：先聽到不對（slow），被拆穿才變快（fast）。
+          - heart: slow
           - { boxun: 她說，是我叫她改天的。, via: phone }
           - { boxun: 我沒有說過這句話。, via: phone }
           - pause: 1.5
@@ -525,6 +527,8 @@ scenes:
       - me: 誰拿來的？
       - { old_woman: 鐘錶店的周先生啊。, as: 館員, learn: k_library_return, mem: m_c6_returned }
       - narr: 我扶著櫃台的手縮了一下，碰到一枝綁著繩子的原子筆。
+      # 聽到予安的名字先沉一下（slow），聽到點字板才快起來（fast）。
+      - heart: slow
       - { old_woman: 就周家那個兒子，予安。, as: 館員 }
       - { old_woman: 他說這本在他店裡放了五年，知夏放的，一直沒拿來還。, as: 館員 }
       - { old_woman: 逾期的錢我說不用了啦。五年耶，要算到什麼時候。, as: 館員 }
@@ -1087,6 +1091,7 @@ scenes:
       - if: know.k_desk_sister
         then:
           - think: 圖書館地方史室那張桌墊上，我用指腹摸過這三個字。原來是寫在這個信封上。
+      - heart: slow
       - ruoqing: 可是地址不是她的字。
       - ruoqing: 地址是另一個人寫的。很方，一筆一畫，像在寫收據。
       - heart: fast
@@ -1453,6 +1458,8 @@ scenes:
       - clock: "18:31"
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - phone: 鬧鐘。十八點三十一分。
+      # 18:20 那一下 slow 在等的時候已經淡掉了；鬧鐘響再撐起來，屏息成功那句「心跳慢下來」才對得上。
+      - heart: slow
       - narr: 我把指尖壓回第一個凸點，等紙自己動。
       - hold:
           seconds: 5
@@ -1909,6 +1916,7 @@ scenes:
                 - yuan: 嗯。
                 - { sfx: thud, at: front, dist: near, gain: 0.4, text: 碰, shake: light }
                 - narr: 我一掌拍下去，整隻手都麻了。
+                - heart: fast
                 - tension: 8
                 - me: 那是她寫給我的。五年，你一個字都沒跟我說。
                 - yuan: 妳那時候誰的電話都不接。
