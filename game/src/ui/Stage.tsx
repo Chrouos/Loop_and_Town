@@ -517,7 +517,7 @@ export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown,
       {...inertProps(blocked)}
     >
       <Rain kind={view.phase === 'idle' || view.phase === 'ending' ? null : view.rain ?? null} centerKey={view.center?.key} still={!director.settings.motion} />
-      <Glow glows={view.phase === 'idle' || view.phase === 'ending' ? NO_GLOWS : view.glows} tone={view.phase === 'idle' || view.phase === 'ending' ? null : view.tone} look={view.shiftingTo ?? focusPos} daze={view.daze} />
+      <Glow glows={view.phase === 'idle' || view.phase === 'ending' ? NO_GLOWS : view.glows} tone={view.phase === 'idle' || view.phase === 'ending' ? null : view.tone} look={view.shiftingTo ?? focusPos} daze={view.daze} rain={view.rain} />
       <div className={`lt-heart${beat}`} style={pulse ?? undefined} aria-hidden="true" />
       <div className={`lt-world${view.noise ? ` noise-${view.noise.level}` : ''}`} {...inertProps(Boolean(view.recall || view.keep))}>
         {view.ripples.map((ripple) => <div key={ripple.key} data-key={ripple.key} className={`lt-ripple dist-${ripple.pos.dist}${ripple.look ? ` look-${ripple.look}` : ''}`} />)}

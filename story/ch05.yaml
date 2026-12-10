@@ -15,6 +15,7 @@ scenes:
     time: "06:12"
     place: 返鄉列車
     ambience: [train_interior]
+    tone: chill
     cast: { announcer: front }
     beats:
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
@@ -68,6 +69,7 @@ scenes:
     time: "07:40"
     place: 灰潮鎮站
     ambience: [platform]
+    tone: chill
     cast: { yuan: front-right }
     beats:
       - { sfx: train_door, at: left, dist: near, text: 嘶——喀 }
@@ -119,6 +121,7 @@ scenes:
     time: "08:10"
     place: 林家老屋
     ambience: [old_house]
+    tone: wood
     cast: { yuan: front }
     beats:
       - { sfx: key_jingle, at: front, dist: near, text: 鏘啷 }
@@ -171,6 +174,7 @@ scenes:
     time: "09:20"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     threads:
       oldclock:
@@ -421,6 +425,7 @@ scenes:
     time: "12:30"
     place: 周家鐘錶店，後面的小房間
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     beats:
       - { sfx: cup_set, at: front-left, dist: near, gain: 0.5, text: 叩 }
@@ -654,6 +659,7 @@ scenes:
       - { sfx: cup_scrape, at: front, dist: near, text: 嘎 }
       - narr: 他把杯子又放回原處。
       - yuan: 後來就一直在店裡了。
+      - narr: 我差點問他怎麼沒再去考。手碰到杯子上的水，才想起我連那間學校叫什麼都沒問過。
       - pause: 1.5
       - yuan: 下午我要去拿零件。咖啡店旁邊那家。
       - yuan: 妳要喝咖啡的話，我帶妳過去。
@@ -665,6 +671,7 @@ scenes:
     time: "15:40"
     place: 老街咖啡店
     ambience: [cafe]
+    tone: warm
     cast: { ruoqing: front, yuan: back, old_woman: front-right }
     threads:
       manager:
@@ -911,10 +918,12 @@ scenes:
     time: "17:20"
     place: 商店街
     ambience: [street_evening]
+    tone: dusk
     cast: { yuan: right, boxun: right, woman: right }
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
-      - narr: 從咖啡店出來，風開始冷了。門口沒有人。
+      - { glow: cold, at: front, dist: mid, for: 5 }
+      - narr: 從咖啡店出來，風迎面吹，領口一下就涼了。門口沒有人。
       - think: 他說五點左右。手機報過五點，又過了好一陣子。
       - { sfx: truck_reverse, at: left, dist: far, text: 嗶、嗶、嗶 }
       - narr: 下班的人從兩邊擠過騎樓。我背貼著咖啡店的玻璃門，把手杖收在胸前，怕敲到別人的腳。
@@ -1084,6 +1093,7 @@ scenes:
     time: "18:20"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
@@ -1148,6 +1158,7 @@ scenes:
     time: "18:20"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
@@ -1190,6 +1201,7 @@ scenes:
     time: "20:10"
     place: 老街小餐館
     ambience: [restaurant, tv_murmur]
+    tone: warm
     cast: { yuan: front, old_woman: right, old_man: back-left }
     beats:
       - { sfx: door_open, at: back, dist: near, text: 吱 }
@@ -1225,6 +1237,7 @@ scenes:
       - { sfx: cup_set, at: right, dist: near, text: 叩, src: 碗 }
       - { old_woman: 兩碗麵。小心燙喔。, as: 老闆娘 }
       - { cue: tv, at: back-left, text: 沙沙——, sfx: static_burst }
+      - { glow: warm, at: right, dist: near, for: 5 }
       - narr: 麵的熱氣撲到臉上。
       - if: flag.c5_asked_photos
         then:
@@ -1403,6 +1416,7 @@ scenes:
     time: "21:30"
     place: 林家老屋門口
     ambience: [{ id: tower_square_night, at: { tower: front-left } }, night_insects]
+    tone: night
     cast: { yuan: back-right }
     beats:
       - { sfx: step_uneven, at: back-right, dist: near, text: 咚、叩 }
@@ -1412,6 +1426,7 @@ scenes:
       - think: 明天見。
       - { sfx: step_uneven, at: back-right, dist: near, to: back-right:far, text: 咚……叩…… }
       - narr: 他往巷口去了。我轉過身，在門口的台階上坐下，石頭還有一點白天的溫度。
+      - narr: 我本來也要回一句明天見。嘴巴張開的時候，只聽得到他走遠的聲音了。
       - pause: 2.5
       - { sfx: step_uneven, at: front-left, dist: mid, text: 咚、叩 }
       - narr: 巷子裡已經沒有別人了。

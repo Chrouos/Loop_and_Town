@@ -8,7 +8,7 @@ const DONE_LINGER_MS = 900;
 
 /**
  * What the player last used: a key or a pointer (mouse, finger, pen). Written to <html data-input>, so key hints
- * (the locate spots' ↑ 8 W) show only to someone on a keyboard, and focus is moved only for them (Stage's choices).
+ * show only to someone on a keyboard, and focus is moved only for them (Stage's choices).
  */
 export type InputKind = 'key' | 'pointer';
 let lastInputKind: InputKind = 'pointer';
@@ -286,8 +286,10 @@ function LocateRing({ director, interact, blocked }: { director: Director; inter
   }, [blocked, clearArrow, pick]);
   return (
     <div className="lt-interact lt-locate" onPointerUp={(event) => event.stopPropagation()}>
-      <div className="lt-locate-prompt">{interact.prompt ?? DEFAULT_PROMPT.locate}</div>
-      {interact.lesson && <Lesson type="locate" />}
+      <div className="lt-sr">
+        {interact.prompt ?? DEFAULT_PROMPT.locate}
+        {interact.lesson && <Lesson type="locate" />}
+      </div>
       {DIRECTIONS.map((dir) => {
         const wrong = interact.wrong.includes(dir);
         return (
@@ -300,10 +302,12 @@ function LocateRing({ director, interact, blocked }: { director: Director; inter
             aria-keyshortcuts={`${SHORTCUT_ARROWS[dir]} ${KEY_OF[dir]} ${LETTER_OF[dir]}`}
             disabled={blocked || wrong}
             onClick={(event) => { event.stopPropagation(); pick(dir); }}
-          />
+          >
+            <span className="lt-locate-ring" aria-hidden="true" />
+          </button>
         );
       })}
-      <div className="lt-interact-note lt-locate-note" aria-live="polite">{interact.hint ? '再聽一次' : ''}</div>
+      <div className="lt-sr" aria-live="polite">{interact.hint ? '再聽一次' : ''}</div>
     </div>
   );
 }

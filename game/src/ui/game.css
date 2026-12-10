@@ -47,7 +47,7 @@
   --cold-soft: rgba(184, 192, 200, 0.84);
   /* light (§10.3), peak strength at a near light's centre: faint enough that the stage still reads as black */
   --glow-flash: rgba(246, 242, 232, 0.34);
-  --glow-warm: rgba(255, 168, 92, 0.13);
+  --glow-warm: rgba(255, 168, 92, 0.09);
   --glow-cold: rgba(150, 186, 228, 0.1);
   --glow-red: rgba(226, 44, 40, 0.15);
   --glow-blue: rgba(52, 96, 242, 0.17);
@@ -132,7 +132,6 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
   translate: calc(var(--look-x, 0px) + var(--light-x, 0px)) calc(var(--look-y, 0px) + var(--light-y, 0px));
   transition: translate 700ms var(--ease), filter 1500ms var(--ease);
 }
-.lt-light-field.lit { animation: lt-light-drift 9.6s ease-in-out infinite; }
 /* Daze softens the lights and lifts the edges, underneath the story and controls. */
 .lt-glows.daze-light .lt-light-field { filter: blur(12px); }
 .lt-glows.daze-heavy .lt-light-field { filter: blur(24px); }
@@ -144,21 +143,121 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 .daze-heavy .lt-daze { opacity: 0.75; }
 /* The air of a place (§10.4): only at the edges, fainter than a light. */
 .lt-tone { position: absolute; inset: -44px; animation: lt-fade-in 3600ms var(--ease) both; }
-.lt-tone-fade { position: absolute; inset: 0; transition: opacity 3600ms var(--ease); background: radial-gradient(ellipse 82% 78% at 50% 50%, transparent 38%, var(--tone) 100%); }
+.lt-tone-fade, .lt-tone-light { position: absolute; inset: 0; }
+.lt-tone-fade { transition: opacity 3600ms var(--ease); }
 .lt-tone-fade.out { opacity: 0; }
-@media (max-aspect-ratio: 4/5) {
-  .lt-tone-fade { background: radial-gradient(ellipse 92% 82% at 50% 50%, transparent 42%, var(--tone) 100%); }
+.lt-tone-light {
+  background: radial-gradient(ellipse 82% 78% at 50% 50%, transparent 38%, var(--tone) 100%);
 }
-.tone-chill { --tone: var(--tone-chill); }
-.tone-morning { --tone: var(--tone-morning); }
-.tone-afternoon { --tone: var(--tone-afternoon); }
-.tone-dusk { --tone: var(--tone-dusk); }
-.tone-warm { --tone: var(--tone-warm); }
-.tone-wood { --tone: var(--tone-wood); }
-.tone-sterile { --tone: var(--tone-sterile); }
-.tone-dust { --tone: var(--tone-dust); }
-.tone-wet { --tone: var(--tone-wet); }
-.tone-night { --tone: var(--tone-night); }
+@media (max-aspect-ratio: 4/5) {
+  .lt-tone-light { background: radial-gradient(ellipse 92% 82% at 50% 50%, transparent 42%, var(--tone) 100%); }
+}
+/* A patch of light moves over the edge wash. Its size and origin suggest where the light comes from. */
+.lt-tone-light::before, .lt-tone-fade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.lt-tone-light::before {
+  background: radial-gradient(ellipse var(--tone-spread) at var(--tone-source), var(--tone), transparent 100%);
+  opacity: var(--tone-rest, 0.65);
+}
+.tone-chill {
+  --tone: var(--tone-chill); --tone-source: 0% 25%; --tone-spread: 39% 57%;
+  --tone-motion: lt-tone-gust; --tone-period: 13s;
+}
+.tone-morning {
+  --tone: var(--tone-morning); --tone-source: 12% 0%; --tone-spread: 56% 42%;
+  --tone-motion: lt-tone-daybreak; --tone-period: 26s;
+}
+.tone-afternoon {
+  --tone: var(--tone-afternoon); --tone-source: 93% 4%; --tone-spread: 64% 43%;
+  --tone-motion: lt-tone-clouds; --tone-period: 21s;
+}
+.tone-dusk {
+  --tone: var(--tone-dusk); --tone-source: 100% 75%; --tone-spread: 54% 43%;
+  --tone-motion: lt-tone-ebb; --tone-period: 29s;
+}
+.tone-warm {
+  --tone: var(--tone-warm); --tone-source: 50% 100%; --tone-spread: 67% 36%;
+  --tone-motion: lt-tone-warm-drift; --tone-period: 9s; --tone-rest: 0.8;
+}
+.tone-wood {
+  --tone: var(--tone-wood); --tone-source: 10% 88%; --tone-spread: 40% 36%;
+  --tone-motion: lt-tone-clouds; --tone-period: 24s; --tone-rest: 0.48;
+}
+.tone-sterile {
+  --tone: var(--tone-sterile); --tone-source: 50% 0%; --tone-spread: 63% 25%;
+  --tone-motion: lt-tone-quiet; --tone-period: 19s;
+}
+.tone-dust {
+  --tone: var(--tone-dust); --tone-source: 0% 58%; --tone-spread: 36% 43%;
+  --tone-motion: lt-tone-gust; --tone-period: 31s; --tone-rest: 0.36; --gust: 0.45;
+}
+.tone-wet {
+  --tone: var(--tone-wet); --tone-source: 50% 100%; --tone-spread: 72% 31%;
+  --tone-motion: lt-tone-reflection; --tone-period: 14s;
+}
+.tone-night {
+  --tone: var(--tone-night); --tone-source: 82% 0%; --tone-spread: 46% 32%;
+  --tone-motion: lt-tone-quiet; --tone-period: 35s; --tone-rest: 0.48;
+}
+/* Real rain can bring a cool reflection into a place with its own tone, such as a carriage. */
+.lt-tone-fade::after {
+  background: radial-gradient(ellipse 75% 26% at 50% 100%, var(--tone-wet), transparent 100%);
+  --reflection-strength: var(--rain-light, 0);
+  opacity: var(--rain-light, 0);
+  transition: opacity 2s var(--ease);
+}
+.tone-wet .lt-tone-fade::after { content: none; }
+.light-rain-out { --rain-light: 0.72; --rain-drift: 13s; }
+.light-rain-window { --rain-light: 0.46; --rain-drift: 18s; }
+.light-rain-car { --rain-light: 0.58; --rain-drift: 9s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lt-stage:not(.still) .lt-tone-light::before {
+    animation: var(--tone-motion) var(--tone-period) ease-in-out infinite;
+  }
+  .lt-stage:not(.still) :is(.light-rain-out, .light-rain-window, .light-rain-car) .lt-tone-fade::after {
+    animation: lt-tone-reflection var(--rain-drift) ease-in-out infinite;
+  }
+}
+@keyframes lt-tone-warm-drift {
+  0%, 100% { transform: translate(-3%, -2%); opacity: 0.77; }
+  34% { transform: translate(4%, -4%); opacity: 0.91; }
+  68% { transform: translate(1%, -1%); opacity: 0.84; }
+}
+@keyframes lt-tone-gust {
+  0%, 100% { transform: translateX(0); opacity: var(--tone-rest, 0.65); }
+  27% { transform: translate(calc(9% * var(--gust, 1)), 2%); opacity: 0.82; }
+  52% { transform: translate(calc(3% * var(--gust, 1)), -1%); opacity: 0.48; }
+  76% { transform: translateX(calc(-3% * var(--gust, 1))); opacity: 0.58; }
+}
+@keyframes lt-tone-daybreak {
+  0%, 100% { transform: translate(-5%, -2%); opacity: 0.45; }
+  55% { transform: translate(12%, 5%); opacity: 0.95; }
+  78% { transform: translate(7%, 4%); opacity: 0.79; }
+}
+@keyframes lt-tone-clouds {
+  0%, 100% { transform: translateX(1%); opacity: var(--tone-rest, 0.65); }
+  34% { transform: translateX(-4%); opacity: 0.84; }
+  64% { transform: translateX(-1%); opacity: 0.36; }
+}
+@keyframes lt-tone-ebb {
+  0%, 100% { transform: translate(-7%, -3%); opacity: 0.72; }
+  58% { transform: translate(3%, 7%); opacity: 0.3; }
+  82% { transform: translate(-2%, 2%); opacity: 0.51; }
+}
+@keyframes lt-tone-reflection {
+  0%, 100% { transform: translate(-7%, 1%) scaleX(0.98); opacity: calc(var(--reflection-strength, 0.9) * 0.55); }
+  32% { transform: translate(8%, -2%) scaleX(1.14); opacity: var(--reflection-strength, 0.9); }
+  61% { transform: translate(-3%, 2%) scaleX(1.04); opacity: calc(var(--reflection-strength, 0.9) * 0.64); }
+  82% { transform: translate(4%, 0) scaleX(1.09); opacity: calc(var(--reflection-strength, 0.9) * 0.8); }
+}
+@keyframes lt-tone-quiet {
+  0%, 100% { transform: translateY(0); opacity: var(--tone-rest, 0.65); }
+  49% { transform: translateY(1.5%); opacity: calc(var(--tone-rest, 0.65) + 0.13); }
+}
 /* --size: how much of the screen it reaches over; --k: how strong it is. Near is bigger and brighter, like a near sound. */
 .lt-glow { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); --size: 92vmin; --k: 0.8; animation: lt-fade-in 2600ms var(--ease) both; }
 @media (prefers-reduced-motion: no-preference) {
@@ -172,9 +271,37 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 .lt-glow-fade.out { opacity: 0; }
 .lt-glow-light, .lt-glow-light::before, .lt-glow-light::after { position: absolute; inset: 0; border-radius: 50%; }
 .lt-glow-light { opacity: var(--k); background: radial-gradient(closest-side, var(--glow) 0%, transparent 100%); }
-.glow-warm { --glow: var(--glow-warm); }
+.glow-warm { --glow: var(--glow-warm); --warm-sway: min(8vw, 14vh, 128px); }
 .glow-cold { --glow: var(--glow-cold); }
 .lt-glow.timed:is(.glow-warm, .glow-cold) { animation-duration: 650ms; }
+@media (prefers-reduced-motion: no-preference) {
+  .lt-stage:not(.still) .glow-warm .lt-glow-light { animation: lt-warm-wind 6.4s ease-in-out infinite; }
+  .lt-stage:not(.still) .glow-cold .lt-glow-light { animation: lt-glow-air 5.5s ease-in-out infinite; }
+}
+/* A short gust moves the lit patch sideways, followed by a smaller gust and a slower return. */
+@keyframes lt-warm-wind {
+  0%, 100% { transform: translateX(calc(var(--warm-sway) * -0.38)); }
+  17% { transform: translate(calc(var(--warm-sway) * -0.78), 0.5vh); }
+  39% { transform: translate(var(--warm-sway), -0.6vh); }
+  55% { transform: translate(calc(var(--warm-sway) * 0.38), 0.2vh); }
+  70% { transform: translate(calc(var(--warm-sway) * 0.69), -0.3vh); }
+  91% { transform: translate(calc(var(--warm-sway) * -0.26), 0.35vh); }
+}
+/* The light sways around its source with a steady glow. */
+@keyframes lt-glow-air {
+  0%, 100% {
+    transform: translate(calc(var(--glow-air-x) * -0.2 - 1%), calc(var(--glow-air-y) * -0.2 + 2%)) scale(1.04);
+    opacity: calc(var(--k) * 0.86);
+  }
+  33% {
+    transform: translate(calc(var(--glow-air-x) * 0.62 + 1%), calc(var(--glow-air-y) * 0.62 - 2%)) scale(1.04);
+    opacity: var(--k);
+  }
+  70% {
+    transform: translate(calc(var(--glow-air-x) * 0.15 + 2%), calc(var(--glow-air-y) * 0.15 - 0.5%)) scale(1.04);
+    opacity: calc(var(--k) * 0.95);
+  }
+}
 .glow-redlamp { --glow: var(--glow-red); }
 .glow-monitor { --glow: var(--glow-green); }
 .glow-monitor .lt-glow-light { animation: lt-glow-beep 1100ms ease-out infinite; }
@@ -193,7 +320,7 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 /* screen motion off: no blink and no turning, only slow changes */
 .lt-stage.still .glow-flash .lt-glow-light { animation: lt-glow-flash-soft 1400ms ease-in-out forwards; }
 .lt-stage.still .glow-monitor .lt-glow-light { animation: none; }
-.lt-stage.still :is(.lt-world, .lt-light-jolt, .lt-light-field, .lt-glows.siren) { animation: none !important; }
+.lt-stage.still :is(.lt-world, .lt-light-jolt, .lt-glows.siren) { animation: none !important; }
 .lt-stage.still .lt-light-field { translate: none; transition-property: filter; }
 .lt-world { position: absolute; inset: 0; transition: opacity 900ms var(--ease), filter 900ms var(--ease); will-change: transform; }
 .lt-stage.phase-out .lt-world, .lt-stage.phase-card .lt-world, .lt-stage.phase-reset .lt-world { opacity: 0; filter: blur(6px); }
@@ -692,10 +819,7 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 .lt-title.gate { justify-content: safe center; overflow-y: auto; padding: 6vh 0; font-family: system-ui, sans-serif; }
 .lt-title.gate .lt-title-hint { position: static; margin-top: 6vh; animation: lt-title 1.6s var(--ease) 1.4s forwards, lt-breathe 4s ease-in-out 3s infinite; }
 .lt-title-hint { position: absolute; bottom: 18vh; font-size: calc(var(--ui) * var(--ts, 1)); letter-spacing: 0.5em; text-indent: 0.5em; color: var(--ink-dim); opacity: 0; line-height: 2.4; }
-.lt-title.go .lt-title-hint { animation: lt-title 1.6s var(--ease) var(--title-hint) forwards, lt-breathe 4s ease-in-out calc(var(--title-hint) + 1.6s) infinite; }
-.lt-title.continuing .lt-title-hint { opacity: 1; animation: none; font-family: system-ui, sans-serif; }
 .lt-title-meta { position: absolute; bottom: 9vh; padding: 0 16px; font-size: calc(var(--ui-small) * var(--ts, 1)); letter-spacing: 0.4em; color: var(--ink-dim); opacity: 0; }
-.lt-title.go .lt-title-meta { animation: lt-title 1.6s var(--ease) calc(var(--title-hint) + 400ms) forwards; }
 
 .lt-ending { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; padding: 0 24px; }
 .lt-ending > * { opacity: 0; animation: lt-title 3s var(--ease) forwards; }
@@ -762,11 +886,6 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
   24% { transform: translate(-7px, 4px); } 36% { transform: translate(6px, -3px); }
   50% { transform: translate(-3px, 2px); } 66% { transform: translate(2px, -1px); } 82% { transform: translate(-1px, 0); }
 }
-@keyframes lt-light-drift {
-  0%, 100% { transform: translate(0, 1px); }
-  34% { transform: translate(clamp(4px, 1.1vmin, 11px), -5px); }
-  68% { transform: translate(clamp(-8px, -0.8vmin, -3px), 3px); }
-}
 @keyframes lt-glow-beep { 0% { opacity: var(--k); } 14% { opacity: calc(var(--k) * 1.35); } 100% { opacity: var(--k); } }
 @keyframes lt-glow-turn {
   0%, 33%, 100% { --siren-red: 1; --siren-blue: 0.02; }
@@ -778,7 +897,7 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 @keyframes lt-glow-b { 0% { opacity: var(--lo); } 12% { opacity: var(--hi); } 30% { opacity: var(--lo); } 42% { opacity: calc(var(--lo) + (var(--hi) - var(--lo)) * 0.6); } 100% { opacity: var(--lo); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lt-stage :is(.lt-world, .lt-light-jolt, .lt-light-field, .lt-glows.siren) { animation: none !important; }
+  .lt-stage :is(.lt-world, .lt-light-jolt, .lt-glows.siren) { animation: none !important; }
   .lt-light-field { translate: none; transition-property: filter; }
   .lt-heart.beat-0, .lt-heart.beat-1 { animation: none; opacity: calc((var(--lo) + var(--hi)) / 2); }
   .glow-flash .lt-glow-light { animation: lt-glow-flash-soft 1400ms ease-in-out forwards; }
@@ -865,7 +984,20 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
   grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 .lt-locate-prompt, .lt-locate-note, .lt-locate .lt-interact-lesson { pointer-events: none; }
-.lt-locate-spot:focus-visible { outline-offset: -6px; }
+.lt-locate-spot { display: grid; place-items: center; }
+.lt-locate-ring {
+  width: clamp(14px, 2vmin, 22px);
+  aspect-ratio: 1;
+  border: 1px solid var(--ink-dim);
+  border-radius: 50%;
+}
+.lt-locate-spot:focus-visible { outline: none; }
+.lt-locate-spot:focus-visible .lt-locate-ring { outline: 2px solid currentColor; outline-offset: 4px; }
+.lt-locate-spot:active .lt-locate-ring { background: var(--ink-soft); }
+.lt-locate-spot:disabled .lt-locate-ring { border-color: var(--ink-faint); }
+@media (hover: hover) {
+  .lt-locate-spot:enabled:hover .lt-locate-ring { border-color: var(--ink); background: var(--ink-ghost); }
+}
 .lt-locate-note { top: calc(50% + 40px); }
 .lt-approach-pad { position: absolute; inset: 0; background: none; border: 0; cursor: pointer; }
 .lt-approach .lt-locate-prompt { width: min(86vw, 520px); text-align: center; }
@@ -956,12 +1088,75 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 .lt-save-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
 .lt-save-actions .lt-opt:hover { color: var(--ink-soft); }
 
-/* wave3-a1 */
-.lt-title-finished { cursor: default; }
+/* Equal space above and below the letter keeps the original cover centered as its menu appears. */
+.lt-main-menu {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-content: stretch;
+  justify-items: center;
+  align-items: center;
+  padding: max(0.5rem, env(safe-area-inset-top)) 0 max(0.5rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  cursor: default;
+}
+.lt-menu-cover {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.lt-main-menu.settled .lt-tide-dry { opacity: 1; mask-image: none; -webkit-mask-image: none; }
+.lt-main-menu.settled .lt-letter, .lt-main-menu.settled .lt-letter-line { opacity: 1; }
+.lt-title-actions {
+  grid-row: 3;
+  visibility: hidden;
+  padding: clamp(0.75rem, 2vh, 1.5rem) 1rem;
+}
+.settled .lt-title-actions { visibility: visible; animation: lt-fade-in 900ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .settled .lt-title-actions { animation: none; }
+}
+.lt-title-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.75rem, 3.5vh, 2.5rem);
+}
+.lt-title-choices .lt-opt {
+  gap: 0.65em;
+  padding-inline: 0.5em;
+  font-family: var(--serif);
+  color: var(--ink-soft);
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+}
+.lt-title-choices > .lt-opt:first-child { font-size: calc(1.2rem * var(--ts, 1)); color: var(--ink); }
+.lt-menu-secondary { display: flex; justify-content: center; align-items: center; column-gap: clamp(1.25rem, 5vw, 4rem); }
+.lt-menu-secondary .lt-opt { position: relative; padding-inline: 1.2em; font-size: calc(1rem * var(--ts, 1)); }
+.lt-title-choices .lt-opt::before, .lt-title-choices > .lt-opt::after {
+  content: ''; width: 1em; height: 2px; background: currentColor; opacity: 0;
+}
+.lt-menu-secondary .lt-opt::before { position: absolute; left: 0.42em; width: 0.35em; height: 0.35em; border-radius: 50%; }
+.lt-title-choices .lt-opt:focus-visible { outline: none; color: var(--ink); }
+.lt-title-choices .lt-opt:focus-visible::before, .lt-title-choices > .lt-opt:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .lt-title-choices .lt-opt:hover { color: var(--ink); }
+  .lt-title-choices .lt-opt:hover::before, .lt-title-choices > .lt-opt:hover::after { opacity: 0.75; }
+}
+@media (forced-colors: active) {
+  .lt-title-choices .lt-opt:focus-visible { outline: 2px solid Highlight; }
+}
+.lt-main-menu .lt-title-meta {
+  position: static;
+  margin-top: 0.75rem;
+  font-size: calc(0.8rem * var(--ts, 1));
+  text-indent: 0.4em;
+  opacity: 1;
+}
+.lt-settings-heading { font-size: calc(var(--ui) * 1.2 * var(--ts, 1)); font-weight: normal; letter-spacing: 0.3em; }
 /* Tapped: the title sinks back into the dark, quietly (TITLE_FADE_MS). */
 .lt-title.leaving { pointer-events: none; opacity: 0; filter: blur(6px); transition: opacity 0.85s var(--ease), filter 0.85s var(--ease); }
-.lt-title-choices { position: absolute; bottom: 17vh; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 16px; }
-.lt-title-choices .lt-opt { min-height: 44px; letter-spacing: 0.3em; font-family: system-ui, sans-serif; }
 .lt-script-broken { max-width: 22em; padding: 0 16px; line-height: 2; letter-spacing: 0.2em; color: var(--ink-soft); text-align: center; }
 .lt-ending-heading { margin: 0; font-weight: inherit; outline: none; }
 .lt-ending-credits { height: 7.5em; overflow: hidden; font-size: calc(var(--ui-small) * var(--ts, 1)); letter-spacing: 0.25em; line-height: 2; color: var(--ink-dim); -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); }

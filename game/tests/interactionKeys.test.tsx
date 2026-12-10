@@ -142,12 +142,16 @@ describe('pointing with the keyboard', () => {
     expect(director.locatePick).not.toHaveBeenCalled();
   });
 
-  it('keeps named and tappable directions without visible dots or key labels', () => {
+  it('shows eight tappable rings with accessible direction names and no printed labels', () => {
     const director = mount(LOCATE);
     const front = container!.querySelector<HTMLButtonElement>('[aria-label="指向前方"]')!;
     expect(front.getAttribute('aria-keyshortcuts')).toBe('ArrowUp 8 W');
-    expect(front.childElementCount).toBe(0);
-    expect(front.textContent).toBe('');
+    const spots = container!.querySelectorAll('.lt-locate-spot');
+    expect(spots).toHaveLength(8);
+    for (const spot of spots) {
+      expect(spot.querySelector('.lt-locate-ring')?.getAttribute('aria-hidden')).toBe('true');
+      expect(spot.textContent).toBe('');
+    }
     expect(container!.querySelector('[aria-label="指向右前方"]')!.getAttribute('aria-keyshortcuts')).toBe('ArrowUp+ArrowRight 9 E');
     front.click();
     expect(director.locatePick).toHaveBeenCalledWith('front');

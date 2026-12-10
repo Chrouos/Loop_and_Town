@@ -22,6 +22,7 @@ scenes:
     time: "06:12"
     place: 返鄉列車
     ambience: [train_interior]
+    tone: chill
     cast: { announcer: front }
     beats:
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
@@ -70,6 +71,7 @@ scenes:
     time: "07:40"
     place: 灰潮鎮站
     ambience: [platform]
+    tone: chill
     cast: { yuan: front-right, tingan: right }
     beats:
       - { sfx: train_door, at: left, dist: near, text: 噗嘶 }
@@ -133,6 +135,7 @@ scenes:
     time: "08:30"
     place: 舊研究所，資料室
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-right, man: back-left }
     threads:
       workers:
@@ -278,6 +281,7 @@ scenes:
     time: "09:20"
     place: 舊研究所，資料室
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-right }
     beats:
       - { sfx: page_turn, at: front, dist: near, text: 啪沙 }
@@ -355,6 +359,7 @@ scenes:
     time: "10:40"
     place: 舊研究所外，長椅
     ambience: [wind_open, sea_far]
+    tone: chill
     cast: { tingan: right }
     beats:
       - { sfx: wind_gust, at: front, dist: mid, text: 颯—— }
@@ -404,6 +409,7 @@ scenes:
     time: "13:40"
     place: 舊研究所，資料室
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: right, zhixia: "front:near" }
     beats:
       - tingan: 還有一樣東西。我只聽過一次。
@@ -504,6 +510,7 @@ scenes:
                 - tingan: 我以前以為那只是她的口頭禪。
       - me: 謝謝妳留著它。
       - tingan: 我留著，是因為我不敢丟。
+      - narr: 我把錄音機往她那邊推了一點。桌上沙一聲，她把手按在上面，沒有馬上收起來。
     next: c7_late
 
   # ─────────────────────────── 15:00 後期筆記 ───────────────────────────
@@ -512,6 +519,7 @@ scenes:
     time: "15:00"
     place: 舊研究所，資料室
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: back-right }
     beats:
       - me: 後面的筆記，我想自己讀。
@@ -566,6 +574,7 @@ scenes:
     time: "15:40"
     place: 舊研究所，門口
     ambience: [wind_open]
+    tone: chill
     cast: { tingan: right }
     beats:
       - { sfx: raincoat_rustle, at: right, dist: near, text: 沙、沙 }
@@ -605,10 +614,13 @@ scenes:
     time: "16:20"
     place: 往舊研究所的坡道
     ambience: [wind_open, sea_far]
+    tone: afternoon
     cast: { man: back-left }
     beats:
       - { sfx: seagull, at: front-right, dist: far, text: 嘎——嘎 }
       - narr: 我一個人坐在坡道邊的水泥護欄上。風從海那邊上來，帶著鹽，還有漁船的柴油味。
+      - { glow: warm, at: center, dist: near, for: 6 }
+      - narr: 水泥被曬了一下午，我坐下來，隔著褲子還摸得到一點熱。
       - { sfx: envelope, at: center, dist: near, text: 沙 }
       - narr: 信紙攤在膝蓋上，我用指尖讀過去。
       - think: 不要回來。
@@ -691,6 +703,7 @@ scenes:
     time: "16:30"
     place: 舊研究所，門口
     ambience: [wind_open]
+    tone: chill
     cast: { tingan: right }
     beats:
       - { sfx: raincoat_rustle, at: right, dist: mid, text: 沙、沙 }
@@ -841,6 +854,7 @@ scenes:
     time: "16:55"
     place: 老街咖啡店
     ambience: [cafe]
+    tone: warm
     cast: { ruoqing: front, old_woman: back-left }
     threads:
       counter:
@@ -954,6 +968,7 @@ scenes:
     time: "17:20"
     place: 老街，往鐘錶店的路上
     ambience: [street_evening]
+    tone: dusk
     cast: { boxun: right }
     beats:
       - { sfx: cane_tap, at: front, dist: near, text: 叩 }
@@ -1056,6 +1071,7 @@ scenes:
     time: "17:35"
     place: 老街，往鐘錶店的路上
     ambience: [street_evening]
+    tone: dusk
     cast: { zhiyuan: right }
     beats:
       - { sfx: bicycle_bell, at: left, dist: mid, text: 叮叮 }
@@ -1162,6 +1178,7 @@ scenes:
     time: "17:45"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     threads:
       oldclock:
@@ -1339,6 +1356,7 @@ scenes:
       - heart: off
       - pause: 1.5
       - narr: 他把第六封摺回原來的摺痕，放回信封，對齊了邊角，才放下。
+      - narr: 我伸手接過來。摺痕底下還是摸不到半個字，這一次我知道她寫了什麼。
       - choice:
           timeout: 18
           default: 2
@@ -1381,6 +1399,7 @@ scenes:
     time: "17:59"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     beats:
       - yuan: ……過了。
@@ -1440,6 +1459,7 @@ scenes:
     time: "18:28"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front, ruoqing: right, boxun: back-right, zhiyuan: right }
     beats:
       - if: flag.c7_letters_opened
@@ -1540,6 +1560,7 @@ scenes:
                   - { man: 正門外面有個醫生，說他在等人，一直沒等到。, as: 電話裡的值班員警, at: right, via: phone }
           - { man: 小姐，妳是哪位？妳怎麼會知道要打來問？, as: 電話裡的值班員警, at: right, via: phone }
           - { sfx: siren_far, at: right, dist: far, text: 喔咿——喔咿—— }
+          - { glow: siren, at: right, dist: far, for: 7 }
           - narr: 我答不出來。電話那頭有人在喊無線電代號，再後面，是山坡下很遠的警笛。
           - learn: lead_c7_zhiyuan
         else:
@@ -1664,6 +1685,7 @@ scenes:
     time: "19:40"
     place: 灰潮鎮醫院，急診外
     ambience: [hospital]
+    tone: sterile
     cast: { yuan: right, boxun: front, zhiyuan: front, ruoqing: left, announcer: front-left }
     beats:
       - { sfx: station_chime, at: front-left, dist: mid, text: 叮咚 }
@@ -1677,6 +1699,7 @@ scenes:
       - { sfx: metal_hit, src: 販賣機, at: left, dist: mid, gain: 0.3, text: 匡 }
       - { sfx: step_uneven, at: left, dist: mid, to: right, text: 咚、叩 }
       - narr: 一個罐子塞進我手裡，是溫的。
+      - { glow: warm, at: center, dist: near, for: 5 }
       - yuan: 茶。熱的。
       - if: know.k_yuan_1758
         then:
@@ -1730,6 +1753,7 @@ scenes:
     time: "22:50"
     place: 林家老屋，知夏的房間
     ambience: [house_night, night_insects]
+    tone: night
     beats:
       - { sfx: door_creak, at: front, dist: near, text: 吱—— }
       - narr: 知夏的房間。我坐在她的椅子上，椅背有她靠出來的弧度。
@@ -1782,6 +1806,7 @@ scenes:
     time: "23:59"
     place: 林家老屋，知夏的房間，窗邊
     ambience: [house_night, night_insects]
+    tone: night
     beats:
       - { sfx: wind_gust, at: front-left, dist: mid, text: 颯 }
       - narr: 窗開著，風從左前方進來，把書桌上的信封吹得掀起一角。

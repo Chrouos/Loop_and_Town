@@ -14,6 +14,7 @@ scenes:
     time: "06:12"
     place: 返鄉列車
     ambience: [train_interior]
+    tone: chill
     cast: { announcer: front }
     threads:
       gossip:
@@ -123,6 +124,7 @@ scenes:
     time: "07:40"
     place: 灰潮鎮站
     ambience: [platform]
+    tone: chill
     cast: { yuan: front-right }
     beats:
       - { sfx: train_door, at: left, dist: near, text: 嘶——喀 }
@@ -182,6 +184,7 @@ scenes:
     time: "08:30"
     place: 林家老屋，客廳
     ambience: [old_house]
+    tone: wood
     cast: { ruoqing: right, yuan: right, old_woman: right }
     beats:
       - { sfx: door_creak, at: front, dist: near, text: 碰——吱呀 }
@@ -248,6 +251,7 @@ scenes:
     time: "09:10"
     place: 灰潮鎮派出所
     ambience: [police_office]
+    tone: sterile
     cast: { zhiyuan: front, yuan: back, man: back-right }
     threads:
       radio:
@@ -853,6 +857,7 @@ scenes:
     time: "11:40"
     place: 灰潮鎮醫院，診間
     ambience: [hospital]
+    tone: sterile
     cast: { boxun: front, woman: back-right, tingan: right }
     threads:
       ward:
@@ -865,6 +870,7 @@ scenes:
     beats:
       - narr: 予安送我到醫院門口，就回店裡了。
       - { sfx: door_open, at: back, dist: near, text: 喀 }
+      - { glow: cold, at: right, dist: mid, for: 6 }
       - narr: 消毒水的味道。冷氣在頭頂右邊嘶嘶地吹。
       - { woman: 林小姐，妳先坐這裡。醫生馬上進來。, as: 護理師, at: back }
       - { sfx: door_close, at: back, dist: near, text: 碰 }
@@ -1168,6 +1174,7 @@ scenes:
     time: "12:50"
     place: 老街
     ambience: [street_afternoon]
+    tone: afternoon
     cast: { tingan: right, boxun: right }
     beats:
       - { sfx: car_pass, at: left, dist: mid, text: 咻—— }
@@ -1205,6 +1212,7 @@ scenes:
     time: "13:10"
     place: 鎮立圖書館，地方史室
     ambience: [library]
+    tone: wood
     cast: { tingan: front-left, old_woman: back }
     threads:
       librarian:
@@ -1436,6 +1444,7 @@ scenes:
     time: "14:10"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front, ruoqing: right }
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
@@ -1496,6 +1505,7 @@ scenes:
           - narr: 電只斷了一下。滿牆的滴答一個一個冒回來。
           - pause: 3
           - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
+          - { glow: siren, at: back, dist: far, for: 7 }
           - narr: 警笛一直沒停。
           - yuan: ……舊車站那邊？
           - heart: fast
@@ -1512,6 +1522,7 @@ scenes:
     time: "15:30"
     place: 往舊研究所的坡道
     ambience: [wind_open, sea_far]
+    tone: afternoon
     cast: { tingan: left }
     beats:
       - { sfx: seagull, at: right, dist: far, text: 嘎——嘎 }
@@ -1668,6 +1679,7 @@ scenes:
     time: "16:20"
     place: 舊研究所，備用機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-right }
     beats:
       - { sfx: door_creak, at: back, dist: near, text: 嘎——吱 }
@@ -1735,6 +1747,7 @@ scenes:
     time: "17:40"
     place: 舊研究所，備用機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-right, ruoqing: right }
     beats:
       - { sfx: typing, at: front-right, dist: near, text: 噠、噠 }
@@ -1870,6 +1883,7 @@ scenes:
     time: 五年前
     place: 記憶｜林家老屋玄關
     ambience: [street_evening]
+    tone: dusk
     life: off
     cast: { zhixia: front }
     beats:
@@ -1878,12 +1892,14 @@ scenes:
       - narr: 五年前。那時候我還看得見。
       - { sfx: door_open, at: front, dist: near, text: 吱—— }
       - narr: 玄關的門開著。傍晚的光從外面灌進來，很亮。
+      - { glow: warm, at: front, dist: near }
       - narr: 她背著光站在門口。我記得她頭髮的邊緣，一圈發亮的細毛。
       - narr: 臉是暗的，那時候我就看不清楚。
       - think: 我一直以為是光的關係。
       - pause: 1.5
       - { sfx: key_jingle, at: front, dist: near, text: 鏘 }
       - narr: 她手上拿著我的鑰匙，鑰匙串一直輕輕地響。
+      - narr: 我那時還以為，她把我叫到門邊，是要送我出去。
       - zhixia: 妳以為我幫妳找學校，是在支持妳？
       - pause: 1.5
       - zhixia: 我只是想要妳走。
@@ -1901,13 +1917,16 @@ scenes:
       - pause: 2
       - narr: 那是我記得的，她最後的樣子。
       - { sfx: door_slam, at: back, dist: near, text: 碰！, vib: thud }
+      - glow: "off"
       - pause: 2.5
       - { amb: [research_facility], fade: 0.8 }
+      - tone: sterile
       - move: { tingan: front-right }
       - { sfx: relay_click, at: left, dist: mid, text: 喀 }
       - { sfx: raincoat_rustle, at: front-right, dist: near, text: 沙 }
       - narr: 我還在機房裡。
       - narr: 我的右手一直抓著她雨衣的袖口，抓到指節發酸都沒放。
+      - narr: 我鬆開手，把被我抓皺的那截袖口抹平。庭安沒有把手收回去。
       - think: 那天我只聽見她說了什麼。
       - think: 現在再聽一次，她講「不要再回來」之前，換了一口氣。很短，像被什麼卡了一下。
       - think: 鑰匙也是。她沒有把我鎖在外面。她把它放在鞋櫃上，讓開，等我自己拿走。
@@ -1924,6 +1943,7 @@ scenes:
     time: "18:27"
     place: 舊研究所，備用機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-right, ruoqing: right }
     beats:
       - heart: slow
@@ -1991,6 +2011,7 @@ scenes:
           - phone: 十八點三十一分。
           - pause: 3
           - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
+          - { glow: siren, at: back, dist: far, for: 7 }
           - narr: 警笛從山坡下面很遠的地方傳上來，一直沒停。
           - tingan: 舊車站那邊？
           - heart: fast
@@ -2054,6 +2075,7 @@ scenes:
     time: "20:40"
     place: 老街小餐館
     ambience: [restaurant, tv_murmur]
+    tone: warm
     cast: { yuan: front, old_man: back-left, old_woman: right }
     threads:
       kitchen:
@@ -2167,6 +2189,7 @@ scenes:
           - narr: 他沒有問我要不要。塑膠袋提在他另一隻手，手肘伸到我右手邊，停在我抓得到的高度。
           - { sfx: step_uneven, at: right, dist: near, text: 咚、叩 }
           - { amb: [street_evening], fade: 1.5 }
+          - tone: night
           - narr: 一路上他都沒講話。騎樓一段一段過去，每到一個台階前面，他的手肘就往下沉一點。
           - heart: slow
           - tension: -6
@@ -2272,6 +2295,7 @@ scenes:
     time: "21:30"
     place: 林家老屋門口
     ambience: [{ id: tower_square_night, at: { tower: back-right } }, night_insects]
+    tone: night
     cast: { yuan: back-right }
     beats:
       - { sfx: step_uneven, at: back-right, dist: near, text: 咚、叩 }
@@ -2280,6 +2304,7 @@ scenes:
         then:
           - { sfx: plastic_crinkle, at: back-right, dist: near, text: 窸窣, src: 塑膠袋 }
           - narr: 塑膠袋的提把掛上我的手腕。裡面那碗麵，隔著袋子還是溫的。
+          - { glow: warm, at: back-right, dist: near, for: 4 }
           - yuan: 早點睡。
         else:
           - yuan: 那，明天見。

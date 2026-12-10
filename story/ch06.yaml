@@ -21,6 +21,7 @@ scenes:
     time: "06:12"
     place: 返鄉列車
     ambience: [train_interior]
+    tone: chill
     cast: { announcer: front, child: back-right, woman: back-right }
     threads:
       kid:
@@ -64,6 +65,7 @@ scenes:
     time: "07:40"
     place: 灰潮鎮站
     ambience: [platform]
+    tone: chill
     cast: { yuan: front-right }
     beats:
       - { sfx: train_door, at: left, dist: near, text: 噗嘶 }
@@ -111,6 +113,7 @@ scenes:
     time: "08:20"
     place: 林家老屋，客廳
     ambience: [old_house]
+    tone: wood
     cast: { ruoqing: right, boxun: right, tingan: right, yuan: front }
     beats:
       - if: know.k_spare_key
@@ -226,6 +229,7 @@ scenes:
     time: "09:30"
     place: 林家老屋門口
     ambience: [street_morning]
+    tone: morning
     beats:
       - { sfx: door_close, at: back, dist: near, text: 碰 }
       - { sfx: bicycle_bell, at: left, dist: mid, text: 叮叮 }
@@ -265,6 +269,7 @@ scenes:
     time: "11:00"
     place: 灰潮鎮，街上
     ambience: [street_morning, construction_far]
+    tone: morning
     beats:
       - { sfx: construction_drill, at: right, dist: far, text: 噠噠噠噠 }
       - think: 還有六個多小時。
@@ -300,6 +305,7 @@ scenes:
     time: "12:30"
     place: 灰潮鎮，鐘樓廣場邊
     ambience: [town_square]
+    tone: afternoon
     beats:
       - { sfx: wind_gust, at: front-left, dist: far, text: 嗚—— }
       - narr: 正午過了。鐘樓那邊沒有響，我也早就不等了。
@@ -335,6 +341,7 @@ scenes:
     time: "14:00"
     place: 灰潮鎮，街上
     ambience: [street_afternoon, sea_far]
+    tone: afternoon
     beats:
       - { sfx: seagull, at: right, dist: far, text: 嘎——嘎 }
       - narr: 風轉了，從海那邊吹過來，有鹽的味道。
@@ -370,6 +377,7 @@ scenes:
     time: "15:30"
     place: 灰潮鎮，街上
     ambience: [street_afternoon]
+    tone: afternoon
     beats:
       - { sfx: kid_laugh, at: left, dist: mid, text: 哈哈 }
       - { sfx: step_run, at: left, dist: mid, to: back-left, text: 噠噠噠 }
@@ -416,6 +424,7 @@ scenes:
     # 格局：林家老屋／知夏的房間（docs/scene-layouts.md）
     place: 林家老屋，知夏的房間
     ambience: [room_tone]
+    tone: dust
     life:
       - { text: 沙啦, sfx: page_turn, at: [front, front-left, front-right], dist: near }
       - { text: 沙…… 沙……, sfx: paper_rustle, src: 紙頁, at: [front], dist: near }
@@ -485,6 +494,7 @@ scenes:
     # 格局：鎮立圖書館／櫃台前（docs/scene-layouts.md）
     place: 鎮立圖書館
     ambience: [library]
+    tone: wood
     cast: { old_woman: front }
     threads:
       reader:
@@ -574,6 +584,7 @@ scenes:
     # 格局：灰潮鎮派出所／桌前（docs/scene-layouts.md）
     place: 灰潮鎮派出所
     ambience: [police_office]
+    tone: sterile
     cast: { zhiyuan: front }
     threads:
       radio:
@@ -697,6 +708,7 @@ scenes:
     # 格局：灰潮鎮醫院，診間／病人椅（docs/scene-layouts.md）
     place: 灰潮鎮醫院
     ambience: [hospital]
+    tone: sterile
     cast: { boxun: front, woman: back-right }
     threads:
       nurses:
@@ -839,6 +851,7 @@ scenes:
     # 格局：舊研究所外／鐵網外 → 舊研究所，備用機房／門內（docs/scene-layouts.md）
     place: 舊研究所
     ambience: [wind_open, sea_far]
+    tone: chill
     cast: { tingan: front-left, man: back-right }
     threads:
       workers:
@@ -961,6 +974,7 @@ scenes:
     # 格局：老街咖啡店／靠窗座（docs/scene-layouts.md）
     place: 老街咖啡店
     ambience: [cafe]
+    tone: warm
     cast: { ruoqing: front, old_woman: front-right }
     threads:
       counter:
@@ -1098,10 +1112,12 @@ scenes:
     # 格局：鐘樓廣場／長椅（docs/scene-layouts.md）
     place: 鐘樓廣場
     ambience: [town_square]
+    tone: afternoon
     beats:
       - if: "!flag.c6_square_1"
         then:
           - narr: 我在長椅上坐下。木頭被太陽曬得溫溫的。
+          - { glow: warm, at: back, dist: near, for: 5 }
           - { sfx: wind_gust, at: front-left, dist: far, text: 嗚—— }
           - narr: 鐘樓在左前方。風在空掉的那一塊裡面繞。
         else:
@@ -1142,6 +1158,7 @@ scenes:
     time: "17:10"
     place: 老街
     ambience: [street_evening]
+    tone: dusk
     cast: { ruoqing: right, man: front-left }
     beats:
       - { sfx: cane_tap, at: front, dist: near, text: 叩 }
@@ -1219,6 +1236,7 @@ scenes:
     place: 林家老屋，客廳
     # 傍晚的屋子：不用 old_house（那是早上巷子裡的鄰居講話），只留沒有人聲的屋內外聲音。
     ambience: [room_tone]
+    tone: wood
     cast: { tingan: front-right }
     life:
       - { text: 喀, sfx: house_tick, src: 木頭, at: [left, back-left], dist: mid }
@@ -1234,6 +1252,7 @@ scenes:
           - narr: 左手肘碰到桌緣，刺了一下。袖子黏在破皮的地方，我把它輕輕拉開。
       - { sfx: braille_stylus, at: front, dist: near, text: 喀、喀、喀 }
       - narr: 每一樣東西，我都用包包裡那塊點字板打了一張小卡，從左到右排成一列。
+      - narr: 打到第一張的「回」，我停了一下。那一點打得太淺，我又把紙翻回去補了一下。
       - { sfx: envelope, at: front-left, dist: near, text: 沙 }
       - narr: 最左邊是信。不要回來，凸的。
       - if: know.k_erased_line
@@ -1413,6 +1432,7 @@ scenes:
     time: "18:20"
     place: 林家老屋，客廳
     ambience: [house_night]
+    tone: dusk
     cast: { ruoqing: right, boxun: right }
     beats:
       - narr: 屋子裡剩下冰箱的聲音。桌上那些卡，我一張都沒收。
@@ -1509,6 +1529,7 @@ scenes:
     time: "20:30"
     place: 林家老屋，客廳
     ambience: [house_night, night_insects]
+    tone: night
     beats:
       - narr: 我沒有開燈，反正開了也一樣。冰箱嗡嗡地轉，轉一轉又歇下來。
       - think: 知道我看不見的人，會打點字的人，昨天寄過信的人。
@@ -1526,12 +1547,14 @@ scenes:
     time: "21:30"
     place: 林家老屋，客廳
     ambience: [house_night, night_insects]
+    tone: night
     cast: { yuan: right }
     beats:
       - set: c6_left_alone
       - narr: 我沒有開燈。桌上那一排卡還在，我的手放在最左邊那封信上，一直沒有拿開。
       - { sfx: house_tick, at: front-left, dist: mid, text: 喀, src: 窗框 }
       - narr: 我以為是敲門，背已經離開椅背，又慢慢靠回去。
+      - narr: 我原本把對面的椅子拉開了一點，現在伸腳把它勾了回來。
       - if: "flag.c6_d_library || flag.c6_d_hospital || flag.c6_d_cafe || flag.c6_d_police || flag.c6_d_institute"
         then:
           - think: 知道我看不見的人，會打點字的人，昨天寄過信的人。我問了一整天，問到的全是時間跟機器。
@@ -1597,6 +1620,7 @@ scenes:
     time: "21:30"
     place: 林家老屋，客廳
     ambience: [house_night, night_insects]
+    tone: night
     cast: { yuan: front }
     beats:
       - set: c6_at_home
@@ -1680,6 +1704,7 @@ scenes:
     time: "20:40"
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front, man: back }
     beats:
       - set: c6_at_shop
@@ -1928,6 +1953,7 @@ scenes:
       - yuan: 我不知道妳會不會下車。
       - pause: 2
       - yuan: 妳下來了。
+      - narr: 我想起早上列車還沒進站，我就摸了一次外套口袋。信還貼著胸口。他已經在月台上了。
       - heart: off
       - tension: -10
       - narr: 我的手不知道什麼時候又握起來了。鬆開的時候，掌心留著幾道指甲印。
@@ -1953,6 +1979,7 @@ scenes:
     time: "22:40"
     place: 林家老屋，知夏的房間
     ambience: [house_night, night_insects]
+    tone: night
     beats:
       - narr: 窗外的蟲一直叫。客廳那些卡，我收進抽屜了，跟那捲棉線放在一起。
       - { sfx: envelope, at: right, dist: near, text: 沙 }
@@ -1993,6 +2020,7 @@ scenes:
     time: "23:59"
     place: 林家老屋門口的台階
     ambience: [{ id: tower_square_night, at: { tower: front-left } }]
+    tone: night
     beats:
       - narr: 我坐在門口的台階上，信放在膝蓋上。手機的鬧鐘早就設好了。
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡 }

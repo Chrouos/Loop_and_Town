@@ -57,10 +57,43 @@ afterEach(() => {
 
 const finished: Partial<GameSave> = { finished: true, chapter: 'final', reached: ['1', 'final'], loop: 9, endings: ['c'], knowledge: ['k_sig_mei'] };
 
+const openMainMenu = () => flushSync(() => container.querySelector<HTMLElement>('.lt-title[role="button"]')!.click());
+const click = (name: string) => flushSync(() => button(name).click());
+
+it('waits at the main menu until the player starts, including after settings and exit', async () => {
+  const { director } = render();
+  openMainMenu();
+  expect(document.activeElement).toBe(button('遊戲開始'));
+  flushSync(() => container.querySelector<HTMLElement>('.lt-title')!.click());
+  click('設定');
+  click('特大');
+  click('返回');
+  expect(director.settings.fontSize).toBe('extraLarge');
+  click('結束');
+  expect(container.querySelector('.lt-title.gate')).toBeTruthy();
+  expect(director.save.started).toBe(false);
+  flushSync(() => container.querySelector<HTMLElement>('.lt-title.gate')!.click());
+  openMainMenu();
+  click('遊戲開始');
+  await new Promise((resolve) => window.setTimeout(resolve, 950));
+  expect(container.querySelector('.lt-calib')).toBeTruthy();
+});
+
+it('offers to continue a saved game with the letter as its progress cue', () => {
+  render({ chapter: '1', loop: 2 });
+  expect(container.textContent).not.toContain('第一章');
+  openMainMenu();
+  expect(document.activeElement).toBe(button('繼續遊戲'));
+  expect(container.querySelector('.lt-title-meta')).toBeNull();
+  expect(container.querySelector('.lt-letter-line')?.textContent).toContain('再次回來');
+});
+
 describe('the title after an ending (H-01)', () => {
   beforeEach(() => { if (!window.matchMedia) window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia; reduceMotion(); });
   it('offers two ways back instead of one silent wipe', () => {
     render(finished);
+    openMainMenu();
+    click('遊戲開始');
     expect(container.querySelector('.lt-title[role="button"]')).toBeNull();
     expect(document.activeElement?.textContent).toBe('回到最終章的早上');
     button('從第一個十月三日重新開始');
@@ -68,6 +101,8 @@ describe('the title after an ending (H-01)', () => {
 
   it('goes back to the final morning keeping what she knows', async () => {
     const game = render(finished);
+    openMainMenu();
+    click('遊戲開始');
     flushSync(() => button('回到最終章的早上').click());
     await settle();
     expect(game.director.save.chapter).toBe('final');
@@ -78,6 +113,8 @@ describe('the title after an ending (H-01)', () => {
 
   it('forgets everything only on the second press', async () => {
     const game = render(finished);
+    openMainMenu();
+    click('遊戲開始');
     flushSync(() => button('從第一個十月三日重新開始').click());
     expect(game.director.save.knowledge).toContain('k_sig_mei');
     const sure = button('確定，全部忘記');

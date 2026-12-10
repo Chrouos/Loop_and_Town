@@ -18,10 +18,15 @@ scenes:
     beats:
       - pause: 1.5
       # 教學：第一次玩，這句停著等玩家點一下畫面才往下走（只教一次）。
-      - { narr: 雨一點一滴地落在窗外冷氣機的鐵殼上，一陣密，一陣疏。, teach: tap }
+      - narr: 雨聲打在窗外，帶著夜晚的涼意。
+      - { narr: 一點一滴地落在窗外冷氣機的鐵殼上，一陣密，一陣疏。, teach: tap }
+      - narr: 這種時候世界總是變得很安靜，少了喧囂的車聲和偶爾嘻笑的笑聲。
+      - narr: 規律的聲音在耳邊迴響。習慣了，就會彷彿不存在一般，世界便慢了下來。
       - { sfx: drip_metal, at: front, dist: near, text: 滴答 }
-      - narr: 行李箱就這麼攤開在地上，收到一半。
-      - narr: 床上還有幾件衣服。我摸到一疊就放一疊，每放一疊，就用手掌壓平。
+      - pause: 1
+      - { sfx: drip_metal, at: front, dist: far, text: 滴答 }
+      - narr: 行李箱就這麼攤開在地上，收到一半的狀態。
+      - narr: 床上還有幾件衣服散落著。我摸到一疊就放一疊，每放一疊，就用手掌壓平。
       - { sfx: cloth_rustle, at: front, dist: near, text: 窸窣 }
       - pause: 1
       - { sfx: envelope, at: front, dist: near, text: 沙—— }
@@ -29,8 +34,11 @@ scenes:
       - narr: 下午回來的時候，管理員把這封信交給我。
       - narr: 他還說，現在很少看到手寫的信了。
       - pause: 1
+      - narr: 我把手機拿出來，對著信封喬了一下位置。
+      - narr: 自從我看不到之後我就得用這種方式才能知道信封上的內容。
+      - narr: 因為很不方便，所以很少人會寫信給我。
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡、嗡, vib: buzz }
-      - narr: 我把手機鏡頭對著信封。
+      - pause: 1
       - phone: 收件人，林念冬。
       - pause: 1
       - phone: 寄件人，林知夏。
@@ -55,8 +63,9 @@ scenes:
       - { think: 不、要、回、來。, mem: m_letter, teach: keep }
       - pause: 2.5
       - pace: -1
+      - think: 我很快就冷靜下來，因為心裡知道不可能。
       - think: 我們分開那年，我還沒失明。
-      - think: 我兩年前才開始學點字。
+      - think: 並且我兩年前才開始學點字。
       - think: 她不會點字。也不可能知道我現在會需要。
       - pause: 1.5
       - narr: 指尖在那四格上來回摸了好幾遍。
@@ -78,12 +87,10 @@ scenes:
       - pause: 1
       - narr: 我想當時我在賭氣。
       - pause: 1
-      - narr: 後來我看不見了。
-      - narr: 我有時候很後悔，沒有拆開那些信。
-      - narr: 現在想起那些信，總有一份說不清楚的情緒在。
-      - narr: 墨水寫的字，就那麼再也讀不到了。哪怕我在上面摸了好幾十次，好幾百次。
-      - narr: 也不會有什麼改變。
-      - narr: 就是這樣悔恨的情緒在心裡翻滾。
+      - narr: 後來我看不見了，甚至她也不能再寄給我了。
+      - narr: 所以偶爾的時候很後悔，沒有拆開那些信。
+      - narr: 墨水寫的字，就這樣再也讀不到了。哪怕我在上面摸了好幾十次，好幾百次。
+      - narr: 也沒有什麼改變。
       - narr: 最後。我也沒打算讓任何人念給我聽。
       - think: 這次一起帶回去，放回她的房間。跟房子一起處理掉。
       - { sfx: cloth_rustle, at: front, dist: near, text: 窸 }
@@ -756,6 +763,7 @@ scenes:
       - { sfx: kettle, at: front-right, dist: mid, text: 咕嘟咕嘟, src: 爐子上的水壺 }
       - { sfx: envelope, at: center, dist: near, text: 沙 }
       - narr: 我把信拿出來的時候，予安正好在倒水。
+      - think: 手機只念了名字。我想知道那三個字是不是姊親手寫的。
       - { sfx: pour_water, at: front, dist: near, text: 嘩—— }
       - pause: 1
       - narr: 倒水的聲音停了。
@@ -972,7 +980,7 @@ scenes:
       - ruoqing: 欸，可以問妳一件事嗎？
       - ruoqing: 會不會有點沒禮貌啊？妳當初離開這裡，是自己決定要走的嗎？
       - me: 是我自己想走的。
-      - me: 只是走的那天，是我姊叫我不要再回來。
+      - me: 只是走的那天，她叫我不要再回來了。
       - pause: 1.5
       - ruoqing: ……知夏姊會講這種話喔？
       - me: 那妳呢？那個課，妳想去嗎？
@@ -982,7 +990,7 @@ scenes:
       - ruoqing: ……欸，妳這樣問很犯規耶。
       - { ruoqing: 啊不講這個啦。我最近在弄一個作品集，叫《退潮以後》。, mem: m_ruoqing_portfolio }
       - ruoqing: 都拍一些快要沒有的東西啦，像是要關的店，要拆的招牌之類的。
-      - ruoqing: 牆上那張就是我拍的。清晨的商店街，一家店都還沒開。
+      - ruoqing: 牆上那張就是我拍的。清晨的商店街，因為和平常見到的商店街不同，看起來很冷清的樣子。
       - { cue: gossip, at: back-left, text: 窸窸窣窣, sfx: huddle_rustle, whisper: true }
       - choice:
           timeout: 14
@@ -1004,29 +1012,27 @@ scenes:
                 - pause: 1.5
                 - ruoqing: 昨天？
                 - ruoqing: 妳確定？郵戳是昨天？
-                - me: 有人幫我念過。
+                - me: 確定。
                 - pause: 2
                 - ruoqing: ……留個電話給我好嗎？
                 - ruoqing: 我拍的照片可以傳給妳……啊，不對，我又忘了。
-                - me: 沒關係，妳傳的時候順便講一下拍什麼，我用聽的。
+                - me: 沒關係。
                 - set: c1_ruoqing_number
             - text: 「《退潮以後》。很好聽的名字。」
               then:
                 - pause: 1
                 - ruoqing: ……知夏姊也這樣說過。
                 - { sfx: strap_click, at: front, dist: near, text: 喀 }
-                - ruoqing: 留個電話吧。下次拍了新的照片，我再說給妳聽。
+                - ruoqing: 留個電話吧。下次拍了新的照片，再說給你聽。
                 - set: c1_ruoqing_number
           silence:
             - pause: 1.5
-            - ruoqing: 欸，跟妳講一個秘密。
-            - ruoqing: 牆上那張，其實有一家已經開了。最右邊那間早餐店，鐵門拉起來一半。
-            - ruoqing: 我洗出來才看到。可是光太好了，我捨不得重拍。
-            - pause: 1
             - ruoqing: 那……妳慢慢喝喔。
+            - ruoqing: 有事隨時可以叫我。
+            - me: 謝謝。
             - { sfx: step, at: front-right, text: 叩、叩 }
             - { sfx: coffee_grind, at: front-right, dist: mid, text: 嗡嘰嘰嘰 }
-            - narr: 她回櫃台去了。我把杯子挪到手邊。
+            - narr: 她走了之後，我把杯子挪到手邊。
     threads:
       gossip:
         beats:
@@ -1055,9 +1061,9 @@ scenes:
       - narr: 她把包換到另一邊肩膀，裡面的東西撞在一起。
       - { tingan: 不好意思，請問妳是林家的人嗎？, as: 陌生的女聲 }
       - me: ……妳是？
-      - { tingan: 我是記者。在做灰潮鎮人口外流的採訪。, as: 陌生的女聲 }
-      - { tingan: 還有舊研究所。妳知道那個地方嗎？, as: 陌生的女聲 }
-      - think: 她講話很快，一句還沒落地，下一句就來了。
+      - { tingan: 我是記者，在做灰潮鎮人口外流的採訪。, as: 陌生的女聲 }
+      - { tingan: 有個舊研究所。妳知道那個地方嗎？, as: 陌生的女聲 }
+      - think: 她講話很快，一句都還沒完，下一句就來了。
       - if: know.k_photo_tingan
         then:
           - think: 包很大。予安講那張照片的時候，也說過一個很大的包包。
@@ -1065,12 +1071,12 @@ scenes:
       - choice:
           timeout: 12
           options:
-            - text: 「我姊桌上有一張照片。她旁邊的女生揹著很大的包包，背後是舊研究所。」
+            - text: 「你認識林知夏嗎？」
               if: know.k_photo_tingan
               then:
                 - pause: 2.5
                 - narr: 雨衣的沙沙聲停了。
-                - think: 我在賭。我根本不知道照片裡那個短頭髮的女生是不是她。
+                - think: 我在賭。即便我根本不知道照片裡那個短頭髮的女生是不是她。
                 - narr: 我的拇指一直在手杖上推那圈反光貼紙的邊，推到它翹起來。
                 - { tingan: ……我只見過她幾次。, as: 陌生的女聲, learn: k_c1_tingan_lied }
                 - tingan: 我叫葉庭安。
@@ -1085,13 +1091,14 @@ scenes:
                 - narr: 雨衣的沙沙聲停了。她包裡那些喀啦響的東西，也跟著不響了。
                 - { tingan: ……這幾個詞，不是網路上查得到的那種。, as: 陌生的女聲 }
                 - { tingan: 我以前在那裡做過事。就這樣。, as: 陌生的女聲, mem: m_c1_worked_there }
-                - tingan: 我叫葉庭安。妳想談的話，我這幾天都在鎮上。
+                - pause: 1
+                - { tingan: 妳姊畫的那些淹水圖，背面都有名字。哪一戶說水淹到哪裡，她就把那一戶的名字寫上去。, as: 陌生的女聲, learn: k_c1_map_sources }
+                - tingan: 我叫葉庭安。
                 - narr: 她把一張名片塞進我手裡，沒等我回答就走了。
                 - { sfx: raincoat_rustle, at: front-left, dist: far, text: 沙沙沙 }
                 - narr: 等她走遠，我把手機鏡頭對著名片。
                 - { phone: 葉庭安。記者。, learn: k_tingan_card }
                 - set: c1_tingan_card
-                - think: 記者。她剛剛那句話，記者不會這樣講。
             - text: 「我什麼都不知道。」
               then:
                 - { tingan: 沒關係。我叫葉庭安。, as: 陌生的女聲 }
@@ -1325,6 +1332,7 @@ scenes:
                 - goto: c1_1831_home
             - text: （回知夏的房間坐一下）
               then:
+                - tone: dust
                 - narr: 我走進她的房間，坐在床沿。床墊很軟，一坐就陷下去。
                 - { sfx: fabric_flap, at: front-left, dist: mid, text: 啪, src: 窗簾 }
                 - narr: 窗簾還是一下一下碰著窗框，跟早上一樣。
@@ -1797,7 +1805,12 @@ scenes:
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - pause: 0.4
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - pause: 0.4
+          # 喘息從這裡開始：第一輪尾巴只是氣有點跟不上，一輪比一輪喘。
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: pant, at: center, dist: near, gain: 0.3 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 二十八
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
@@ -1805,13 +1818,14 @@ scenes:
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 三十
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: pant, at: center, dist: near, gain: 0.4, text: 呼 }
           - narr: 我把臉湊過去聽。還是沒有。
           - tension: 5
           - heart: pound
           - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
           - { phone: 心率 <心率>，過高，已記錄。十八點三十一分。, mem: m_1831 }
           # 第二輪：更快、更用力，數到一半就不出聲了，只剩扣子在響。
-          - pace: 6
+          - pace: 7
           - narr: 我又疊上手，從一開始數。這次手肘打直，整個人的重量都壓下去。
           - me: 一
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
@@ -1821,36 +1835,47 @@ scenes:
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 四
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: pant, at: center, dist: near, gain: 0.5 }
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.3
+          - pause: 0.25
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.3
+          - pause: 0.25
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.3
+          - pause: 0.25
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 二十九
+          - { sfx: pant, at: center, dist: near, gain: 0.6, text: 呼、呼 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - me: 二十……九
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 三十
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: pant, at: center, dist: near, gain: 0.75, text: 呼、呼 }
           - narr: 還是沒有。
-          - tension: 7
-          # 第三輪：數字開始亂，她自己也不知道數到哪裡。
-          - pace: 8
+          - tension: 9
+          # 第三輪：最快、最喘，數字開始亂，她自己也不知道數到哪裡。
+          - pace: 10
           - { me: 一, shake: light }
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - { sfx: pant, at: center, dist: near, gain: 0.85, text: 呼、呼 }
           - me: 二
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 三
+          - me: 三……
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.2
+          - { sfx: pant, at: center, dist: near, gain: 0.9, text: 呼、呼、呼 }
+          - pause: 0.1
+          - { sfx: strap_click, at: front, dist: near, text: 喀, shake: light }
+          - pause: 0.1
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.2
+          - { sfx: strap_click, at: front, dist: near, text: 喀, shake: light }
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.2
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: ……十……十幾了？
-          - tension: 8
+          - { sfx: pant, at: center, dist: near, gain: 1, text: 呼、呼、呼 }
+          - { me: ……十……十幾了？, shake: light }
+          - tension: 10
       - daze: heavy
       - glow: flash
       - { sfx: tinnitus, at: center }
@@ -2395,6 +2420,7 @@ scenes:
       - narr: 予安送我回到家門口。他說他去買點吃的，等一下再過來。
       - narr: 我一個人走進知夏的房間。
       - narr: 我沒有開燈，也不需要開燈。
+      - narr: 我順著桌沿摸到小時候撞出的那個缺口，手往桌面上挪。
       - if: flag.c1_watch
         then:
           - narr: 手錶還在桌上，在我早上放下的那個地方。

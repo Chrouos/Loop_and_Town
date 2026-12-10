@@ -14,10 +14,16 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       page.on('pageerror', error => errors.push(error.message));
       try {
         await page.goto(url);
-        // The first tap only wakes the sound; the title surfaces after it and a second tap starts.
+        // Wake the audio once. The menu appears on its own after the letter.
         await page.locator('.lt-title.gate').tap();
         await page.waitForFunction(() => window.__game?.audio.ready);
-        await page.locator('.lt-title:not(.gate)').tap();
+        const menu = page.getByRole('group', { name: '主選單' });
+        await menu.waitFor();
+        for (const name of ['遊戲開始', '設定', '結束']) {
+          const bounds = await menu.getByRole('button', { name }).boundingBox();
+          assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height, name + ' clipped');
+        }
+        await menu.getByRole('button', { name: '遊戲開始' }).tap();
         // The title fades before it hands over: take the stage only once it has (a fresh save goes to the sound test).
         await page.locator('.lt-calib').waitFor();
         await page.evaluate(() => {
@@ -65,7 +71,9 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
         });
         const frontLeft = page.getByRole('button', { name: '指向左前方', exact: true });
         await frontLeft.waitFor();
-        assert.equal(await frontLeft.textContent(), '', 'direction is marked on the screen');
+        const rings = page.locator('.lt-locate-ring:visible');
+        assert.equal(await rings.count(), 8, 'each direction has a visible ring');
+        assert.equal(await frontLeft.textContent(), '', 'direction has a printed label');
         await page.touchscreen.tap(width / 6, height / 6);
         await page.waitForFunction(() => document.body.dataset.pickedDirection === 'front-left');
         await page.screenshot({ path: `/tmp/loop-mobile-${name}-${width}-verified.png` });

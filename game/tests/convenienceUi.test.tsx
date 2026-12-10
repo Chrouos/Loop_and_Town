@@ -225,6 +225,7 @@ describe('playtest links', () => {
       try {
         const { director } = render();
         flushSync(() => container.querySelector<HTMLElement>('.lt-title')!.click());
+        flushSync(() => button(director.save.started ? '繼續遊戲' : '遊戲開始').click());
         await new Promise((resolve) => window.setTimeout(resolve, 950));
         expect(container.querySelector('.lt-stage')).toBeTruthy();
         flushSync(() => director.updateSettings({ volume: 0.2 }));

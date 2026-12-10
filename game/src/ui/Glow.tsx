@@ -9,7 +9,7 @@ import { placeOf } from './geometry';
 
 /** How long a light takes to go out once it is taken away (matches .lt-glow-fade.out in game.css). */
 const OUT_MS = 2400;
-/** The air of a place changes more slowly than a light (matches .lt-tone.out). */
+/** The air of a place changes more slowly than a light (matches .lt-tone-fade.out). */
 const TONE_OUT_MS = 3600;
 
 type Shown<T> = { item: T; out: boolean; outAt?: number };
@@ -47,7 +47,7 @@ function useFading<T extends { key: number }>(items: T[], outMs: number): Shown<
 
 const NO_TONE: NonNullable<View['tone']>[] = [];
 
-export function Glow({ glows, tone, look, daze }: { glows: GlowItem[]; tone: View['tone']; look?: Pos; daze: View['daze'] }) {
+export function Glow({ glows, tone, look, daze, rain }: { glows: GlowItem[]; tone: View['tone']; look?: Pos; daze: View['daze']; rain: View['rain'] }) {
   const shown = useFading(glows, OUT_MS);
   // The view keeps the same tone object until it changes; the list must be just as steady.
   const toneList = useMemo(() => (tone ? [tone] : NO_TONE), [tone]);
@@ -56,15 +56,27 @@ export function Glow({ glows, tone, look, daze }: { glows: GlowItem[]; tone: Vie
   const style = offset ? { '--look-x': `${-offset.x * 26}px`, '--look-y': `${-offset.y * 16}px` } as CSSProperties : undefined;
 
   return (
-    <div className={`lt-glows${shown.some(({ item }) => item.kind === 'siren') ? ' siren' : ''}${daze ? ` daze-${daze}` : ''}`} aria-hidden="true">
+    <div className={`lt-glows${shown.some(({ item }) => item.kind === 'siren') ? ' siren' : ''}${daze ? ` daze-${daze}` : ''}${rain ? ` light-rain-${rain}` : ''}`} aria-hidden="true">
       <div className="lt-light-jolt">
-        <div className={`lt-light-field${shown.length || tones.length ? ' lit' : ''}`} style={style}>
-          {tones.map(({ item, out }) => <div key={item.key} className={`lt-tone tone-${item.kind}`}><div className={`lt-tone-fade${out ? ' out' : ''}`} /></div>)}
+        <div className="lt-light-field" style={style}>
+          {tones.map(({ item, out }) => (
+            <div key={item.key} className={`lt-tone tone-${item.kind}`}>
+              <div className={`lt-tone-fade${out ? ' out' : ''}`}>
+                <div className="lt-tone-light" />
+              </div>
+            </div>
+          ))}
           {shown.map(({ item: glow, out }) => {
-            const at = glow.pos.dir === 'center' ? { left: '50%', top: '50%' } : placeOf(glow.pos);
+            const at = glow.pos.dir === 'center' ? { left: '50%', top: '50%', x: 0, y: 0 } : placeOf(glow.pos);
+            const position = {
+              left: at.left,
+              top: at.top,
+              '--glow-air-x': `${-at.x * 12}%`,
+              '--glow-air-y': `${-at.y * 9}%`,
+            } as CSSProperties;
             // Three layers keep fade-in, fade-out, and the pulse from competing for opacity.
             return (
-              <div key={glow.key} className={`lt-glow glow-${glow.kind} dist-${glow.pos.dist}${glow.pos.dir === 'center' ? ' around' : ''}${glow.until !== undefined ? ' timed' : ''}`} style={{ left: at.left, top: at.top }}>
+              <div key={glow.key} className={`lt-glow glow-${glow.kind} dist-${glow.pos.dist}${glow.pos.dir === 'center' ? ' around' : ''}${glow.until !== undefined ? ' timed' : ''}`} style={position}>
                 <div className={`lt-glow-fade${out ? ' out' : ''}`}><div className="lt-glow-light" /></div>
               </div>
             );

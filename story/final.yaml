@@ -34,6 +34,7 @@ scenes:
     time: "06:12"
     place: 返鄉列車
     ambience: [train_interior]
+    tone: chill
     cast: { announcer: front }
     beats:
       - pause: 1
@@ -103,6 +104,7 @@ scenes:
     time: "07:40"
     place: 灰潮鎮車站
     ambience: [platform]
+    tone: chill
     cast: { yuan: front-right }
     beats:
       - { sfx: train_door, at: left, dist: near, text: 噗嘶 }
@@ -150,6 +152,7 @@ scenes:
       - if: "!flag.f_slot1"
         then:
           - set: f_slot1
+          - tone: wood
           - clock: "08:40"
           - amb: [street_morning]
           - if: "know.k_spare_key"
@@ -174,6 +177,7 @@ scenes:
               - set: f_slot2
               - clock: "10:30"
               - amb: [street_morning]
+              - tone: morning
               - { sfx: bicycle_bell, at: left, dist: mid, text: 叮叮 }
               - phone: 十點三十分。
               - think: 還有四個人。
@@ -183,6 +187,7 @@ scenes:
                   - set: f_slot3
                   - clock: "12:20"
                   - amb: [street_afternoon, construction_far]
+                  - tone: afternoon
                   - { sfx: construction_drill, at: back-right, dist: far, text: 噠噠噠噠 }
                   - narr: 我按了一下側鍵。
                   - phone: 十二點二十分。
@@ -193,6 +198,7 @@ scenes:
                       - set: f_slot4
                       - clock: "14:10"
                       - amb: [street_afternoon, sea_far]
+                      - tone: afternoon
                       - { sfx: seagull, at: front-left, dist: far, text: 啊——啊—— }
                       - narr: 我又叫手機報了一次時間。
                       - phone: 十四點十分。
@@ -201,6 +207,7 @@ scenes:
                       - set: f_slot5
                       - clock: "15:50"
                       - amb: [street_afternoon]
+                      - tone: afternoon
                       - { sfx: car_pass, at: right, dist: far, text: 嗚—— }
                       - narr: 我壓了一下手機側邊。
                       - phone: 十五點五十分。
@@ -271,6 +278,7 @@ scenes:
     # 格局：港邊的民宿，二樓／門口 → 港邊的民宿，二樓／屋內（docs/scene-layouts.md）
     place: 港邊的民宿，二樓
     ambience: [room_tone, sea_far]
+    tone: chill
     cast: { tingan: front }
     beats:
       - set: f_v_tingan
@@ -353,6 +361,10 @@ scenes:
                       - pause: 2
                       - tingan: ……這種話，我不會跟不認識的人講。
                       - me: 那天我們也不認識。妳講完就走了，我沒有追。
+                      - if: know.k_c1_map_sources
+                        then:
+                          - me: 妳還說，我姊會把住戶的名字寫在淹水圖背面。
+                          - tingan: 對。後來有一條巷子的水位寫錯了，我就是翻到背面，才知道該回去問誰。
                       - me: 今天也一樣。妳不想說的，我不問。
                       - set: [f_t_resp, f_t_recall, f_t_proof]
                   - mem: m_c4_not_data
@@ -478,6 +490,7 @@ scenes:
     # 格局：周家鐘錶店／後面那張椅子（docs/scene-layouts.md）
     place: 周家鐘錶店
     ambience: [clock_shop]
+    tone: warm
     cast: { yuan: front }
     beats:
       - set: f_v_yuan
@@ -705,8 +718,10 @@ scenes:
               - if: flag.f_slot3
                 then:
                   - { amb: [street_afternoon], fade: 0.6 }
+                  - tone: afternoon
                 else:
                   - { amb: [street_morning], fade: 0.6 }
+                  - tone: morning
               - { sfx: car_pass, at: front-left, dist: mid, to: front-right:mid, text: 噗噗—— }
               - narr: 我推門出去站在騎樓下，機車一台一台從面前騎過去，等心跳自己慢回來。
               - learn: lead_f_yuan_pushed
@@ -746,6 +761,7 @@ scenes:
     # 格局：老街咖啡店／靠窗座（docs/scene-layouts.md）
     place: 老街咖啡店
     ambience: [cafe]
+    tone: warm
     cast: { ruoqing: front }
     beats:
       - set: f_v_ruoqing
@@ -934,6 +950,7 @@ scenes:
     # 格局：灰潮鎮醫院，病歷室外的走廊／牆邊（docs/scene-layouts.md）
     place: 灰潮鎮醫院，病歷室外的走廊
     ambience: [hospital]
+    tone: sterile
     cast: { boxun: front }
     beats:
       - set: f_v_boxun
@@ -1125,6 +1142,7 @@ scenes:
     # 格局：灰潮鎮派出所／桌前（docs/scene-layouts.md）
     place: 灰潮鎮派出所
     ambience: [police_office]
+    tone: sterile
     cast: { zhiyuan: front }
     beats:
       - set: f_v_zhiyuan
@@ -1261,6 +1279,7 @@ scenes:
     time: "17:42"
     place: 舊研究所，備用會議室
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-left, ruoqing: front-right, yuan: right, boxun: left, zhiyuan: front }
     beats:
       - narr: 空調在吹。牆的另一邊，伺服器低低地轉。
@@ -1488,6 +1507,7 @@ scenes:
     time: "18:03"
     place: 舊研究所，備用會議室
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front-left, boxun: left, zhiyuan: front, yuan: right }
     beats:
       - narr: 大家坐定以後，我按了一下側鍵。
@@ -1544,6 +1564,7 @@ scenes:
     time: "18:20"
     place: 舊車站大廳
     ambience: [old_station_hall]
+    tone: dust
     cast: { ruoqing: back, yuan: back-right, tingan: right }
     beats:
       - { sfx: cane_tap, at: front, dist: near, text: 叩 }
@@ -1833,6 +1854,7 @@ scenes:
     time: "19:00"
     place: 舊車站，東牆
     ambience: [old_station_hall]
+    tone: dust
     cast: { yuan: right, tingan: right, ruoqing: back }
     beats:
       - if: "flag.g1 && flag.ev_yuan && flag.ev_tingan"
@@ -1930,6 +1952,7 @@ scenes:
     time: "20:40"
     place: 舊研究所，機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front, zhiyuan: back-left }
     beats:
       - if: "flag.ev_tingan"
@@ -1969,6 +1992,7 @@ scenes:
     time: "22:00"
     place: 舊車站，東牆
     ambience: [old_station_hall]
+    tone: dust
     cast: { zhiyuan: front, boxun: right, yuan: right }
     beats:
       - if: "flag.ev_zhiyuan"
@@ -2210,6 +2234,7 @@ scenes:
     time: "22:30"
     place: 舊研究所，機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front, zhiyuan: back-left }
     beats:
       - { sfx: raincoat_rustle, at: front, dist: near, text: 沙 }
@@ -2259,6 +2284,7 @@ scenes:
     time: "23:30"
     place: 舊研究所，機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front, yuan: right, ruoqing: left, zhiyuan: back-left }
     beats:
       - if: flag.ev_ruoqing
@@ -2335,6 +2361,7 @@ scenes:
     time: "23:40"
     place: 舊研究所，機房
     ambience: [research_facility]
+    tone: sterile
     cast: { tingan: front, yuan: right, ruoqing: left }
     beats:
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡 }
@@ -2467,6 +2494,7 @@ scenes:
     time: "23:50"
     place: 舊研究所外的台階
     ambience: [wind_open, night_insects]
+    tone: night
     cast: { yuan: right, ruoqing: left, tingan: back, zhiyuan: back-left }
     beats:
       - if: "flag.ev_yuan || flag.ev_ruoqing || flag.ev_tingan || flag.ev_zhiyuan"
@@ -2474,6 +2502,7 @@ scenes:
           - narr: 我們走到外面。水泥台階還留著一點白天的溫度。
         else:
           - narr: 我一個人走到外面。水泥台階還留著一點白天的溫度。
+      - { glow: warm, at: center, dist: near, for: 5 }
       - narr: 鎮在坡下面。鐘樓在正前方，很遠。
       # 她不扶，也不被扶：讓出半階台階，讓庭安自己坐下來。
       - if: "flag.ev_tingan"
@@ -2548,6 +2577,7 @@ scenes:
       - pause: 3
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - { phone: 十月四日，零點零分。, mem: m_f_oct4 }
+      - narr: 我的手還抓著手杖。剛才握得太緊，手指得一根一根鬆開。
       - narr: 我沒有放開側鍵，叫它再念一次心率。
       - phone: 心率 <心率>。
       - pause: 4
@@ -2568,6 +2598,7 @@ scenes:
     place: 林家老屋
     # 早上的巷子池（old_house）會冒出「出大日頭」之類的晴天台詞，所以底噪改用 room_tone，巷子裡的人只留下雨天會有的。
     ambience: [room_tone, rain_on_window]
+    tone: wet
     life:
       - { say: 下雨了啦，衣服先收！, voice: old_woman, at: [front-right, right], dist: far, reply: { say: 好啦，我在收了。, voice: woman } }
       - { say: 阿弟，傘拿去，不要淋濕。, voice: woman, at: [front-left], dist: far }
@@ -2579,6 +2610,7 @@ scenes:
       - pause: 2
       - { sfx: rain_burst, at: front-left, dist: mid, text: 嘩—— }
       - narr: 我在灰潮鎮醒來的時候，外面在下雨。
+      - narr: 半睡半醒間，我把手伸向右邊，以為會碰到冰冰的車窗。手底下是知夏床上的那條被子。
       - think: 十月三日的早上，從來沒有下過雨。
       - tension: -12
       - narr: 我摸到枕頭邊的手機，叫它報日期。
@@ -2662,6 +2694,7 @@ scenes:
     time: "10月4日 15:20"
     place: 灰潮鎮車站
     ambience: [platform, rain]
+    tone: wet
     # 告別的月台：月台和雨的背景池都有路人講話，整場關掉，只留底噪和寫好的聲音（遠處的火車笛聲在下面）。
     life: off
     cast: { yuan: right, announcer: front }
@@ -2739,6 +2772,7 @@ scenes:
       - { sfx: train_door, at: left, dist: near, text: 噗嘶 }
       - { amb: [train_interior, rain_on_window], fade: 1.2 }
       - narr: 車門關上的時候，我沒有在數秒。
+      - narr: 我把手靠在膝蓋上。予安剛才讓我搭著的地方，還有一點暖。
       - narr: 雨打在車窗上。下一站會是什麼聲音，我不知道。
       - pause: 3
       - end: ending_c
@@ -2766,6 +2800,7 @@ scenes:
       - phone: 十月四日，零點零分。
       - think: 往前走了。
       - { think: 只有今天。, mem: m_f_only_today }
+      - narr: 我把手從台階上抬起來。指縫裡有水泥上的細沙，我搓了兩下，沒有完全拍乾淨。
     next: f_epilogue_a
 
   - id: f_epilogue_a
@@ -2773,6 +2808,7 @@ scenes:
     time: "10月4日 17:50"
     place: 舊車站外
     ambience: [wind_open, street_evening]
+    tone: dusk
     beats:
       - narr: 十月四日傍晚，我一個人來的。
       - narr: 今天沒有人打電話來，說誰怎麼了。
@@ -2816,6 +2852,7 @@ scenes:
       - phone: 鬧鐘。二十三點五十九分。
       - { sfx: bell_toll, at: front, dist: far, text: 噹——, vib: bell }
       - narr: 第一聲，跟每一次一樣。
+      - narr: 我摸到台階邊緣一個剝落的小角。再回來的時候，指腹也許還認得它。
       - heart: fast
       - wait: 3
       - { sfx: bell_toll, at: front, dist: far, text: 噹——, vib: bell }

@@ -60,7 +60,7 @@ const TITLE_READ_AT = TITLE_LETTER_AT + 500;
 const TITLE_READ_CHAR_MS = 600;
 /** Under the braille, once read through: how she reads it now (COVER). */
 const TITLE_LINE_AT = TITLE_READ_AT + 4 * TITLE_READ_CHAR_MS;
-const TITLE_HINT_AT = TITLE_LINE_AT + 1200;
+const TITLE_MENU_AT = TITLE_LINE_AT + 1600;
 /** The title waits this long at most for its recordings, then goes on with whatever has come. */
 const TITLE_PRELOAD_MS = 2500;
 /** Every tick before the strike: each clock a little fast or slow, and somewhere else inside the beat. */
@@ -555,21 +555,47 @@ export function GameApp({ storage = safeStorage(), fontsReady }: { storage?: Sto
     );
   }
 
+  const menuDialogs = (
+    <>
+      {overlay === 'menu' && (
+        <Menu
+          director={director}
+          previousVolumes={previousVolumes.current}
+          tab={menuTab}
+          onTab={setMenuTab}
+          onClose={() => setOverlay(null)}
+          onTitle={returnToTitle}
+          onSettings={applySettings}
+          onCalibrate={() => setOverlay('calib')}
+          titleSettings={screen === 'title'}
+          dev={options.dev}
+        />
+      )}
+      {overlay === 'calib' && <div className="lt-recalib"><Calibration audio={audio} again onDone={() => setOverlay('menu')} /></div>}
+    </>
+  );
+
   if (screen === 'title') {
     return (
       <div className="lt-app" style={fontStyle}>
-        <Title
-          save={director.save}
-          leaving={leaving}
-          awake={audio.ready}
-          onWake={() => { void audio.unlock().then(applySettings); }}
-          sound={(id, pos, opts) => audio.play(id, pos, opts)}
-          preload={titlePreload}
-          onStart={() => { void begin(); }}
-          onStartOver={() => { void begin('over'); }}
-        />
+        <div {...inertProps(menu)}>
+          <Title
+            save={director.save}
+            leaving={leaving}
+            awake={audio.ready}
+            onWake={() => { void audio.unlock().then(applySettings); }}
+            sound={(id, pos, opts) => audio.play(id, pos, opts)}
+            preload={titlePreload}
+            onStart={() => { void begin(); }}
+            onStartOver={() => { void begin('over'); }}
+            onSettings={() => openMenu()}
+            onExit={() => { audio.hush?.(); audio.silence(200); }}
+          />
+        </div>
+        {menuDialogs}
         {view.saveProblem && (
           <SaveNotice
+            behind={menu}
             problem={view.saveProblem}
             onDismiss={() => director.dismissSaveProblem()}
             onStartOver={() => {
@@ -656,20 +682,7 @@ export function GameApp({ storage = safeStorage(), fontsReady }: { storage?: Sto
       {view.saveProblem === 'failed' && <SaveNotice problem="failed" onDismiss={() => director.dismissSaveProblem()} behind={behind} />}
       {view.keep && <KeepPrompt director={director} memory={view.keep} behind={menu} />}
       {overlay === 'memory' && <MemoryPanel director={director} onClose={() => setOverlay(null)} />}
-      {overlay === 'menu' && (
-        <Menu
-          director={director}
-          previousVolumes={previousVolumes.current}
-          tab={menuTab}
-          onTab={setMenuTab}
-          onClose={() => setOverlay(null)}
-          onTitle={returnToTitle}
-          onSettings={applySettings}
-          onCalibrate={() => setOverlay('calib')}
-          dev={options.dev}
-        />
-      )}
-      {overlay === 'calib' && <div className="lt-recalib"><Calibration audio={audio} again onDone={() => setOverlay('menu')} /></div>}
+      {menuDialogs}
     </div>
   );
 }
@@ -705,6 +718,8 @@ type TitleProps = {
   preload: (ids: readonly SfxId[]) => Promise<void>;
   onStart: () => void;
   onStartOver: () => void;
+  onSettings: () => void;
+  onExit: () => void;
 };
 
 /** Before the first tap, every time the page opens: how to listen, what might be hard to take, and that it reads itself. */
@@ -760,27 +775,26 @@ const TITLE_TIMING = {
   '--title-line-life': `${TITLE_TIDE_AT - TITLE_DING + TITLE_TIDE_MS + 300}ms`,
   '--title-letter': `${TITLE_LETTER_AT}ms`,
   '--title-line': `${TITLE_LINE_AT}ms`,
-  '--title-hint': `${TITLE_HINT_AT}ms`,
 } as CSSProperties;
 
-function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartOver }: TitleProps) {
+function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartOver, onSettings, onExit }: TitleProps) {
   const inProgress = save.started && !save.finished;
   // Browsers keep sound shut until a tap, and the title is made of sound: before one, the notice asks for it.
-  const [gate, setGate] = useState(!awake);
+  const [page, setPage] = useState<'notice' | 'intro' | 'main' | 'replay'>(awake ? 'intro' : 'notice');
   // The clocks keep time with each other, so they wait (briefly) until their recordings are all at hand.
   const [go, setGo] = useState(false);
   useEffect(() => {
-    if (gate) return;
+    if (page !== 'intro') return;
     let alive = true;
     const timer = window.setTimeout(() => { if (alive) setGo(true); }, TITLE_PRELOAD_MS);
     void preload(TITLE_SOUNDS).then(() => { if (alive) setGo(true); });
     return () => { alive = false; window.clearTimeout(timer); };
-  }, [gate, preload]);
+  }, [page, preload]);
   // Held in a ref: the parent passes a fresh callback each render, which must not restart the clocks.
   const soundRef = useRef(sound);
   soundRef.current = sound;
   useEffect(() => {
-    if (!go) return;
+    if (!go || page !== 'intro') return;
     const sound = soundRef.current;
     const at = (ms: number, play: () => void) => window.setTimeout(play, ms);
     const timers = TITLE_TICKS.map((tick) => {
@@ -794,16 +808,16 @@ function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartO
     LETTER_BRAILLE.forEach((_, index) => timers.push(at(TITLE_READ_AT + index * TITLE_READ_CHAR_MS, () => (
       sound('braille_read', { dir: 'front', dist: 'near' }, { gain: 0.5, angle: READ_ANGLES[index], radius: 1.6, variant: index, rate: READ_RATES[index] })
     ))));
+    timers.push(at(TITLE_MENU_AT, () => setPage('main')));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [go]);
-  const wake = () => { onWake(); setGate(false); };
-  const chapter = CHAPTER_NUMERALS[save.chapter] ?? '';
-  // The whole screen is the start button, and it has focus from the first frame: Enter or Space begins.
+  }, [go, page]);
+  const wake = () => { onWake(); setPage('intro'); };
+  // Enter on the intro reveals the menu. Only a fresh press on a menu action activates it.
   const ref = useRef<HTMLDivElement>(null);
   const firstChoice = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const [confirm, setConfirm] = useState(false);
-  useEffect(() => { (save.finished && !gate ? firstChoice.current : ref.current)?.focus({ preventScroll: true }); }, [save.finished, gate]);
+  useEffect(() => { ((page === 'intro' || page === 'notice') ? ref.current : firstChoice.current)?.focus({ preventScroll: true }); }, [page]);
   useEffect(() => { if (confirm) confirmButton.current?.focus({ preventScroll: true }); }, [confirm]);
   // Where she is: the name and the line under the braille take its look (COVER).
   const state = coverState(save);
@@ -816,7 +830,7 @@ function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartO
           <feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </svg>
-      {go && TITLE_TICKS.map((tick) => {
+      {page === 'intro' && go && TITLE_TICKS.map((tick) => {
         const clock = TITLE_CLOCKS[tick.clock];
         const at = { left: `calc(50% + ${clock.x.toFixed(3)} * min(46vw, 620px))`, top: `calc(50% + ${clock.y.toFixed(3)} * min(44vh, 420px))` };
         return <span key={`${tick.clock}-${tick.at}`} className={`lt-title-tick dist-${clock.pos.dist}`} style={{ ...at, animationDelay: `${tick.at}ms` }} aria-hidden="true">{tick.tock ? '答' : '滴'}</span>;
@@ -844,7 +858,7 @@ function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartO
       <div className="lt-letter-line"><Shards text={look.line} broken={look.look === 'broken' || look.look === 'shattered'} /></div>
     </>
   );
-  if (gate) {
+  if (page === 'notice') {
     return (
       <div
         ref={ref}
@@ -867,41 +881,50 @@ function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartO
     );
   }
   const endings = save.endings.length ? `抵達過的結局 ${save.endings.map((e) => e.toUpperCase()).sort().join(' ')}` : '';
-  // After an ending a tap must not quietly forget everything: two ways back, and forgetting asks twice.
-  if (save.finished) {
-    return (
-      <div ref={ref} className={`lt-title lt-title-finished cover-${state}${go ? ' go' : ''}${leaving ? ' leaving' : ''}`} style={TITLE_TIMING} tabIndex={-1}>
-        {cover}
-        <div className="lt-title-choices">
-          <button ref={firstChoice} type="button" className="lt-opt" onClick={onStart}>回到最終章的早上</button>
-          {confirm
-            ? <button ref={confirmButton} type="button" className="lt-opt lt-danger" onClick={() => { setConfirm(false); onStartOver(); }}>確定，全部忘記</button>
-            : <button type="button" className="lt-opt" onClick={() => setConfirm(true)}>從第一個十月三日重新開始</button>}
-        </div>
-        <div className="lt-title-meta">{endings}</div>
-      </div>
-    );
-  }
+  const intro = page === 'intro';
   return (
     <div
       ref={ref}
-      className={`lt-title cover-${state}${inProgress ? ' continuing' : ''}${go ? ' go' : ''}${leaving ? ' leaving' : ''}`}
+      className={`lt-title lt-main-menu cover-${state}${intro && go ? ' go' : ''}${intro ? '' : ' settled'}${leaving ? ' leaving' : ''}`}
       style={TITLE_TIMING}
-      role="button"
-      tabIndex={0}
-      aria-keyshortcuts="Enter Space"
-      onClick={onStart}
-      onKeyDown={(event) => {
+      role={intro ? 'button' : undefined}
+      tabIndex={intro ? 0 : undefined}
+      aria-label={intro ? '跳過開場' : undefined}
+      onClick={intro ? () => setPage('main') : undefined}
+      onKeyDown={intro ? (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        if (!event.repeat) onStart();
-      }}
+        if (!event.repeat) setPage('main');
+      } : undefined}
     >
-      {cover}
-      <div className="lt-title-hint">{inProgress ? '點一下 繼續' : '點一下 開始'}</div>
-      <div className="lt-title-meta">
-        {inProgress ? (save.loop > 1 ? `${chapter}　第${toChineseNumber(save.loop)}次的十月三日` : chapter) : ''}
-        {endings && `${inProgress ? '　·　' : ''}${endings}`}
+      <header className="lt-menu-cover">{cover}</header>
+      <div className="lt-title-actions" aria-hidden={intro || undefined} {...inertProps(intro)}>
+        <div className="lt-title-choices" role="group" aria-label="主選單" onKeyDown={(event) => {
+          if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+          arrowsBetween(event, 'button');
+        }}>
+          {page !== 'replay' ? <>
+            <button ref={firstChoice} type="button" className="lt-opt" disabled={leaving} onClick={() => save.finished ? setPage('replay') : onStart()}>
+              {inProgress ? '繼續遊戲' : '遊戲開始'}
+            </button>
+            <div className="lt-menu-secondary" onKeyDown={(event) => {
+              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+              event.preventDefault();
+              const buttons = event.currentTarget.querySelectorAll('button');
+              (event.target === buttons[0] ? buttons[1] : buttons[0]).focus();
+            }}>
+              <button type="button" className="lt-opt" disabled={leaving} onClick={onSettings}>設定</button>
+              <button type="button" className="lt-opt" disabled={leaving} onClick={() => { onExit(); setGo(false); setPage('notice'); }}>結束</button>
+            </div>
+          </> : <>
+            <button ref={firstChoice} type="button" className="lt-opt" disabled={leaving} onClick={onStart}>回到最終章的早上</button>
+            {confirm
+              ? <button ref={confirmButton} type="button" className="lt-opt lt-danger" disabled={leaving} onClick={onStartOver}>確定，全部忘記</button>
+              : <button type="button" className="lt-opt" onClick={() => setConfirm(true)}>從第一個十月三日重新開始</button>}
+            <button type="button" className="lt-opt" disabled={leaving} onClick={() => { setConfirm(false); setPage('main'); }}>返回</button>
+          </>}
+        </div>
+        {endings && <div className="lt-title-meta">{endings}</div>}
       </div>
     </div>
   );
@@ -1067,10 +1090,10 @@ type MenuTab = 'chapters' | 'settings' | 'refs';
 const MENU_TABS: [MenuTab, string][] = [['chapters', '章節'], ['settings', '設定'], ['refs', '參考資料']];
 
 /** The game's own menu, from the small dot: chapters, settings, credits. */
-function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle, onSettings, onCalibrate, dev }: { director: Director; previousVolumes: Partial<Record<VolumeKey, number>>; tab: MenuTab; onTab: (tab: MenuTab) => void; onClose: () => void; onTitle: () => void; onSettings: () => void; onCalibrate: () => void; dev: boolean }) {
+function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle, onSettings, onCalibrate, dev, titleSettings }: { titleSettings: boolean; director: Director; previousVolumes: Partial<Record<VolumeKey, number>>; tab: MenuTab; onTab: (tab: MenuTab) => void; onClose: () => void; onTitle: () => void; onSettings: () => void; onCalibrate: () => void; dev: boolean }) {
   const [confirm, setConfirm] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useModal(box, '[role="tab"][aria-selected="true"]');
+  useModal(box, titleSettings ? undefined : '[role="tab"][aria-selected="true"]');
   const confirmButton = useRef<HTMLButtonElement>(null);
   // The button is swapped for its confirmation: focus follows, so it is not dropped onto the page.
   useEffect(() => { if (confirm) confirmButton.current?.focus(); }, [confirm]);
@@ -1094,8 +1117,8 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
     box.current?.querySelector<HTMLElement>(`#lt-tab-${MENU_TABS[to][0]}`)?.focus();
   };
   return (
-    <div ref={box} className="lt-overlay" role="dialog" aria-modal="true" aria-label="選單" tabIndex={-1} onPointerUp={(event) => event.stopPropagation()}>
-      <div className="lt-tabs" role="tablist" aria-label="選單" onKeyDown={onTabKey}>
+    <div ref={box} className="lt-overlay" role="dialog" aria-modal="true" aria-label={titleSettings ? '設定' : '選單'} onKeyDown={(event) => { if (titleSettings && event.key === 'Escape' && !event.repeat) onClose(); }} tabIndex={-1} onPointerUp={(event) => event.stopPropagation()}>
+      {titleSettings ? <h1 className="lt-settings-heading">設定</h1> : <div className="lt-tabs" role="tablist" aria-label="選單" onKeyDown={onTabKey}>
         {MENU_TABS.map(([key, name]) => (
           <button
             key={key}
@@ -1111,8 +1134,8 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
             {name}
           </button>
         ))}
-      </div>
-      <div className="lt-tabpanel" role="tabpanel" id="lt-tabpanel" aria-labelledby={`lt-tab-${tab}`}>
+      </div>}
+      <div className="lt-tabpanel" role={titleSettings ? undefined : 'tabpanel'} id="lt-tabpanel" aria-labelledby={titleSettings ? undefined : `lt-tab-${tab}`}>
         {tab === 'settings' && (
           <div className="lt-panel">
             <section className="lt-settings-section" aria-labelledby="lt-settings-volume">
@@ -1153,7 +1176,7 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
               <TextSpeedSlider value={settings.textSpeed} onChange={(textSpeed) => set({ textSpeed })} />
               <Options label="自動閱讀" value={settings.autoAdvance ? 'auto' : 'manual'} options={[['auto', '自動'], ['manual', '手動']]} onChange={(mode) => set({ autoAdvance: mode === 'auto' })} />
             </section>
-            <section className="lt-settings-section" aria-labelledby="lt-settings-progress">
+            {!titleSettings && <section className="lt-settings-section" aria-labelledby="lt-settings-progress">
               <h2 id="lt-settings-progress">遊戲進度</h2>
               <div className="lt-row"><span>回到標題</span><button type="button" className="lt-opt" aria-label="回到標題" onClick={onTitle}>回去</button></div>
               <div className="lt-row"><span>{save.loop > 1 ? '從第一個十月三日重新開始' : '從頭開始'}</span>
@@ -1161,7 +1184,7 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
                   ? <button ref={confirmButton} type="button" className="lt-opt lt-danger" onClick={() => { setConfirm(false); director.forgetAll(); onTitle(); }}>確定，全部忘記</button>
                   : <button type="button" className="lt-opt" onClick={() => setConfirm(true)}>清除進度</button>}
               </div>
-            </section>
+            </section>}
           </div>
         )}
         {tab === 'chapters' && <Chapters director={director} dev={dev} onPicked={onClose} />}
