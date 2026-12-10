@@ -70,7 +70,7 @@ scenes:
               - think: 庭安只肯講人口外流。研究所三個字，她要看到我手上有東西才肯接。
           - if: "!know.k_research_purpose && know.k_c4_loan_card"
             then:
-              - think: 館員說過，她跟知夏借的那兩本舊地圖集，借書卡上蓋著研究所的章。
+              - think: 館員說過，庭安五年前借的那兩本舊地圖集還沒還，借書卡上蓋著研究所的章。
           - if: "!know.k_zhixia_saw_my_death && know.lead_c4_promise"
             then:
               - think: 庭安答應過知夏一件事。她差一點就說了。
@@ -138,7 +138,7 @@ scenes:
           - move: { yuan: right }
           - narr: 我握住他的左手肘，把今天要跑的地方照順序講給他聽。他只問了一句，要不要先吃早餐。
         else:
-          - narr: 他接下來要講什麼，我都知道。他還沒開口，我心裡已經先講完了。
+          - narr: 他還沒開口，我已經把右手伸出去，停在他左手肘會在的高度。
           - move: { yuan: right }
           - yuan: 請扶著我的左手肘。前面有階梯。
           - narr: 他袖子上有機油和黃銅的味道。
@@ -988,11 +988,11 @@ scenes:
                 accept:
                   - mem: m_c3_should_not_die
                     then:
-                      - me: 你說過，有一個本來不應該死的人。
+                      - me: 你說過，照紀錄看，有一個不應該死的人。
                       - pause: 3
                       - { sfx: hand_rub, at: front, dist: near, text: 噗、沙沙 }
                       - narr: 他又按了一次乾洗手，搓得比進門的時候久。
-                      - boxun: ……這句話，我只在心裡講過。
+                      - boxun: ……這句話，我沒有寫進任何一份紀錄。
                       - set: c4_bx_open
                 miss:
                   - pause: 1.5
@@ -1067,10 +1067,10 @@ scenes:
                     accept:
                       - mem: m_c3_should_not_die
                         then:
-                          - me: 你說過，有一個本來不應該死的人。
+                          - me: 你說過，照紀錄看，有一個不應該死的人。
                           - pause: 3
                           - narr: 壓在紙上的手指收了回去。
-                          - boxun: ……這句話，我只在心裡講過。
+                          - boxun: ……這句話，我沒有寫進任何一份紀錄。
                           - set: c4_bx_open
                     miss:
                       - boxun: 這個不算。
@@ -1158,7 +1158,11 @@ scenes:
       - me: 葉小姐。我是林知夏的妹妹。
       - pause: 1.5
       - { tingan: ……妳怎麼會有我的號碼？, via: phone }
-      - me: 妳在鐘錶店留過名片。
+      - if: know.k_tingan_card
+        then:
+          - me: 妳的名片，鎮上有人轉給我的。
+        else:
+          - me: 妳在鐘錶店留過名片。
       - if: know.k_zhixia_saw_my_death && know.k_research_purpose
         then:
           - me: 五點半。舊研究所，備用機房。
@@ -1201,7 +1205,11 @@ scenes:
       - me: 葉小姐。我是林知夏的妹妹。
       - pause: 1.5
       - { tingan: ……妳怎麼會有我的號碼？, via: phone }
-      - me: 妳在鐘錶店留過名片。
+      - if: know.k_tingan_card
+        then:
+          - me: 妳的名片，鎮上有人轉給我的。
+        else:
+          - me: 妳在鐘錶店留過名片。
       - if: know.k_zhixia_saw_my_death && know.k_research_purpose
         then:
           - me: 五點半。舊研究所，備用機房。
@@ -1228,7 +1236,7 @@ scenes:
     threads:
       librarian:
         beats:
-          - { old_woman: 葉小姐，妳跟知夏借的那兩本地圖集，借書卡上還蓋著妳們研究所的章咧。, as: 館員, at: back, learn: k_c4_loan_card }
+          - { old_woman: 葉小姐，妳們研究所那兩本地圖集，借書卡上還蓋著妳們的章咧。, as: 館員, at: back, learn: k_c4_loan_card }
           - { old_woman: 五年了喔，還沒還。, as: 館員, at: back }
           - { tingan: ……阿姨，我下次拿來。, at: front-left }
           - { old_woman: 這位是……林家的？, as: 館員, at: back }
@@ -1331,7 +1339,7 @@ scenes:
                 - pause: 1.5
                 - tingan: 我還以為我很低調。
                 - set: c4_ta_proof
-            - text: 「館員說，妳跟我姊借的舊地圖集，借書卡上蓋著研究所的章。」
+            - text: 「館員說，妳五年前借的那兩本舊地圖集，借書卡上蓋著研究所的章。」
               if: know.k_c4_loan_card
               then:
                 - pause: 2
@@ -1402,8 +1410,8 @@ scenes:
           - if: "!know.k_c4_loan_card"
             then:
               - { sfx: step, at: back, dist: near, text: 叩、叩 }
-              - { old_woman: 葉小姐，妳五年前跟知夏借的那兩本舊地圖集還沒還喔。, as: 館員, at: back }
-              - { old_woman: 借書卡上還蓋著妳們研究所的章咧，我每次盤點都看到。, as: 館員, at: back, learn: k_c4_loan_card }
+              - { old_woman: 葉小姐，妳們研究所五年前那兩本舊地圖集還沒還喔。, as: 館員, at: back }
+              - { old_woman: 借書卡上還蓋著妳們的章咧，我每次盤點都看到。, as: 館員, at: back, learn: k_c4_loan_card }
               - pause: 1.5
               - tingan: ……阿姨，我下次拿來。
               - { sfx: step, at: back, dist: mid, text: 叩、叩 }
@@ -1896,7 +1904,7 @@ scenes:
       - pause: 3
       - { sfx: tinnitus, at: center }
       - daze: heavy
-      - narr: 機器的聲音一下子退得很遠。
+      - narr: 拍下去的那隻手，從掌根一路痛到手肘。
       - narr: 耳朵裡只剩耳鳴，和老家玄關那扇門的聲音。
     next: c4_memory
 
@@ -1917,8 +1925,7 @@ scenes:
       - narr: 玄關的門開著。傍晚的光從外面灌進來，很亮。
       - { glow: warm, at: front, dist: near }
       - narr: 她背著光站在門口。我記得她頭髮的邊緣，一圈發亮的細毛。
-      - narr: 臉是暗的，那時候我就看不清楚。
-      - think: 我一直以為是光的關係。
+      - narr: 臉是暗的，我看不清楚她是什麼表情。
       - pause: 1.5
       - { sfx: key_jingle, at: front, dist: near, text: 鏘 }
       - narr: 她手上拿著我的鑰匙，鑰匙串一直輕輕地響。
@@ -2018,7 +2025,7 @@ scenes:
           - narr: 我撥了若晴的手機。
           - { sfx: phone_ringback, at: right, dist: near, text: 嘟—— }
           - { ruoqing: 喂？我在家啦。……妳欠我的解釋呢？, via: phone }
-          - narr: 我這才發現自己一直咬著下唇，鬆開的時候嘴裡有一點鐵鏽味。
+          - narr: 我把額頭抵到鐵桌的邊上。鐵皮涼涼的，我抵著沒動，聽她在那頭等我回話。
           - tension: -8
           - think: 若晴在家，陳醫生在病房，予安在店裡。
           - think: 我把今天放好了。

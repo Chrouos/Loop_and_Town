@@ -323,7 +323,7 @@ scenes:
             else:
               - think: 我在這家店聽過這個聲音。那天晚上，她就死了。
           - daze: light
-          - narr: 店裡其他的聲音一下子變得很遠，我只聽得到她剛剛講的那幾個字。
+          - narr: 她剛剛那幾個字，我跟著在心裡念了一遍，念得比她還快。
           - narr: 我用拇指去數手杖上那圈防滑紋，數到第七道。
           - daze: off
           - { sfx: steam_hiss, at: front-right, dist: mid, text: 嘶—— }
@@ -411,8 +411,8 @@ scenes:
                     - ruoqing: 四月那張。妳背對正門的話，右手邊第二根柱子。
                     - { ruoqing: 柱子後面多了一個灰色的鐵櫃，比人高一點，門上一排小燈。, learn: k_cabinet_spot, mem: m_c2_cabinet_spot }
                     - ruoqing: 去年那張，同一個地方什麼都沒有，牆上的磁磚掉了一半，一大片水漬。
-                - ruoqing: 我不是要拍一個快死掉的小鎮喔。
-                - { ruoqing: 我想拍的是，東西不見了以後，人還留下什麼。, mem: m_c2_after_tide }
+                - ruoqing: 我也講不太出來我在拍什麼啦。
+                - { ruoqing: 可能是……東西不見了以後，人還留下什麼吧。欸好假，當我沒講。, mem: m_c2_after_tide }
                 - if: flag.c2_photos_full
                   then:
                     - think: 我還看得見的那些年，從來沒注意過理髮店門口坐著一個阿伯。
@@ -684,8 +684,8 @@ scenes:
               then:
                 - ruoqing: 晚點喔……有啦。
                 - { ruoqing: 我要去舊車站，陳醫生有東西要給我。, learn: k_ruoqing_station_plan }
-                - ruoqing: 知夏姊以前留下來的。我請他在車站外面給我。
-                - ruoqing: 她在那裡出事以後，我一直沒敢去。這次想去看看。
+                - ruoqing: 知夏姊以前留下來的。我請他在車站那邊給我。
+                - ruoqing: 她出事以後，我只敢白天去拍照。傍晚那個時間，我一次都沒待過。這次想去看看。
                 - me: 不要去。
             # 大廳那一輪之後才有：不叫她不要去，先問她為什麼是今天。
             - text: 「妳等一下要去拿的那份東西，一定要今天拿嗎？」
@@ -1328,7 +1328,8 @@ scenes:
           - tension: 8
       - pause: 4
       - { sfx: coffee_grind, at: front-right, dist: mid, text: 嘎啦嘎啦 }
-      - narr: 警笛停了以後，店裡照常做生意。我一直沒有起來，手機握在手裡，拇指在側鍵上放了好幾次，都沒有按下去。
+      - narr: 警笛停了以後，店裡照常做生意。
+      - narr: 我一直沒有起來。手機握在手裡，拇指在側鍵上放了好幾次，都沒有按下去。
       - pause: 2
       - { sfx: phone_ring, at: back-left, dist: mid, text: 鈴鈴—— }
       - narr: 櫃台那邊的電話一響，我的拇指就按下去了。
@@ -1429,7 +1430,7 @@ scenes:
           - { sfx: cup_set, at: front, dist: near, text: 叩 }
           - ruoqing: 溫水。妳咖啡都沒喝。
       - narr: 杯子推到我手邊，杯壁溫溫的。我兩隻手捧住它，手指這才慢慢不抖了。
-      - think: 另一個今天，這個時間，我坐在派出所，聽他們說她沒有救回來。
+      - think: 另一個今天，再晚一點，我會坐在派出所，聽他們說她沒有救回來。
     next: c2_night
 
   # ─────────────────────────────────────────── 若晴又去了
@@ -1520,15 +1521,15 @@ scenes:
           - think: 右邊，東側那面牆，有東西開始響。
       - if: know.k_c1_wire_floor
         then:
-          - think: 走道上橫著一條線。第一天我叫她過來，她就是從那上面跑過去的。
+          - think: 走道上橫著一條線。有一個十月三日，我叫她過來，她就是從那上面跑過去的。
         else:
           - if: know.k_c1_called_her
             then:
-              - think: 第一天我叫她過來，她就跑了。
+              - think: 有一個十月三日，我叫她過來，她就跑了。
             else:
               - if: know.k_c1_not_called
                 then:
-                  - think: 第一天她叫我出去，我一步都沒動。
+                  - think: 有一個十月三日，她叫我出去。我沒有叫她，也沒有走到她旁邊。
       - choice:
           timeout: 4
           default: 3

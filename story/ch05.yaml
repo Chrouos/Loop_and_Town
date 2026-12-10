@@ -300,20 +300,20 @@ scenes:
                         fail:
                           - { sfx: cloth_rustle, at: front, dist: far, text: 沙, src: 布簾 }
                           - narr: 他要出來了。抽屜我一直沒拉開，只好把手放回櫃台上，掌心貼著玻璃。
-                          - narr: 手心都是汗，玻璃被我壓得溫溫的。
+                          - narr: 玻璃被我壓得溫溫的。他出來的時候，上面還會有我的手印。
                     - if: "!flag.c5_caught"
                       then:
                         - { sfx: step_uneven, at: front, dist: far, to: front:near, text: 咚、叩 }
                         - move: { yuan: front }
-                        - yuan: 他說櫃子清空了再來拍。
+                        - yuan: 他說八點照樣來。櫃子能清多少，先清多少。
                 - text: （手放在櫃台上，等他講完）
                   then:
-                    - narr: 我把手放在櫃台的玻璃上，聽他在布簾後面說好、好、下禮拜。
+                    - narr: 我把手放在櫃台的玻璃上，聽他在布簾後面說好、好、八點。
                     - pause: 2
                     - { sfx: cloth_rustle, at: front, dist: far, text: 沙, src: 布簾 }
                     - { sfx: step_uneven, at: front, dist: far, to: front:near, text: 咚、叩 }
                     - move: { yuan: front }
-                    - yuan: 他說櫃子清空了再來拍。
+                    - yuan: 他說八點照樣來。櫃子能清多少，先清多少。
       - narr: 我的手順著櫃子往下。最下層有一塊地方，灰比較薄。
       - narr: 方方正正的，像是放了很多年的東西，最近才被拿走。
       - me: 這裡以前放什麼？
@@ -420,7 +420,7 @@ scenes:
       - yuan: ……妳摸得出灰塵的形狀？
       - me: 嗯。
       - { sfx: tools_clink, at: front, dist: near, text: 叮 }
-      - narr: 他沒有再問。螺絲起子在桌上滾了半圈，停住。
+      - narr: 他手上的零件掉回檯面，撿了兩次才夾起來。
     next: c5_noon
 
   # ─────────────────────────── 12:30 後面的小房間 ───────────────────────────
@@ -504,7 +504,7 @@ scenes:
             - me: 冰塊會響。
           fail:
             - { sfx: glass_clink, at: front-left, dist: near, text: 匡, shake: light }
-            - narr: 手背掃到杯子，杯子倒了。冰塊在桌上滾，茶沿著桌面流到我的褲子上，冷得我整個人一縮。
+            - narr: 手背掃到杯子。我兩隻手一起去抓，抓住了，茶還是潑出去一半，冰塊在桌上滾。
             - yuan: 別動、別動。
             - { sfx: cloth_rustle, at: front-left, dist: near, text: 窸窣 }
             - narr: 他拿抹布從我手邊擦過去，擦得很快，一句都沒有怪我。
@@ -801,7 +801,7 @@ scenes:
           - me: 妳為什麼一定要去？
           - pause: 1.5
           - ruoqing: 知夏姊留給我的東西，陳醫生幫我收了五年。
-          - ruoqing: 我請他在車站外面給我。我也想去看看知夏姊出事的地方。
+          - ruoqing: 我請他在車站那邊給我。那裡我只敢白天去拍，傍晚那個時間，我一次都沒待過。
           - me: 不是叫妳不要去。過了六點半再去，好不好？
           - ruoqing: ……好啦。六點半過了我再去。這樣總可以吧。
           - me: 過了六點半，傳個訊息給我就好。
@@ -895,7 +895,7 @@ scenes:
                 - pause: 2
                 - ruoqing: ……知夏姊留給我的東西。陳醫生幫我收了五年。
                 - ruoqing: 我再不去拿，就好像連她，我都想拖。
-                - ruoqing: 車站是我挑的。我想去看看她出事的地方，陳醫生才答應在外面把東西給我。
+                - ruoqing: 車站是我挑的。她出事的那個時間，我想在那裡待一次。陳醫生才答應在那邊把東西給我。
                 - pause: 1.5
                 - me: 不是叫妳不要去。過了六點半再去，好不好？
                 - ruoqing: 好啦。六點半過了我再去。
@@ -1130,7 +1130,7 @@ scenes:
       - narr: 我把手機貼在耳朵上，按下側鍵。
       - phone: 十八點三十一分。
       - { sfx: clock_chime, at: back-left, dist: mid, text: 噹, shake: light }
-      - narr: 我整個人從椅背上彈起來。
+      - narr: 我的背離開椅背，兩隻手抓住椅面的邊。
       - phone: 心率 <心率>，過高，已記錄。十八點三十一分。
       - pause: 3
       - noise: "off"
@@ -1155,7 +1155,7 @@ scenes:
           - phone: 許若晴：陳醫生說他被院長留在三樓開會，叫我晚點再去拿。
           - think: 留住他的是院長，不是我。
       - heart: off
-      - narr: 我靠回椅背，才發現肩膀一直聳著，酸到脖子後面。
+      - narr: 我往後一靠，椅子嘎了好長一聲。予安那邊，上發條的聲音一直沒停。
       - tension: -18
       - narr: 他把錶放回桌上。它開始走了。
       - { sfx: watch_tick, at: front, dist: near, text: 滴答、滴答 }
@@ -1409,7 +1409,7 @@ scenes:
       - { sfx: static_burst, at: back-left, dist: mid, text: 嘶 }
       - heart: off
       - yuan: 先吃。冷了就不好吃了。
-      - narr: 我們把麵吃完，湯也喝完了。熱湯一路暖到胃裡。
+      - narr: 我們把麵吃完，湯也喝完了。桌腳又晃了一下，這次是他先伸手按住。
       - tension: -8
     threads:
       tv:
@@ -1460,7 +1460,7 @@ scenes:
                 - narr: 我把手杖拉到膝蓋前面，握住中間那一節，指節壓在接縫上。
                 - pause: 2
                 - { sfx: step_uneven, at: front-left, dist: mid, to: front-left:far, text: 咚……叩…… }
-                - narr: 他走遠了。我的手還握在那一節上，握到發麻。
+                - narr: 他走遠了。我的手還握在那一節上，接縫在指節上壓出一道印子。
       - pause: 2
       - narr: 我沒有進屋。對面那戶的電視關了，過一陣子，更遠的一戶也關了。
       - clock: "23:59"
@@ -1475,7 +1475,7 @@ scenes:
       - wait: 3.2
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹—— }
       - wait: 3.2
-      - think: 不加蔥。這個他倒是一直記得。
+      - think: 不加蔥。今天那一句，不是他一個人講完的。
       - { sfx: bell_toll, at: front-left, dist: far, text: 噹——, vib: bell }
       - wait: 3.2
       - if: know.k_yuan_went_station
