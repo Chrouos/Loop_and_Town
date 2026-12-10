@@ -39,8 +39,9 @@ const HEART: Record<Exclude<HeartLevel, 'off'>, { ms: number; gain: number; rate
   fast: { ms: 580, gain: 0.48, rate: 1.15, vib: true },
   pound: { ms: 430, gain: 0.72, rate: 1.35, vib: true },
 };
-/** A heart never jumps: it climbs to a new level over HEART_RISE_MS (quick, but beat by beat), and calms (or stops) over HEART_EASE_MS. */
+/** A heart never jumps: it climbs beat by beat, about one level per HEART_RISE_MS (from nothing to pounding takes ~17 s), and calms (or stops) over HEART_EASE_MS. */
 const HEART_RISE_MS = 5000;
+const HEART_RISE_PER_GAIN_MS = HEART_RISE_MS / (HEART.fast.gain - HEART.slow.gain);
 const HEART_EASE_MS = 9000;
 /** Where a heart starts from when it was not beating, and what it eases toward when it stops. */
 const HEART_START = { ms: 1000, gain: 0.16, rate: 1 };
@@ -2083,16 +2084,26 @@ export class Director {
   private setHeart(level: HeartLevel): void {
     this.heartAsked = level;
     const felt = this.feltHeart(level);
-    if (this.heartTarget === felt) return;
-    this.heartUntil = felt === 'off' ? 0 : this.view.t + HEART_ACCENT_MS;
+    // Asked again for the heart she already has: it keeps going instead of fading under a long scene.
+    if (this.heartTarget === felt) {
+      if (felt !== 'off') this.heartUntil = Math.max(this.heartUntil, this.view.t + HEART_ACCENT_MS);
+      return;
+    }
+    this.heartUntil = felt === 'off' ? 0 : this.view.t + this.heartRiseMs(felt) + HEART_ACCENT_MS;
     this.updateHeart(felt);
+  }
+
+  /** How long the heart takes to climb to this level from where it is now: the further, the longer. */
+  private heartRiseMs(felt: Exclude<HeartLevel, 'off'>): number {
+    const from = this.heartTone ?? HEART_START;
+    return Math.max(HEART_RISE_MS, (HEART[felt].gain - from.gain) * HEART_RISE_PER_GAIN_MS);
   }
 
   private updateHeart(felt: HeartLevel, easeMs = HEART_EASE_MS): void {
     if (this.heartTarget === felt) return;
-    const rising = felt !== 'off' && (this.heartTarget === 'off' || HEART[felt].gain > HEART[this.heartTarget].gain);
+    const riseMs = felt !== 'off' && (this.heartTarget === 'off' || HEART[felt].gain > HEART[this.heartTarget].gain) ? this.heartRiseMs(felt) : 0;
     this.heartTarget = felt;
-    this.heartGlide = { from: this.heartTone ?? HEART_START, at: this.view.t, ms: rising ? HEART_RISE_MS : easeMs };
+    this.heartGlide = { from: this.heartTone ?? HEART_START, at: this.view.t, ms: riseMs || easeMs };
     if (felt !== 'off') this.view.heart = { level: felt, glow: this.view.heart?.glow ?? 0, ms: this.view.heart?.ms ?? HEART_START.ms, beat: this.view.heart?.beat ?? 0 };
     if (!this.heartTone) this.beatHeart(++this.heartGen);
     this.bump();

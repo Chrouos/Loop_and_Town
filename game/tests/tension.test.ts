@@ -307,10 +307,11 @@ ${beats.trim().split('\n').map((line) => `      ${line}`).join('\n')}
 
   it('starting, it comes up from soft to full beat by beat, and the screen climbs with it', () => {
     const { director, heard, seen, run } = play('- heart: pound');
-    run(6500);
+    run(18500);
     expect(heard[0].gain).toBeLessThan(0.3);
-    // Not a jump: it takes several beats to get there.
-    expect(heard.filter((beat) => beat.gain < 0.65).length).toBeGreaterThanOrEqual(5);
+    // Not a jump: from nothing to pounding takes well over ten seconds, beat by beat.
+    expect(heard.filter((beat) => beat.gain < 0.65).length).toBeGreaterThanOrEqual(15);
+    expect(heard.find((beat) => beat.gain > 0.65)!.t).toBeGreaterThan(12000);
     for (let i = 1; i < heard.length; i++) expect(heard[i].gain).toBeGreaterThanOrEqual(heard[i - 1].gain - 1e-9);
     expect(heard[heard.length - 1].gain).toBeCloseTo(0.72, 2);
     for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1] - 1e-9);
@@ -319,8 +320,8 @@ ${beats.trim().split('\n').map((line) => `      ${line}`).join('\n')}
   });
 
   it('stopping, each beat is softer and further apart until it is gone', () => {
-    const { director, heard, seen, run } = play('- heart: pound\n- pause: 6\n- heart: "off"');
-    run(6500);
+    const { director, heard, seen, run } = play('- heart: pound\n- pause: 18\n- heart: "off"');
+    run(18500);
     const at = heard.length;
     const shownAt = seen.length;
     run(10000);
@@ -341,13 +342,20 @@ ${beats.trim().split('\n').map((line) => `      ${line}`).join('\n')}
   });
 
   it('a sustained scripted heartbeat fades on its own and can start again at the next cue', () => {
-    const { director, heard, run } = play('- heart: pound\n- pause: 17\n- heart: pound');
-    run(16500);
+    // ~17.5 s to climb, 10 s held, 3.6 s to fade.
+    const { director, heard, run } = play('- heart: pound\n- pause: 33\n- heart: pound');
+    run(32500);
     expect(heard.length).toBeGreaterThan(4);
     expect(director.view.heart).toBeNull();
     const faded = heard.length;
     run(2500);
     expect(heard.length).toBeGreaterThan(faded);
     expect(director.view.heart?.level).toBe('pound');
+  });
+
+  it('asked again for the heart she already has, it keeps beating instead of fading', () => {
+    const { director, run } = play('- heart: slow\n- pause: 12\n- heart: slow\n- pause: 12\n- heart: slow');
+    run(30000);
+    expect(director.view.heart?.level).toBe('slow');
   });
 });
