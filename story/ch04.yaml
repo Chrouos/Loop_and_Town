@@ -197,7 +197,7 @@ scenes:
       - if: chloop >= 2
         then:
           - narr: 若晴那通、予安那通，我講得很快，講完就掛。
-          - think: 若晴說我欠她一個解釋。予安說好的，等我先掛。
+          - think: 若晴說我欠她一個解釋。予安只回了一句「好的」，等我先掛。
         else:
           - phone: 撥號中。老街咖啡店。
           - { sfx: phone_ringback, at: right, dist: near, text: 嘟——嘟—— }
@@ -805,7 +805,7 @@ scenes:
           - narr: 跟剛剛一樣的聲音。這一次，他坐在我對面聽。
         else:
           - heart: fast
-          - narr: 我抓著桌緣的手指滑了一下，指甲刮過桌邊的鐵皮。
+          - narr: 手指一滑，指甲刮過桌邊的鐵皮。
           - me: ……這是你的聲音。
       - { sfx: recorder_click, at: front, dist: near, text: 喀 }
       - pause: 2
@@ -1623,11 +1623,11 @@ scenes:
             - me: 沒事。手而已。
             - set: c4_slope_fell
             - narr: 她蹲下來，把我掌心裡的小石子一顆一顆撥掉。
-            - narr: 撥完了，她用拇指按住我掌心破皮的地方，按著不放。她一句話都沒講，我也沒有。
+            - narr: 撥完了，她用拇指按住破皮的地方，按著不放。她一句話都沒講，我也沒有。
             - heart: slow
       - if: know.k_zhixia_tingan_split
         then:
-          - tingan: ……剛剛講到哪。
+          - tingan: ……在圖書館講到哪了？
           - tingan: 喔，研究所。後來，我們從預測做到介入。
           - me: 然後有一天，她要妳幫她改一個人的行程。不告訴他。
           - pause: 2
@@ -1638,7 +1638,7 @@ scenes:
           - tingan: ……她以前也是這樣。我話還沒講，她就先講完了。
           - tingan: 那是我們最後一次，一起走上這個坡。
           - goto: c4_institute
-      - tingan: ……剛剛講到哪。
+      - tingan: ……在圖書館講到哪了？
       - tingan: 喔，研究所。後來，我們從預測做到介入。
       - tingan: 先算出哪裡會出事。再改一個變數，看結果會不會比較好。
       - tingan: 有一陣子，模擬裡的結果跟現實對不上。
@@ -1803,10 +1803,10 @@ scenes:
           - if: seen.c4_institute
             then:
               # 下午她已經在機房說過「不要問」，系統目標也念過了。
-              - me: 妳答應過她的那件事，我不問。
+              - me: 下午妳叫我不要問。我到現在都沒問。
               - pause: 1.5
             else:
-              - tingan: 這間機房，我花了半年才找到進來的方法。妳一通電話就約在這裡。
+              - tingan: 人我來了。這間機房，我花了半年才找到進來的方法，妳一通電話就約在這裡。
               - me: 我知道進來很難。我不問妳怎麼進來的。
               - pause: 2
               - { sfx: raincoat_rustle, at: front-right, dist: near, text: 沙 }
@@ -1997,7 +1997,7 @@ scenes:
         else:
           - if: flag.c4_t_self
             then:
-              - tingan: 妳約我來這裡，丟下那一句，就不講了。
+              - tingan: 妳丟下那一句，就不講了。
               - tingan: 害我坐在這裡，一直在想要怎麼接。
               - me: 不用接。
             else:
@@ -2087,7 +2087,7 @@ scenes:
           - think: 這五年我在外地恨妳，恨得很用力。
           - think: 妳一個人在這裡，過了多少個今天？
           - { sfx: raincoat_rustle, at: front-right, dist: near, text: 沙 }
-          - narr: 一包面紙被推過來，停在我壓著桌子的那隻手旁邊。之後庭安的雨衣就沒有再響。
+          - narr: 一包面紙被推過來，停在我壓著桌子的那隻手旁邊。我沒有馬上伸手。
           - heart: slow
       - pause: 2
       - tingan: 我送妳下山。
@@ -2156,7 +2156,7 @@ scenes:
               - tension: 15
               - narr: 每一個字我都聽過。明明知道它會來，耳朵裡還是嗡的一聲。我的手伸到桌子底下，握住那根橫木。
               - think: 二十三歲。我連她中午有沒有吃飯都沒問。
-              - narr: 他接下來那兩句，我也聽過。這一次我沒有讓它們飄過去。
+              - narr: 他接下來那幾句，我也聽過。這一次我沒有讓它們飄過去。
               - yuan: ……咖啡店那個女生。
               - yuan: 她高中的時候，常來店裡寫功課。
               - yuan: 上禮拜還來借我那面鐘牆拍。我說，等我整理好。
