@@ -27,6 +27,7 @@ scenes:
     ambience: [street_morning]
     beats:
       - { sfx: door_slam, at: left, dist: mid, text: 碰 }
+      - punch: { cells: [[1, 4]] }
       - end: reset
 `;
 
@@ -52,6 +53,12 @@ describe('loading sounds before they are needed', () => {
     const director = new Director(make(), freshSave(), { audio, vibrate: () => undefined, persist: () => undefined, wallNow: () => 0 });
     director.start();
     expect(asked[0]).toEqual(['envelope', 'phone_buzz', 'dog_bark']);
+  });
+
+  it('fetches the braille stylus ahead and decodes it when the slate scene opens', () => {
+    const script = make();
+    expect(soundsAround(script, 's1').soon).toContain('braille_stylus');
+    expect(soundsAround(script, 's2').now).toContain('braille_stylus');
   });
 });
 

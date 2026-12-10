@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import type { Director, InteractView } from '../src/engine/director';
@@ -7,7 +8,7 @@ let container: HTMLDivElement | undefined;
 let root: Root | undefined;
 
 function fakeDirector() {
-  return { locatePick: vi.fn(), punchDot: vi.fn(), punchMiss: vi.fn(), punchDone: vi.fn(), approachCall: vi.fn(), holdStart: vi.fn(), holdEnd: vi.fn() };
+  return { touchCell: vi.fn(), touchDone: vi.fn(), locatePick: vi.fn(), punchDot: vi.fn(), punchMiss: vi.fn(), punchDone: vi.fn(), approachCall: vi.fn(), holdStart: vi.fn(), holdEnd: vi.fn() };
 }
 
 function mount(interact: InteractView) {
@@ -29,6 +30,7 @@ const LOCATE: InteractView = { type: 'locate', key: 1, triesLeft: 2, hint: null,
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => {
+  vi.unstubAllGlobals();
   if (root) flushSync(() => root!.unmount());
   container?.remove();
   root = undefined;
@@ -115,12 +117,44 @@ describe('pointing with the keyboard', () => {
     expect(director.locatePick).not.toHaveBeenCalled();
   });
 
-  it('each spot names its keys, on screen and for a screen reader', () => {
-    mount(LOCATE);
-    const front = container!.querySelector('[aria-label="指向前方"]')!;
+  it('discards a pending arrow when a dialog blocks pointing', () => {
+    const director = mount(LOCATE);
+    press('ArrowDown');
+    flushSync(() => root!.render(<Interaction director={director as unknown as Director} interact={LOCATE} blocked />));
+    vi.advanceTimersByTime(ARROW_CHORD_MS + 10);
+    expect(director.locatePick).not.toHaveBeenCalled();
+    press('8');
+    expect(director.locatePick).not.toHaveBeenCalled();
+  });
+
+  it('an immediate direction replaces a pending arrow', () => {
+    const director = mount(LOCATE);
+    press('ArrowDown');
+    press('d', { code: 'KeyD' });
+    vi.advanceTimersByTime(ARROW_CHORD_MS + 10);
+    expect(director.locatePick.mock.calls).toEqual([['right']]);
+  });
+
+  it('leaves modified arrows to the browser', () => {
+    const director = mount(LOCATE);
+    expect(press('ArrowRight', { metaKey: true }).defaultPrevented).toBe(false);
+    vi.advanceTimersByTime(ARROW_CHORD_MS + 10);
+    expect(director.locatePick).not.toHaveBeenCalled();
+  });
+
+  it('shows eight tappable rings with accessible direction names and no printed labels', () => {
+    const director = mount(LOCATE);
+    const front = container!.querySelector<HTMLButtonElement>('[aria-label="指向前方"]')!;
     expect(front.getAttribute('aria-keyshortcuts')).toBe('ArrowUp 8 W');
-    expect(front.textContent).toBe('↑ 8 W');
+    const spots = container!.querySelectorAll('.lt-locate-spot');
+    expect(spots).toHaveLength(8);
+    for (const spot of spots) {
+      expect(spot.querySelector('.lt-locate-ring')?.getAttribute('aria-hidden')).toBe('true');
+      expect(spot.textContent).toBe('');
+    }
     expect(container!.querySelector('[aria-label="指向右前方"]')!.getAttribute('aria-keyshortcuts')).toBe('ArrowUp+ArrowRight 9 E');
+    front.click();
+    expect(director.locatePick).toHaveBeenCalledWith('front');
   });
 });
 
@@ -159,5 +193,69 @@ describe('the braille slate', () => {
     press('1');
     expect(director.punchDot).toHaveBeenCalledTimes(1);
     expect(director.punchMiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('held interactions', () => {
+  it('releases breath even if focus has moved into a menu', () => {
+    const director = mount({ type: 'hold', key: 5, seconds: 4, since: null });
+    press(' ');
+    expect(director.holdStart).toHaveBeenCalledTimes(1);
+    const dialog = document.createElement('button');
+    dialog.setAttribute('role', 'dialog');
+    document.body.append(dialog);
+    dialog.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true }));
+    expect(director.holdEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases a held key if the window loses focus before keyup', () => {
+    const director = mount({ type: 'hold', key: 5, seconds: 4, since: null });
+    press(' ');
+    window.dispatchEvent(new Event('blur'));
+    expect(director.holdEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
+it('reads a skimmed cell when the finger stays on it', async () => {
+  mount({ type: 'touch', key: 6, cells: ['不', '要', '回'], style: 'braille' });
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const strip = container!.querySelector('.lt-touch-strip')!;
+  const cells = [...strip.querySelectorAll('[data-cell]')];
+  cells.forEach((cell, index) => vi.spyOn(cell, 'getBoundingClientRect').mockReturnValue({
+    left: 10 + index * 50, right: 50 + index * 50,
+  } as DOMRect));
+  const pointer = (type: string, x: number) => {
+    const event = Object.assign(new MouseEvent(type, { bubbles: true, clientX: x, buttons: 1 }), {
+      pointerId: 1, pointerType: 'touch', isPrimary: true,
+    });
+    return act(async () => { strip.dispatchEvent(event); });
+  };
+  await pointer('pointerdown', 20);
+  await pointer('pointermove', 70);
+  expect(cells[1].classList.contains('skim')).toBe(true);
+  await act(async () => { vi.advanceTimersByTime(180); });
+  expect(cells[1].classList.contains('clear')).toBe(true);
+  expect(cells[2].classList.contains('next')).toBe(true);
+});
+
+
+describe('browser shortcuts during interactions', () => {
+  it('leaves modified arrows alone while reading', () => {
+    const director = mount({ type: 'touch', key: 7, cells: ['不', '要'], style: 'braille' });
+    expect(press('ArrowRight', { metaKey: true }).defaultPrevented).toBe(false);
+    expect(director.touchCell).not.toHaveBeenCalled();
+  });
+
+  it('leaves tab-switching digits alone on the slate', () => {
+    const director = mount({ type: 'punch', key: 8, cells: [[4], [4]] });
+    expect(press('1', { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(director.punchDot).not.toHaveBeenCalled();
+  });
+
+  it('does not punch the next cell just because a key is still held', () => {
+    const director = mount({ type: 'punch', key: 8, cells: [[4], [4]] });
+    press('1');
+    press('1', { repeat: true });
+    expect(director.punchDot).toHaveBeenCalledTimes(1);
   });
 });

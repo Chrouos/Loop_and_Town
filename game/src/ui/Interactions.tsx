@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { DIRECTIONS, type Direction } from '../audio/catalog';
 import type { Director, InteractView } from '../engine/director';
-import { placeOf } from './geometry';
 
 /** A finger moving faster than this between cells skims past instead of reading. */
 const TOO_FAST_MS = 140;
@@ -9,7 +8,7 @@ const DONE_LINGER_MS = 900;
 
 /**
  * What the player last used: a key or a pointer (mouse, finger, pen). Written to <html data-input>, so key hints
- * (the locate spots' ↑ 8 W) show only to someone on a keyboard, and focus is moved only for them (Stage's choices).
+ * show only to someone on a keyboard, and focus is moved only for them (Stage's choices).
  */
 export type InputKind = 'key' | 'pointer';
 let lastInputKind: InputKind = 'pointer';
@@ -58,6 +57,10 @@ function inDialog(event: KeyboardEvent): boolean {
   return event.target instanceof Element && event.target.closest('[role="dialog"]') !== null;
 }
 
+function browserShortcut(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.metaKey || event.altKey || event.isComposing;
+}
+
 /** Space / Enter on a control elsewhere on screen (the menu dot, a sound) belong to that control. */
 function onOtherControl(event: KeyboardEvent): boolean {
   if (inDialog(event)) return true;
@@ -65,13 +68,13 @@ function onOtherControl(event: KeyboardEvent): boolean {
   return Boolean(target && !target.closest('.lt-interact') && target.matches('button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="switch"]'));
 }
 
-export function Interaction({ director, interact }: { director: Director; interact: InteractView }) {
-  if (interact.type === 'touch') return <TouchStrip key={interact.key} director={director} interact={interact} />;
-  if (interact.type === 'locate') return <LocateRing key={interact.key} director={director} interact={interact} />;
-  if (interact.type === 'approach') return <ApproachCall key={interact.key} director={director} interact={interact} />;
-  if (interact.type === 'hold') return <HoldBreath key={interact.key} director={director} interact={interact} />;
-  if (interact.type === 'sneak') return <SneakHands key={interact.key} director={director} interact={interact} />;
-  return <PunchSlate key={interact.key} director={director} interact={interact} />;
+export function Interaction({ director, interact, blocked = false }: { director: Director; interact: InteractView; blocked?: boolean }) {
+  if (interact.type === 'touch') return <TouchStrip key={interact.key} director={director} interact={interact} blocked={blocked} />;
+  if (interact.type === 'locate') return <LocateRing key={interact.key} director={director} interact={interact} blocked={blocked} />;
+  if (interact.type === 'approach') return <ApproachCall key={interact.key} director={director} interact={interact} blocked={blocked} />;
+  if (interact.type === 'hold') return <HoldBreath key={interact.key} director={director} interact={interact} blocked={blocked} />;
+  if (interact.type === 'sneak') return <SneakHands key={interact.key} director={director} interact={interact} blocked={blocked} />;
+  return <PunchSlate key={interact.key} director={director} interact={interact} blocked={blocked} />;
 }
 
 // ───────────────────────── 摸讀 ─────────────────────────
@@ -84,68 +87,89 @@ function dotsFor(text: string, index: number): number[] {
   return dots.length ? dots : [1, 4];
 }
 
-function TouchStrip({ director, interact }: { director: Director; interact: Extract<InteractView, { type: 'touch' }> }) {
+function TouchStrip({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'touch' }>; blocked: boolean }) {
   const [state, setState] = useState<('idle' | 'clear' | 'skim')[]>(() => interact.cells.map(() => 'idle'));
+  const cellsNow = useRef(state);
   const lastEnter = useRef<{ index: number; at: number } | null>(null);
-  const finished = useRef(false);
+  const pointer = useRef<number | null>(null);
+  const dwell = useRef<number | null>(null);
   const next = state.findIndex((cell) => cell !== 'clear');
 
   const reach = useCallback((index: number, slow: boolean) => {
-    setState((current) => {
-      const firstOpen = current.findIndex((cell) => cell !== 'clear');
-      if (index !== firstOpen) return current;
-      const copy = [...current];
-      copy[index] = slow ? 'clear' : 'skim';
-      director.touchCell(index, slow);
-      return copy;
-    });
+    const current = cellsNow.current;
+    if (index !== current.findIndex((cell) => cell !== 'clear')) return;
+    const copy = [...current];
+    copy[index] = slow ? 'clear' : 'skim';
+    cellsNow.current = copy;
+    setState(copy);
+    director.touchCell(index, slow);
   }, [director]);
 
+  const endDwell = useCallback(() => {
+    if (dwell.current !== null) window.clearTimeout(dwell.current);
+    dwell.current = null;
+  }, []);
+  const endStroke = useCallback(() => {
+    endDwell();
+    pointer.current = null;
+    lastEnter.current = null;
+  }, [endDwell]);
+
   useEffect(() => {
-    if (next !== -1 || finished.current) return;
-    finished.current = true;
+    if (blocked) endStroke();
+    window.addEventListener('blur', endStroke);
+    return () => { window.removeEventListener('blur', endStroke); endStroke(); };
+  }, [blocked, endStroke]);
+
+  useEffect(() => {
+    if (next !== -1 || blocked) return;
     const timer = window.setTimeout(() => director.touchDone(), DONE_LINGER_MS);
     return () => window.clearTimeout(timer);
-  }, [director, next]);
+  }, [blocked, director, next]);
 
   // Keyboard: → or Space reads the next cell, at a careful pace.
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'Enter') {
-        if (onOtherControl(event)) return;
+        if (blocked || browserShortcut(event) || onOtherControl(event)) return;
         event.preventDefault();
         event.stopPropagation();
-        const firstOpen = state.findIndex((cell) => cell !== 'clear');
+        const firstOpen = cellsNow.current.findIndex((cell) => cell !== 'clear');
         if (firstOpen >= 0) reach(firstOpen, true);
       }
     };
     window.addEventListener('keydown', down, true);
     return () => window.removeEventListener('keydown', down, true);
-  }, [reach, state]);
+  }, [blocked, reach]);
 
   const strip = useRef<HTMLDivElement | null>(null);
   const onMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse' && event.buttons === 0 && event.type === 'pointermove') return;
+    if (blocked || pointer.current !== event.pointerId) return;
+    const open = cellsNow.current.findIndex((cell) => cell !== 'clear');
     const rects = [...(strip.current?.querySelectorAll<HTMLElement>('[data-cell]') ?? [])].map((cell) => cell.getBoundingClientRect());
-    const open = state.findIndex((cell) => cell !== 'clear');
     if (open < 0 || !rects[open]) return;
     const x = event.clientX;
     const index = rects.findIndex((rect) => x >= rect.left && x <= rect.right);
     const now = performance.now();
-    // Sliding past the next unread cell without dwelling on it: the fingertip skimmed.
-    if ((index > open || (index === -1 && x > rects[open].right)) && lastEnter.current?.index !== open) {
-      if (state[open] !== 'skim') reachSkim(open);
+    if (index !== open) {
+      endDwell();
+      if (lastEnter.current?.index === open) lastEnter.current = null;
+      // Sliding past the next unread cell without dwelling on it: the fingertip skimmed.
+      if ((index > open || (index === -1 && x > rects[open].right)) && cellsNow.current[open] !== 'skim') reach(open, false);
       return;
     }
-    if (index !== open || lastEnter.current?.index === open) return;
+    if (lastEnter.current?.index === open) return;
     const previous = lastEnter.current;
     const slow = !previous || previous.index !== open - 1 || now - previous.at >= TOO_FAST_MS;
     lastEnter.current = { index: open, at: now };
     reach(open, slow);
-  };
-  const reachSkim = (index: number) => {
-    lastEnter.current = null;
-    reach(index, false);
+    if (!slow) {
+      dwell.current = window.setTimeout(() => {
+        dwell.current = null;
+        lastEnter.current = { index: open, at: performance.now() };
+        reach(open, true);
+      }, TOO_FAST_MS);
+    }
   };
 
   const skimmed = state.includes('skim');
@@ -155,8 +179,16 @@ function TouchStrip({ director, interact }: { director: Director; interact: Extr
       <div
         ref={strip}
         className={`lt-touch-strip style-${interact.style}`}
-        onPointerDown={(event) => { (event.target as HTMLElement).releasePointerCapture?.(event.pointerId); lastEnter.current = null; onMove(event); }}
+        onPointerDown={(event) => {
+          if (event.button !== 0 || pointer.current !== null) return;
+          (event.target as HTMLElement).releasePointerCapture?.(event.pointerId);
+          pointer.current = event.pointerId;
+          onMove(event);
+        }}
         onPointerMove={onMove}
+        onPointerUp={endStroke}
+        onPointerCancel={endStroke}
+        onPointerLeave={endStroke}
         role="group"
         aria-label="摸讀"
       >
@@ -193,7 +225,6 @@ const LETTER_OF: Record<Direction, string> = { 'front-left': 'Q', front: 'W', 'f
 const LETTER_CODE: Record<string, Direction> = Object.fromEntries(Object.entries(LETTER_OF).map(([dir, letter]) => [`Key${letter}`, dir as Direction]));
 const LETTER_KEY: Record<string, Direction> = Object.fromEntries(Object.entries(LETTER_OF).map(([dir, letter]) => [letter.toLowerCase(), dir as Direction]));
 const ARROW: Record<string, Direction> = { ArrowUp: 'front', ArrowRight: 'right', ArrowDown: 'back', ArrowLeft: 'left' };
-const ARROW_GLYPH: Partial<Record<Direction, string>> = { front: '↑', right: '→', back: '↓', left: '←' };
 /** Two arrows pressed within this long of each other point between them (↑ + → = front-right). */
 export const ARROW_CHORD_MS = 150;
 const BETWEEN: Record<string, Direction> = { 'front|right': 'front-right', 'back|right': 'back-right', 'back|left': 'back-left', 'front|left': 'front-left' };
@@ -212,12 +243,21 @@ export function keyedDirection(event: Pick<KeyboardEvent, 'key' | 'code' | 'ctrl
   return NUMPAD_CODE[event.code] ?? NUMPAD[event.key] ?? LETTER_CODE[event.code] ?? LETTER_KEY[event.key.toLowerCase()];
 }
 
-function LocateRing({ director, interact }: { director: Director; interact: Extract<InteractView, { type: 'locate' }> }) {
+function LocateRing({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'locate' }>; blocked: boolean }) {
   // An arrow waits a moment for a second one, so ↑ and → pressed together are one turn to the front-right.
   const pendingArrow = useRef<{ dir: Direction; timer: number } | null>(null);
+  const clearArrow = useCallback(() => {
+    if (pendingArrow.current) window.clearTimeout(pendingArrow.current.timer);
+    pendingArrow.current = null;
+  }, []);
+  const pick = useCallback((direction: Direction) => {
+    clearArrow();
+    director.locatePick(direction);
+  }, [clearArrow, director]);
   useEffect(() => {
+    if (blocked) return;
     const down = (event: KeyboardEvent) => {
-      if (inDialog(event)) return;
+      if (inDialog(event) || browserShortcut(event)) return;
       const keyed = keyedDirection(event);
       const arrow = keyed ? undefined : ARROW[event.key];
       if (!keyed && !arrow) return;
@@ -225,48 +265,49 @@ function LocateRing({ director, interact }: { director: Director; interact: Extr
       event.preventDefault();
       event.stopPropagation();
       if (event.repeat) return;
-      if (keyed) { director.locatePick(keyed); return; }
+      if (keyed) { pick(keyed); return; }
       const held = pendingArrow.current;
       if (held) {
-        window.clearTimeout(held.timer);
-        pendingArrow.current = null;
+        if (held.dir === arrow) return;
+        clearArrow();
         const between = arrowChord(held.dir, arrow!);
-        if (between) { director.locatePick(between); return; }
+        if (between) { pick(between); return; }
       }
-      const timer = window.setTimeout(() => { pendingArrow.current = null; director.locatePick(arrow!); }, ARROW_CHORD_MS);
+      const timer = window.setTimeout(() => pick(arrow!), ARROW_CHORD_MS);
       pendingArrow.current = { dir: arrow!, timer };
     };
     window.addEventListener('keydown', down, true);
+    window.addEventListener('blur', clearArrow);
     return () => {
       window.removeEventListener('keydown', down, true);
-      if (pendingArrow.current) window.clearTimeout(pendingArrow.current.timer);
-      pendingArrow.current = null;
+      window.removeEventListener('blur', clearArrow);
+      clearArrow();
     };
-  }, [director]);
+  }, [blocked, clearArrow, pick]);
   return (
     <div className="lt-interact lt-locate" onPointerUp={(event) => event.stopPropagation()}>
-      <div className="lt-locate-prompt">{interact.prompt ?? DEFAULT_PROMPT.locate}</div>
-      {interact.lesson && <Lesson type="locate" />}
+      <div className="lt-sr">
+        {interact.prompt ?? DEFAULT_PROMPT.locate}
+        {interact.lesson && <Lesson type="locate" />}
+      </div>
       {DIRECTIONS.map((dir) => {
-        const place = placeOf({ dir, dist: 'mid' });
         const wrong = interact.wrong.includes(dir);
         return (
           <button
             key={dir}
             type="button"
-            className={`lt-locate-spot${wrong ? ' wrong' : ''}`}
-            style={{ left: place.left, top: place.top }}
+            className="lt-locate-spot"
+            style={{ gridArea: dir }}
             aria-label={`指向${LABEL[dir]}`}
             aria-keyshortcuts={`${SHORTCUT_ARROWS[dir]} ${KEY_OF[dir]} ${LETTER_OF[dir]}`}
-            disabled={wrong}
-            onClick={(event) => { event.stopPropagation(); director.locatePick(dir); }}
+            disabled={blocked || wrong}
+            onClick={(event) => { event.stopPropagation(); pick(dir); }}
           >
-            <span className="lt-locate-dot" />
-            <span className="lt-locate-key" aria-hidden="true">{[ARROW_GLYPH[dir], KEY_OF[dir], LETTER_OF[dir]].filter(Boolean).join(' ')}</span>
+            <span className="lt-locate-ring" aria-hidden="true" />
           </button>
         );
       })}
-      <div className="lt-interact-note lt-locate-note" aria-live="polite">{interact.hint ? '再聽一次' : ''}</div>
+      <div className="lt-sr" aria-live="polite">{interact.hint ? '再聽一次' : ''}</div>
     </div>
   );
 }
@@ -278,17 +319,18 @@ const LABEL: Record<Direction, string> = {
 // ───────────────────────── 聽距離 ─────────────────────────
 
 /** The whole screen is her mouth: tap anywhere (or Space / Enter) to speak up when the steps reach her. */
-function ApproachCall({ director, interact }: { director: Director; interact: Extract<InteractView, { type: 'approach' }> }) {
+function ApproachCall({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'approach' }>; blocked: boolean }) {
   useEffect(() => {
+    if (blocked) return;
     const down = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.key !== 'Enter') || onOtherControl(event)) return;
+      if ((event.key !== ' ' && event.key !== 'Enter') || browserShortcut(event) || onOtherControl(event)) return;
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) director.approachCall();
     };
     window.addEventListener('keydown', down, true);
     return () => window.removeEventListener('keydown', down, true);
-  }, [director]);
+  }, [blocked, director]);
   return (
     <div className="lt-interact lt-approach" onPointerUp={(event) => event.stopPropagation()}>
       <button type="button" className="lt-approach-pad" aria-label="開口" onClick={(event) => { event.stopPropagation(); director.approachCall(); }} />
@@ -301,24 +343,68 @@ function ApproachCall({ director, interact }: { director: Director; interact: Ex
 
 // ───────────────────────── 屏息 ─────────────────────────
 
-/** Press and hold anywhere (or Space) and keep holding: her breath slows, the room drops away, a small sound comes through. */
-function HoldBreath({ director, interact }: { director: Director; interact: Extract<InteractView, { type: 'hold' }> }) {
+/** A held input owns its release, even after focus has moved or the browser cancels the gesture. */
+function useHeldInteraction(director: Director, kind: 'hold' | 'sneak', blocked: boolean) {
+  const active = useRef<number | string | null>(null);
+  const start = useCallback((input: number | string) => {
+    if (active.current !== null || blocked) return;
+    active.current = input;
+    if (kind === 'hold') director.holdStart();
+    else director.sneakStart();
+  }, [blocked, director, kind]);
+  const finish = useCallback((interrupted: boolean) => {
+    if (active.current === null) return;
+    active.current = null;
+    if (kind === 'hold') director.holdEnd(interrupted);
+    else director.sneakEnd();
+  }, [director, kind]);
+  useEffect(() => { if (blocked) finish(true); }, [blocked, finish]);
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.key !== 'Enter') || onOtherControl(event)) return;
+      if (blocked || (event.key !== ' ' && event.key !== 'Enter') || browserShortcut(event) || onOtherControl(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) director.holdStart();
+      if (!event.repeat) start(event.code || event.key);
     };
     const up = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.key !== 'Enter') || onOtherControl(event)) return;
-      event.preventDefault();
-      director.holdEnd();
+      if (active.current !== (event.code || event.key)) return;
+      const interrupted = blocked || onOtherControl(event);
+      if (!interrupted) event.preventDefault();
+      finish(interrupted);
     };
+    const blur = () => finish(true);
     window.addEventListener('keydown', down, true);
     window.addEventListener('keyup', up, true);
-    return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); };
-  }, [director]);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+      window.removeEventListener('blur', blur);
+    };
+  }, [blocked, finish, start]);
+  return {
+    onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (event.button !== 0 || active.current !== null || blocked) return;
+      event.stopPropagation();
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+      start(event.pointerId);
+    },
+    onPointerUp: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      event.stopPropagation();
+      if (active.current === event.pointerId) finish(false);
+    },
+    onPointerCancel: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (active.current === event.pointerId) finish(true);
+    },
+    onLostPointerCapture: (event: ReactPointerEvent<HTMLButtonElement>) => {
+      if (active.current === event.pointerId) finish(true);
+    },
+  };
+}
+
+/** Press and hold anywhere (or Space) and keep holding: her breath slows, the room drops away, a small sound comes through. */
+function HoldBreath({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'hold' }>; blocked: boolean }) {
+  const handlers = useHeldInteraction(director, 'hold', blocked);
   const holding = interact.since !== null;
   return (
     <div className={`lt-interact lt-hold${holding ? ' holding' : ''}`} onPointerUp={(event) => event.stopPropagation()}>
@@ -326,9 +412,7 @@ function HoldBreath({ director, interact }: { director: Director; interact: Extr
         type="button"
         className="lt-hold-pad"
         aria-label="按住，慢慢吐氣"
-        onPointerDown={(event) => { event.stopPropagation(); event.currentTarget.setPointerCapture?.(event.pointerId); director.holdStart(); }}
-        onPointerUp={(event) => { event.stopPropagation(); director.holdEnd(); }}
-        onPointerCancel={() => director.holdEnd()}
+        {...handlers}
         onContextMenu={(event) => event.preventDefault()}
       />
       <div className="lt-locate-prompt">{interact.prompt ?? DEFAULT_PROMPT.hold}</div>
@@ -342,23 +426,8 @@ function HoldBreath({ director, interact }: { director: Director; interact: Extr
 // ───────────────────────── 偷偷做 ─────────────────────────
 
 /** Press and hold (or Space) to keep her hands working; let go to freeze. The thin line is how far the work has got. */
-function SneakHands({ director, interact }: { director: Director; interact: Extract<InteractView, { type: 'sneak' }> }) {
-  useEffect(() => {
-    const down = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.key !== 'Enter') || onOtherControl(event)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!event.repeat) director.sneakStart();
-    };
-    const up = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.key !== 'Enter') || onOtherControl(event)) return;
-      event.preventDefault();
-      director.sneakEnd();
-    };
-    window.addEventListener('keydown', down, true);
-    window.addEventListener('keyup', up, true);
-    return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); };
-  }, [director]);
+function SneakHands({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'sneak' }>; blocked: boolean }) {
+  const handlers = useHeldInteraction(director, 'sneak', blocked);
   const working = interact.since !== null;
   const from = Math.min(1, interact.done / interact.work);
   return (
@@ -367,9 +436,7 @@ function SneakHands({ director, interact }: { director: Director; interact: Extr
         type="button"
         className="lt-hold-pad"
         aria-label="按住，手才會動；放開就停"
-        onPointerDown={(event) => { event.stopPropagation(); event.currentTarget.setPointerCapture?.(event.pointerId); director.sneakStart(); }}
-        onPointerUp={(event) => { event.stopPropagation(); director.sneakEnd(); }}
-        onPointerCancel={() => director.sneakEnd()}
+        {...handlers}
         onContextMenu={(event) => event.preventDefault()}
       />
       <div className="lt-locate-prompt">{interact.prompt ?? DEFAULT_PROMPT.sneak}</div>
@@ -390,22 +457,20 @@ function SneakHands({ director, interact }: { director: Director; interact: Extr
 /** On a slate you punch from the back, so each cell's left and right columns swap. */
 const MIRROR: Record<number, number> = { 1: 4, 2: 5, 3: 6, 4: 1, 5: 2, 6: 3 };
 
-function PunchSlate({ director, interact }: { director: Director; interact: Extract<InteractView, { type: 'punch' }> }) {
+function PunchSlate({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'punch' }>; blocked: boolean }) {
   // Punching order is right to left on the back of the page: the last cell read is punched first.
   const order = [...interact.cells].reverse().map((cell) => cell.map((dot) => MIRROR[dot]).sort());
   const [punched, setPunched] = useState<number[][]>(() => order.map(() => []));
   const [cellIndex, setCellIndex] = useState(0);
   // The last press found a dot this cell does not need (said in the note, so a screen reader hears it too).
   const [missed, setMissed] = useState(false);
-  const finished = useRef(false);
   const done = cellIndex >= order.length;
 
   useEffect(() => {
-    if (!done || finished.current) return;
-    finished.current = true;
+    if (!done || blocked) return;
     const timer = window.setTimeout(() => director.punchDone(), DONE_LINGER_MS + 600);
     return () => window.clearTimeout(timer);
-  }, [director, done]);
+  }, [blocked, director, done]);
 
   const press = (dot: number) => {
     if (done) return;
@@ -421,10 +486,10 @@ function PunchSlate({ director, interact }: { director: Director; interact: Extr
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (!/^[1-6]$/.test(event.key) || inDialog(event)) return;
+      if (blocked || !/^[1-6]$/.test(event.key) || browserShortcut(event) || inDialog(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      press(Number(event.key));
+      if (!event.repeat) press(Number(event.key));
     };
     window.addEventListener('keydown', down, true);
     return () => window.removeEventListener('keydown', down, true);

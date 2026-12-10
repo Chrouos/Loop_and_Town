@@ -14,10 +14,16 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
       page.on('pageerror', error => errors.push(error.message));
       try {
         await page.goto(url);
-        // The first tap only wakes the sound; the title surfaces after it and a second tap starts.
+        // Wake the audio once. The menu appears on its own after the letter.
         await page.locator('.lt-title.gate').tap();
         await page.waitForFunction(() => window.__game?.audio.ready);
-        await page.locator('.lt-title:not(.gate)').tap();
+        const menu = page.getByRole('group', { name: '主選單' });
+        await menu.waitFor();
+        for (const name of ['遊戲開始', '設定', '結束']) {
+          const bounds = await menu.getByRole('button', { name }).boundingBox();
+          assert(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height, name + ' clipped');
+        }
+        await menu.getByRole('button', { name: '遊戲開始' }).tap();
         // The title fades before it hands over: take the stage only once it has (a fresh save goes to the sound test).
         await page.locator('.lt-calib').waitFor();
         await page.evaluate(() => {
@@ -50,13 +56,29 @@ for (const [name, engine] of Object.entries({ chromium, webkit })) {
             for (let i = 0; i < cells.length; i++) await page.locator('[data-cell]').nth(i).tap();
             assert.equal(await page.locator('.lt-touch-cell.clear').count(), cells.length, 'touch cells cannot all be read');
           } else {
+            const active = await page.locator('.lt-punch-cell.active').boundingBox();
+            const other = await page.locator('.lt-punch-cell:not(.active)').boundingBox();
+            assert(active.x > other.x, 'punch slate should start at the rightmost cell');
             await page.locator('.lt-punch-cell.active .needed').first().tap();
             assert.equal(await page.locator('.lt-punch-dot.punched').count(), 1);
           }
         }
+        await page.evaluate(() => {
+          const d = window.__game.director;
+          d.view.interact = { type: 'locate', key: Date.now(), triesLeft: 2, hint: null, wrong: [] };
+          d.locatePick = (direction) => { document.body.dataset.pickedDirection = direction; };
+          d.updateSettings({});
+        });
+        const frontLeft = page.getByRole('button', { name: '指向左前方', exact: true });
+        await frontLeft.waitFor();
+        const rings = page.locator('.lt-locate-ring:visible');
+        assert.equal(await rings.count(), 8, 'each direction has a visible ring');
+        assert.equal(await frontLeft.textContent(), '', 'direction has a printed label');
+        await page.touchscreen.tap(width / 6, height / 6);
+        await page.waitForFunction(() => document.body.dataset.pickedDirection === 'front-left');
         await page.screenshot({ path: `/tmp/loop-mobile-${name}-${width}-verified.png` });
         assert.deepEqual(errors, []);
-        console.log(`PASS ${name} ${width}x${height}: audio unlock, settings, touch reading, punch slate`);
+        console.log(`PASS ${name} ${width}x${height}: audio unlock, settings, touch reading, punch slate, direction tap`);
       } catch (error) {
         failures++;
         console.error(`FAIL ${name} ${width}x${height}: ${error.message}`);

@@ -102,13 +102,13 @@ describe('hidden tension', () => {
     expect(director.view.heart?.level).toBe('pound');
   });
 
-  it('in a panic with no heart scripted, it still beats faintly underneath', () => {
+  it('in a panic with no heart scripted, there is no repeating heartbeat under the scene', () => {
     const calm = setup('- pause: 30', { tension: 20 });
     calm.run(5000);
     expect(heartbeats(calm.log)).toBe(0);
     const panic = setup('- pause: 30', { tension: 90 });
     panic.run(5000);
-    expect(heartbeats(panic.log)).toBeGreaterThan(4);
+    expect(heartbeats(panic.log)).toBe(0);
     expect(panic.director.view.heart).toBeNull();
   });
 
@@ -338,5 +338,16 @@ ${beats.trim().split('\n').map((line) => `      ${line}`).join('\n')}
     const done = heard.length;
     run(3000);
     expect(heard.length).toBe(done);
+  });
+
+  it('a sustained scripted heartbeat fades on its own and can start again at the next cue', () => {
+    const { director, heard, run } = play('- heart: pound\n- pause: 17\n- heart: pound');
+    run(16500);
+    expect(heard.length).toBeGreaterThan(4);
+    expect(director.view.heart).toBeNull();
+    const faded = heard.length;
+    run(2500);
+    expect(heard.length).toBeGreaterThan(faded);
+    expect(director.view.heart?.level).toBe('pound');
   });
 });

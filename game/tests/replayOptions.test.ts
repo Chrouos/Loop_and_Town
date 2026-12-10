@@ -49,13 +49,42 @@ it('chapter two, replayed knowing about the east wall photos and his medical met
   expect(r.scenes.has('c2_station_stay')).toBe(true);
   expect(r.scenes.has('c2_station_after')).toBe(false);
   expect(r.said).toContain('十月三日，十八點三十一分，維修通道塌落。裡面沒有人。');
-  expect(r.said).toContain('若晴活著，陳醫生也活著。回到這一天，我總算把他留在正門外。');
+  expect(r.said).toContain('若晴活著，陳醫生也活著。這次我總算把他留在正門外了。');
 });
 
 it('chapter one, replayed knowing what she does at the institute and what 17:58 is to him', () => {
   const r = replay('1', ['k_research_purpose', 'k_yuan_1758'], ['數位孿生', '你陪我一下就好', '叫他先坐一下', '退潮以後', '去舊車站']);
   expect(r.said).toContain('我以前在那裡做過事。就這樣。');
+  expect(r.knows.has('k_c1_map_sources')).toBe(true);
   expect(r.said).toContain('……這個時間，我都不太想一個人待著。');
+});
+
+it.each([true, false])('the final chapter recalls the map clue only if she heard it (%s)', (heardClue) => {
+  const { script } = loadScriptFromDisk();
+  const save: GameSave = {
+    ...freshSave(), started: true, chapter: 'final', scene: 'f_tingan',
+    knowledge: heardClue ? ['k_c1_map_sources'] : [],
+    memories: [{
+      key: 'tingan', id: 'm_c1_worked_there', text: '我以前在那裡做過事。就這樣。',
+      kind: 'char', loop: 1, chapter: '1',
+    }],
+  };
+  const director = new Director(script, save, { audio: silentAudio(), vibrate: () => undefined, persist: () => undefined, wallNow: () => 0 });
+  director.start();
+  let heardFollowup = false;
+  for (let step = 0; step < 600 && !director.loopFlags.has('f_t_recall'); step++) {
+    const view = director.view;
+    if (view.center?.text.includes('才知道該回去問誰')) heardFollowup = true;
+    if (view.choice && view.focus === 'main') {
+      director.remember();
+      director.recallPick('tingan');
+    } else {
+      director.hurry();
+    }
+    director.tick(200);
+  }
+  expect(director.loopFlags.has('f_t_recall')).toBe(true);
+  expect(heardFollowup).toBe(heardClue);
 });
 
 // 18:30 in the old hall: what she shouts changes with what later days taught her. 若晴 still dies; the clue differs.
@@ -82,6 +111,7 @@ it('chapter one at 18:30, after chapter seven: she only says what she hears, and
 it('chapter one at 18:30 the first time: calling her and not calling her are remembered differently', () => {
   const called = replay('1', [], ['若晴，快過來', '退潮以後', '去舊車站']);
   expect(called.knows.has('k_c1_called_her')).toBe(true);
+  expect(called.knows.has('k_c1_map_sources')).toBe(false);
   expect(called.said.some((line) => line.includes('離東牆') || line.includes('東牆那邊在響'))).toBe(false);
   const still = replay('1', [], ['站著沒動', '退潮以後', '去舊車站']);
   expect(still.knows.has('k_c1_not_called')).toBe(true);

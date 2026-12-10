@@ -3,20 +3,16 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GameApp } from './GameApp';
 
-// Wait for every voice's face before the first frame so nothing is drawn in a fallback and then swapped
-// (the story's hand, a screen, the cards, the menus: game.css). A slow network still gets the game
-// after a few seconds, in whatever fonts are there.
+// Load the story's fonts while the sound notice is already visible in the system font.
 const { story, phoneFace, stampFace, interfaceFace } = presentation.typography;
-const FACES = [story.fontFamily, phoneFace, stampFace, interfaceFace];
-const fontReady = Promise.race([
-  Promise.all(FACES.map((face) => document.fonts?.load(`1em "${face}"`).catch(() => undefined))),
+const faces = [`1em "${story.fontFamily}"`, `1em "${phoneFace}"`, `300 1em "${stampFace}"`, `1em "${interfaceFace}"`];
+const fontsReady = Promise.race([
+  Promise.all(faces.map((face) => document.fonts?.load(face).catch(() => undefined))),
   new Promise((resolve) => setTimeout(resolve, 4000)),
 ]);
 
-void fontReady.then(() => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <GameApp />
-    </StrictMode>,
-  );
-});
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <GameApp fontsReady={fontsReady} />
+  </StrictMode>,
+);

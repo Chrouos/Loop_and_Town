@@ -5,6 +5,7 @@ import { interpolateClock, leanOf, placeLabel, type Box } from './geometry';
 import { DEFAULT_PROMPT, INTERACT_LESSON, Interaction, lastInput } from './Interactions';
 import type { Pos } from '../script/types';
 import { FONT_SIZES } from '../engine/save';
+import { Glow } from './Glow';
 import { Rain } from './Rain';
 import { gluePunctuation, type Phrase } from '../engine/text';
 
@@ -14,8 +15,7 @@ const NARROW_PX = 600;
 const MOVE_MS = 700;
 const LEAVE_MS = 420;
 const GONE_MS = 480;
-/** How long the screen takes to clear after a daze (matches .lt-daze.clearing in game.css). */
-const DAZE_CLEAR_MS = 4100;
+const NO_GLOWS: View['glows'] = [];
 // Lifts off from standstill and settles slowly: no kick on the first frame, and a slide stacked on one still
 // under way adds to its speed instead of jolting it.
 const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
@@ -47,10 +47,10 @@ function focusablesIn(box: HTMLElement): HTMLElement[] {
  * A modal dialog: focus moves in when it opens (to `initial`, else its first control, else the dialog itself),
  * Tab and Shift+Tab go round inside it, and focus goes back to where it was once it closes.
  */
-export function useModal(ref: RefObject<HTMLElement>, initial?: string): void {
+export function useModal(ref: RefObject<HTMLElement>, initial?: string, enabled = true): void {
   useEffect(() => {
     const box = ref.current;
-    if (!box) return;
+    if (!box || !enabled) return;
     const before = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     openDialogs.push(box);
     const first = (initial ? box.querySelector<HTMLElement>(initial) : null) ?? focusablesIn(box)[0] ?? box;
@@ -62,7 +62,7 @@ export function useModal(ref: RefObject<HTMLElement>, initial?: string): void {
       if (!list.length) { box.focus({ preventScroll: true }); return; }
       const at = list.indexOf(document.activeElement as HTMLElement);
       const next = event.shiftKey ? (at <= 0 ? list.length - 1 : at - 1) : (at === -1 || at === list.length - 1 ? 0 : at + 1);
-      list[next].focus({ preventScroll: true });
+      list[next].focus();
     };
     document.addEventListener('keydown', onKey);
     return () => {
@@ -75,7 +75,7 @@ export function useModal(ref: RefObject<HTMLElement>, initial?: string): void {
         if (lost && before?.isConnected && !before.closest('[inert]')) before.focus({ preventScroll: true });
       }, 0);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enabled, initial, ref]);
 }
 
 /**
@@ -375,26 +375,28 @@ export function unstop(text: string): string {
     .trim();
 }
 
-function heartPulse(glow: number, ms: number): { glow: CSSProperties; jolt: CSSProperties | null } {
-  const beat = `${Math.round(Math.min(ms, 1000))}ms`;
-  const jolt = Math.max(0, Math.round((glow - 0.45) * 7.3));
+function heartPulse(glow: number, ms: number): CSSProperties {
   return {
-    glow: { ['--hi' as string]: Math.pow(glow, 1.5).toFixed(3), ['--lo' as string]: (Math.max(0, glow - 0.45) * 0.76).toFixed(3), ['--beat' as string]: beat },
-    jolt: jolt > 0 ? { ['--jolt' as string]: `${-jolt}px`, ['--dub' as string]: `${Math.round(jolt / 2)}px`, ['--beat' as string]: beat } : null,
-  };
+    '--hi': (Math.pow(glow, 1.5) * 0.65).toFixed(3),
+    '--lo': (Math.max(0, glow - 0.45) * 0.5).toFixed(3),
+    '--beat': `${Math.round(Math.min(ms, 1000))}ms`,
+  } as CSSProperties;
 }
 
 type Props = {
   director: Director; view: View; onCapture: () => void; firstCueHint: boolean; onCueHintShown: () => void;
+  hintStorage?: Storage;
   /** A dialog (the menu, her memories) is open over the stage: nothing here can be reached. */
   blocked?: boolean;
+  /** Let the app consume the release even if the line moves, and veto a multi-touch hold. */
+  onHold?: (pointerId: number) => boolean;
   /** Keep what she is hearing, without a long press (the 記住這句 button); defaults to a plain capture. */
   onKeep?: () => void;
   /** Fast-forward past what she has heard before (the 快轉聽過的話 button); defaults to the director's own. */
   onFastForward?: () => void;
 };
 
-export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown, blocked = false, onKeep, onFastForward }: Props) {
+export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown, hintStorage, blocked = false, onHold, onKeep, onFastForward }: Props) {
   const [shaking, setShaking] = useState<View['shakeLevel'] | null>(null);
   const lastShake = useRef(view.shake);
   useEffect(() => {
@@ -439,10 +441,8 @@ export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown,
   const [turn, turnGone] = useLinger(view.shiftingTo);
   const [choice, choiceGone] = useLinger(view.choice && view.focus === 'main' ? view.choice : null);
   const [waiting, waitingGone] = useLinger(view.waiting);
-  // Coming out of a daze, the blur and the sway are kept on (shrinking) until the screen is clear again.
-  const [daze, dazeClearing] = useLinger(view.daze, DAZE_CLEAR_MS);
   // During a real wait the corner clock walks from the wait's start time to its end, minute by minute.
-  const clockShown = useWaitClock(view, director.speed) ?? view.clock;
+  const clockShown = useWaitClock(view) ?? view.clock;
   const carded = view.phase === 'card' || view.phase === 'reset';
   const cardPhase = useRef(view.phase);
   if (carded) cardPhase.current = view.phase;
@@ -500,54 +500,66 @@ export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown,
   const keep = onKeep ?? (() => { if (director.capture()) onCapture(); });
 
   return (
-    <div className={className} ref={root} style={{ ['--wound' as string]: (director.tension / 100).toFixed(2) }} {...inertProps(blocked)}>
+    <div
+      className={className}
+      ref={root}
+      style={{ ['--wound' as string]: (director.tension / 100).toFixed(2) }}
+      onPointerMove={(event) => {
+        if (!director.settings.motion || event.pointerType !== 'mouse' || view.phase !== 'scene' || (!view.glows.length && !view.tone)) return;
+        const { style, clientWidth, clientHeight } = event.currentTarget;
+        style.setProperty('--light-x', `${(0.5 - event.clientX / clientWidth) * 18}px`);
+        style.setProperty('--light-y', `${(0.5 - event.clientY / clientHeight) * 12}px`);
+      }}
+      onPointerLeave={(event) => {
+        event.currentTarget.style.removeProperty('--light-x');
+        event.currentTarget.style.removeProperty('--light-y');
+      }}
+      {...inertProps(blocked)}
+    >
       <Rain kind={view.phase === 'idle' || view.phase === 'ending' ? null : view.rain ?? null} centerKey={view.center?.key} still={!director.settings.motion} />
-      <div className={`lt-heart${beat}`} style={pulse?.glow} aria-hidden="true" />
-      <div className="lt-world" {...inertProps(Boolean(view.recall || view.keep))}>
-        <div className={`lt-daze${daze ? ` daze-${daze}` : ''}${dazeClearing ? ' clearing' : ''}`}>
-          <div className={`lt-body${pulse?.jolt ? `${beat} jolting` : ''}${view.noise ? ` noise-${view.noise.level}` : ''}`} style={pulse?.jolt ?? undefined}>
-            {view.ripples.map((ripple) => <div key={ripple.key} data-key={ripple.key} className={`lt-ripple dist-${ripple.pos.dist}${ripple.look ? ` look-${ripple.look}` : ''}`} />)}
-            {turn && <div className={`lt-turn${turnGone ? ' gone' : ''}`} />}
+      <Glow glows={view.phase === 'idle' || view.phase === 'ending' ? NO_GLOWS : view.glows} tone={view.phase === 'idle' || view.phase === 'ending' ? null : view.tone} look={view.shiftingTo ?? focusPos} daze={view.daze} rain={view.rain} />
+      <div className={`lt-heart${beat}`} style={pulse ?? undefined} aria-hidden="true" />
+      <div className={`lt-world${view.noise ? ` noise-${view.noise.level}` : ''}`} {...inertProps(Boolean(view.recall || view.keep))}>
+        {view.ripples.map((ripple) => <div key={ripple.key} data-key={ripple.key} className={`lt-ripple dist-${ripple.pos.dist}${ripple.look ? ` look-${ripple.look}` : ''}`} />)}
+        {turn && <div className={`lt-turn${turnGone ? ' gone' : ''}`} />}
 
-            {periph.map(({ item, gone }) => {
-              const looked = lastLook.current.get(item.key);
-              if (gone && looked) {
-                return cloneElement(looked, { className: `${looked.props.className as string} gone`, disabled: true, tabIndex: -1, onClick: undefined, 'aria-hidden': true });
-              }
-              if (gone) return null;
-              const element = renderPeriph(item);
-              lastLook.current.set(item.key, element);
-              return element;
-            })}
+        {periph.map(({ item, gone }) => {
+          const looked = lastLook.current.get(item.key);
+          if (gone && looked) {
+            return cloneElement(looked, { className: `${looked.props.className as string} gone`, disabled: true, tabIndex: -1, onClick: undefined, 'aria-hidden': true });
+          }
+          if (gone) return null;
+          const element = renderPeriph(item);
+          lastLook.current.set(item.key, element);
+          return element;
+        })}
 
-            <div className="lt-center">
-              <div className="lt-center-inner" style={{ transform: focusPos ? leanOf(focusPos) : undefined }}>
-                {middle.map(({ line, role }) => <Line key={line.key} line={line} role={role} director={director} view={view} onCapture={onCapture} />)}
-                {holdSlot && <div className="lt-hold" style={{ height: centerHeight.current }} aria-hidden="true" />}
-                {view.teach && view.center && (
-                  <div className="lt-teach-keep" role="status">
-                    {view.teach === 'tap' ? tapLesson(director.settings.autoAdvance) : LESSON_TEXT[view.teach]}
-                    <span className="lt-sr">{LESSON_KEYS[view.teach]}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {side.length > 0 && (
-              <div className="lt-side">
-                {side.map(({ line, role }) => <Line key={line.key} line={line} role={role} side director={director} view={view} onCapture={onCapture} />)}
+        <div className="lt-center">
+          <div className="lt-center-inner" style={{ transform: focusPos ? leanOf(focusPos) : undefined }}>
+            {middle.map(({ line, role }) => <Line key={line.key} line={line} role={role} director={director} view={view} onCapture={onCapture} onHold={onHold} />)}
+            {holdSlot && <div className="lt-hold" style={{ height: centerHeight.current }} aria-hidden="true" />}
+            {view.teach && view.center && (
+              <div className="lt-teach-keep" role="status">
+                {view.teach === 'tap' ? tapLesson(director.settings.autoAdvance) : LESSON_TEXT[view.teach]}
+                <span className="lt-sr">{LESSON_KEYS[view.teach]}</span>
               </div>
             )}
-
-            {choice && !view.recall && !view.keep && <Choices director={director} choice={choice} gone={choiceGone} />}
-            {waiting && <Waiting gone={waitingGone} first={Boolean(waiting.first)} />}
           </div>
         </div>
+
+        {side.length > 0 && (
+          <div className="lt-side">
+            {side.map(({ line, role }) => <Line key={line.key} line={line} role={role} side director={director} view={view} onCapture={onCapture} onHold={onHold} />)}
+          </div>
+        )}
+
+        {choice && !view.recall && !view.keep && <Choices director={director} choice={choice} gone={choiceGone} />}
+        {waiting && <Waiting gone={waitingGone} first={Boolean(waiting.first)} />}
       </div>
 
       {/* What her hands do stays still and sharp, even while her body shakes or the room swims. */}
-      {view.recall && <RecallPicker director={director} recall={view.recall} />}
-      {view.interact && <Interaction director={director} interact={view.interact} />}
+      {view.recall && <RecallPicker director={director} recall={view.recall} storage={hintStorage} />}
+      {view.interact && <Interaction director={director} interact={view.interact} blocked={blocked || Boolean(view.keep || view.recall)} />}
       {card && <CardView card={card} phase={cardPhase.current} gone={cardGone} />}
       {(view.clock || view.place) && view.phase !== 'idle' && (
         <div className="lt-where">
@@ -612,12 +624,13 @@ export function Stage({ director, view, onCapture, firstCueHint, onCueHintShown,
   }
 }
 
-function Line({ line, role, side = false, director, view, onCapture }: { line: CenterLine; role: Role; side?: boolean; director: Director; view: View; onCapture: () => void }) {
+function Line({ line, role, side = false, director, view, onCapture, onHold }: { line: CenterLine; role: Role; side?: boolean; director: Director; view: View; onCapture: () => void; onHold: Props['onHold'] }) {
   const echo = role === 'echo' || role === 'leaving';
   const current = role === 'center' || role === 'away';
   const [holding, setHolding] = useState(false);
   const [kept, setKept] = useState(false);
   const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current !== null) window.clearTimeout(timer.current); }, []);
   const elapsed = (view.t - line.startedAt) / director.speed;
   // Phrase delays count from when this element mounted; re-deriving them each render would pull later phrases forward.
   const mountedAt = useRef(elapsed);
@@ -690,12 +703,16 @@ function Line({ line, role, side = false, director, view, onCapture }: { line: C
   }, [role]);
 
   const start = (event: ReactPointerEvent) => {
-    if (role === 'away' || (!line.perceived && !echo && line.kind === 'phone')) return;
+    if (event.button !== 0 || !event.isPrimary || role === 'away' || (!line.perceived && !echo && line.kind === 'phone')) return;
     event.stopPropagation();
+    const pointerId = event.pointerId;
     setHolding(true);
     timer.current = window.setTimeout(() => {
       timer.current = null;
-      if (director.capture(line.key)) { setKept(true); onCapture(); }
+      if (!ref.current?.closest('[inert]') && onHold?.(pointerId) !== false && director.capture(line.key)) {
+        setKept(true);
+        onCapture();
+      }
       setHolding(false);
     }, HOLD_MS);
   };
@@ -712,7 +729,7 @@ function Line({ line, role, side = false, director, view, onCapture }: { line: C
       data-story-animation={line.kind === 'phone' ? undefined : presentation.typography.story.animation}
       style={{ ['--echo-ms' as string]: `${ECHO_MS / director.speed}ms` }}
       onPointerDown={start}
-      onPointerUp={(event) => { if (timer.current !== null) { cancel(); director.hurry(); event.stopPropagation(); } }}
+      onPointerUp={cancel}
       onPointerLeave={cancel}
       onPointerCancel={cancel}
       onContextMenu={(event) => event.preventDefault()}
@@ -782,9 +799,26 @@ function fallbackOf(choice: NonNullable<View['choice']>): string {
 }
 
 function Choices({ director, choice, gone }: { director: Director; choice: NonNullable<View['choice']>; gone: boolean }) {
-  const timeoutMs = choice.timeout ? (choice.timeout * 1000) / director.speed : 0;
+  const timeoutMs = (choice.timeout ?? 0) * 1000;
   const fallback = fallbackOf(choice);
   const box = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = bar.current;
+    if (!element || gone) return;
+    let frame = 0;
+    let previous = -1;
+    const update = () => {
+      const fraction = Math.min(1, director.choiceRemainingMs(choice.key) / timeoutMs);
+      if (fraction !== previous) {
+        element.style.transform = `scaleX(${fraction})`;
+        previous = fraction;
+      }
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    return () => cancelAnimationFrame(frame);
+  }, [director, choice.key, gone, timeoutMs]);
   const tooSoon = useFreshGuard(choice.key);
   // She is being asked: focus goes to the question itself (a screen reader says 要回答了), unless a dialog holds
   // it. Not onto the first answer: a Space or Enter meant to hurry the line before would pick it. An arrow key or
@@ -797,8 +831,7 @@ function Choices({ director, choice, gone }: { director: Director; choice: NonNu
   return (
     <div
       ref={box}
-      className={`lt-choices${timeoutMs ? ' timed' : ''}${gone ? ' gone' : ''}`}
-      style={{ ['--timeout' as string]: `${timeoutMs}ms` }}
+      className={`lt-choices${gone ? ' gone' : ''}`}
       key={choice.key}
       role="group"
       aria-label="要回答了"
@@ -812,7 +845,7 @@ function Choices({ director, choice, gone }: { director: Director; choice: NonNu
           type="button"
           className={`lt-choice${option.disabled ? ' done' : ''}`}
           disabled={gone || option.disabled}
-          style={{ animationDelay: `${index * 140}ms, ${index * 140}ms` }}
+          style={{ animationDelay: `${index * 140}ms` }}
           aria-keyshortcuts={String(index + 1)}
           onClick={(event) => { event.stopPropagation(); if (!tooSoon(event)) director.choose(option.index); }}
         >
@@ -820,7 +853,7 @@ function Choices({ director, choice, gone }: { director: Director; choice: NonNu
           {option.disabled && <span className="lt-sr">（已經做過了）</span>}
         </button>
       ))}
-      {timeoutMs > 0 && <div className="lt-timer" aria-hidden="true" />}
+      {timeoutMs > 0 && <div ref={bar} className="lt-timer" aria-hidden="true" />}
       {fallback && <span className="lt-sr" id={`lt-choice-fallback-${choice.key}`}>{fallback}</span>}
       {choice.first && (
         <div className="lt-choice-teach" role="status">
@@ -833,6 +866,7 @@ function Choices({ director, choice, gone }: { director: Director; choice: NonNu
 }
 
 const RECALL_HINT_KEY = 'listening-town-recall-hint';
+export const RECALL_KEYS = '1234567890';
 
 /** What each first-play lesson says under the line it holds. */
 /** Tapping hurries, but the story is meant to be left to its own pace; manual reading waits for every tap. */
@@ -860,11 +894,11 @@ const LESSON_TEXT: Record<Exclude<NonNullable<View['teach']>, 'tap'>, string> = 
 };
 
 /** Memory Input: the lines she carried past midnight, one of which she may say out loud. */
-export function RecallPicker({ director, recall }: { director: Director; recall: NonNullable<View['recall']> }) {
+export function RecallPicker({ director, recall, storage }: { director: Director; recall: NonNullable<View['recall']>; storage?: Storage }) {
   const empty = recall.memories.length === 0;
-  const [firstTime] = useState(() => { try { return localStorage.getItem(RECALL_HINT_KEY) !== 'done'; } catch { return false; } });
+  const [firstTime] = useState(() => { try { return storage?.getItem(RECALL_HINT_KEY) !== 'done'; } catch { return false; } });
   // The how-to is spent only once there was something to pick from.
-  useEffect(() => { if (!empty) try { localStorage.setItem(RECALL_HINT_KEY, 'done'); } catch { /* ignore */ } }, [empty]);
+  useEffect(() => { if (!empty) try { storage?.setItem(RECALL_HINT_KEY, 'done'); } catch { /* ignore */ } }, [empty, storage]);
   const box = useRef<HTMLDivElement>(null);
   useModal(box);
   const tooSoon = useFreshGuard(recall.key, 400);
@@ -887,8 +921,8 @@ export function RecallPicker({ director, recall }: { director: Director; recall:
         : firstTime && <div className="lt-recall-hint" id="lt-recall-hint">選一句之前記下來的話，把它說出口</div>}
       <div className="lt-recall-list">
         {recall.memories.map((memory, index) => (
-          <button key={memory.key} type="button" className="lt-recall-item" aria-keyshortcuts={index < 9 ? String(index + 1) : undefined} onClick={(event) => { if (!tooSoon(event)) director.recallPick(memory.key); }}>
-            <span className="lt-key" aria-hidden="true">{index + 1}</span>
+          <button key={memory.key} type="button" className="lt-recall-item" aria-keyshortcuts={RECALL_KEYS[index]} onClick={(event) => { if (!tooSoon(event)) director.recallPick(memory.key); }}>
+            <span className="lt-key" aria-hidden="true">{RECALL_KEYS[index] ?? index + 1}</span>
             <span className={`lt-recall-text kind-${memory.kind}`}>{unstop(memory.kind === 'me' ? `「${memory.text}」` : memory.text)}</span>
             <span className="lt-recall-meta">{[memory.label, memory.clock, memory.place].filter(Boolean).join(' · ')}</span>
           </button>
@@ -900,7 +934,7 @@ export function RecallPicker({ director, recall }: { director: Director; recall:
 }
 
 /** The clock a running wait has reached (null when not waiting, or the wait has no end time). */
-function useWaitClock(view: View, speed: number): string | undefined {
+function useWaitClock(view: View): string | undefined {
   const waiting = view.waiting;
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -908,16 +942,10 @@ function useWaitClock(view: View, speed: number): string | undefined {
     const interval = window.setInterval(() => setTick((value) => value + 1), 1000);
     return () => window.clearInterval(interval);
   }, [waiting?.startedAt, waiting?.until]);
-  // view.t only refreshes on render; approximate progress from wall time since this wait was shown.
-  const started = useRef<{ key: number; at: number } | null>(null);
-  if (!waiting?.until) {
-    started.current = null;
-    return undefined;
-  }
-  if (started.current?.key !== waiting.startedAt) {
-    started.current = { key: waiting.startedAt, at: performance.now() - Math.max(0, view.t - waiting.startedAt) / speed };
-  }
-  const fraction = Math.min(1, ((performance.now() - started.current.at) * speed) / (waiting.seconds * 1000));
+  if (!waiting?.until) return undefined;
+  const alreadyElapsed = waiting.elapsedMs ?? 0;
+  const total = alreadyElapsed + waiting.seconds * 1000;
+  const fraction = total > 0 ? (alreadyElapsed + view.t - waiting.startedAt) / total : 1;
   return interpolateClock(waiting.clock ?? view.clock, waiting.until, fraction);
 }
 

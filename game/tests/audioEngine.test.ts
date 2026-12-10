@@ -362,6 +362,17 @@ describe('recipes against a strict fake AudioContext', () => {
     expect(errors).toEqual([]);
   });
 
+  it('synthesizes one brief impact when the braille stylus recording is unavailable', () => {
+    const ac = new FakeContext();
+    const c = ctxFor(ac as unknown as BaseAudioContext);
+
+    const duration = SFX_RECIPES.braille_stylus.play(c);
+    expect(duration).toBeLessThan(0.2);
+    expect(ac.sources.length).toBeGreaterThan(0);
+    expect(ac.sources.every((source) => source.started !== null && source.started <= c.t + 0.02)).toBe(true);
+    c.g.dispose();
+  });
+
   it('every ambient event recipe works', () => {
     const ac = fake();
     for (const [id, recipe] of Object.entries(AMBIENT_EVENTS)) {

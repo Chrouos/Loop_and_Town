@@ -305,6 +305,23 @@ ${options.map((text) => `            - text: ${text}\n              then:\n     
     until(() => director.view.center?.text === '她沒有說話。');
   });
 
+  it('changes the current question immediately when countdown settings are changed', () => {
+    const source = question(['「好。」']).replace('          options:', '          silence:\n            - narr: 她沒有說話。\n          options:');
+    const { director, tick, until } = play(build(source));
+    director.start();
+    until(() => Boolean(director.view.choice));
+    const original = director.view.choice!.timeout;
+    expect(original).toBeGreaterThan(0);
+    director.updateSettings({ untimedChoices: true });
+    expect(director.view.choice?.timeout).toBeUndefined();
+    expect(director.view.choice!.options.map((option) => option.text)).toContain('（沉默）');
+    for (let i = 0; i < 1200; i++) tick();
+    expect(director.view.choice).not.toBeNull();
+    director.updateSettings({ untimedChoices: false });
+    expect(director.view.choice!.options.map((option) => option.text)).not.toContain('（沉默）');
+    expect(director.choiceRemainingMs(director.view.choice!.key)).toBeGreaterThanOrEqual(original! * 1000);
+  });
+
   it('with the countdown on, silence is never an option on screen and is said as what time running out does', () => {
     const source = question(['「好。」']).replace('          options:', '          silence:\n            - narr: 她沒有說話。\n          options:');
     const { director, until } = play(build(source));

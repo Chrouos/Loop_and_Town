@@ -101,6 +101,30 @@ describe('reading a save', () => {
     expect(writeSave(storage, save)).toBe(true);
   });
 
+  it('preserves the newer save if its backup cannot be written', () => {
+    const raw = JSON.stringify({ version: SAVE_VERSION + 1, chapter: '7' });
+    const { storage, data } = memoryStorage({ [SAVE_KEY]: raw });
+    storage.full = true;
+    expect(setAsideNewerSave(storage)).toBe(false);
+    expect(data.get(SAVE_KEY)).toBe(raw);
+    expect(data.has(NEWER_KEY)).toBe(false);
+    storage.full = false;
+    expect(setAsideNewerSave(storage)).toBe(true);
+    expect(data.get(NEWER_KEY)).toBe(raw);
+  });
+
+  it.each(['entry', 'wait'] as const)('restores renamed flags from legacy %s checkpoints', (point) => {
+    const state = { tension: 30, flags: ['ruoqing_safe', 'c1_here'], knowledge: [], memories: [], seen: [] };
+    const script = build();
+    const index = script.scenes.get('s1')!.beats.findIndex((beat) => beat.k === 'wait');
+    const stored = { ...freshSave(), started: true, scene: 's1', flags: state.flags,
+      ...(point === 'entry' ? { entry: state } : { wait: { scene: 's1', index, endsAt: 15_000, state } }) };
+    const { storage } = memoryStorage({ [SAVE_KEY]: JSON.stringify(stored) });
+    const { director } = play(script, readSave(storage));
+    director.start();
+    expect([...director.loopFlags]).toEqual(['c1_ruoqing_safe', 'c1_here']);
+  });
+
   it('a newer save shows on the director as saveProblem, and the game plays on without writing', () => {
     const raw = JSON.stringify({ version: SAVE_VERSION + 1 });
     const { storage, data } = memoryStorage({ [SAVE_KEY]: raw });
@@ -206,6 +230,35 @@ describe('a reload replays the scene from where the save stands', () => {
     expect(again.lines).not.toContain('第一次聽到。');
   });
 
+  it('continues a menu-paused wait after reload without counting time spent in the menu', () => {
+    const script = build();
+    const { storage } = memoryStorage();
+    const first = play(script, { ...freshSave(), started: true }, storage);
+    first.director.start();
+    first.until(() => first.director.view.waiting !== null);
+    first.tick(250);
+    first.director.setPaused(true, true);
+    first.tick(10_000);
+
+    const again = play(script, readSave(storage));
+    again.tick(30_000);
+    again.director.start();
+    again.until(() => again.director.view.phase === 'scene');
+    expect(again.director.view.waiting?.seconds).toBeCloseTo(3.75);
+  });
+
+  it('starts counting wall time again when a menu-paused wait is sent to the background', () => {
+    const script = build();
+    const first = play(script, { ...freshSave(), started: true });
+    first.director.start();
+    first.until(() => first.director.view.waiting !== null);
+    const before = first.director.save.wait!.endsAt;
+    first.director.setPaused(true, true);
+    first.tick(10_000);
+    first.director.setPaused(true);
+    expect(first.director.save.wait!.endsAt).toBe(before + 10_000);
+  });
+
   it('a wait whose scene was edited above it is not resumed: the scene starts over from its entry', () => {
     const { storage } = memoryStorage();
     const first = play(build(), { ...freshSave(), started: true }, storage);
@@ -267,4 +320,81 @@ describe('a save that does not land', () => {
     director.updateSettings({ volume: 0.5 });
     expect(director.view.saveProblem).toBeNull();
   });
+});
+
+describe('memory IDs and replacement', () => {
+  const remembered = { key: '1-1', text: '上一幕的話。', kind: 'narr' as const, chapter: '1', loop: 1 };
+
+  it('keeps different lines independent after loading a scene', () => {
+    const { storage } = memoryStorage();
+    writeSave(storage, { ...freshSave(), started: true, scene: 's1', memories: [remembered] });
+    const { director, until } = play(build(), readSave(storage));
+    director.start();
+    until(() => Boolean(director.view.center));
+    expect(director.capture()).toBe(true);
+    const [first, second] = director.save.memories;
+    expect(first.key).not.toBe(second.key);
+    director.releaseMemory(second.key);
+    expect(director.save.memories).toEqual([first]);
+  });
+
+  it('repairs duplicate IDs in progress and both kinds of checkpoint', () => {
+    const { storage } = memoryStorage();
+    const memories = [remembered, { ...remembered, text: '另一幕的話。' }];
+    const state = { tension: 0, knowledge: [], flags: [], seen: [], memories };
+    writeSave(storage, { ...freshSave(), memories, entry: state, wait: { scene: 's1', index: 0, endsAt: 0, state } });
+    const save = readSave(storage);
+    for (const list of [save.memories, save.entry!.memories, save.wait!.state!.memories]) {
+      expect(list.map((memory) => memory.text)).toEqual(memories.map((memory) => memory.text));
+      expect(new Set(list.map((memory) => memory.key)).size).toBe(2);
+    }
+  });
+
+  it('keeps the story on the same line while deciding which memory to replace', () => {
+    const memories = Array.from({ length: 10 }, (_, i) => ({ ...remembered, key: String(i) }));
+    const { director, until, tick } = play(build(), { ...freshSave(), memories });
+    director.start();
+    until(() => Boolean(director.view.center));
+    expect(director.capture()).toBe(true);
+    expect(director.view.keep).toBeTruthy();
+    const { t, center } = director.view;
+    for (let i = 0; i < 30; i++) tick(200);
+    expect(director.view.t).toBe(t);
+    expect(director.view.center).toBe(center);
+    director.skipKeep();
+    tick(200);
+    expect(director.view.t).toBeGreaterThan(t);
+  });
+});
+
+it('keeps manual additions and removals when continuing from a scene or a wait', () => {
+  const old = { key: 'old', text: '前一天的話。', kind: 'narr' as const, chapter: '1', loop: 1 };
+  const script = build();
+  const { storage } = memoryStorage();
+  const first = play(script, { ...freshSave(), started: true, scene: 's1', memories: [old] }, storage);
+  first.director.start();
+  first.until(() => first.director.view.center?.text === '第一次聽到。');
+  expect(first.director.capture()).toBe(true);
+  const remembered = first.director.save.memories.at(-1)!;
+  first.director.releaseMemory(old.key);
+  const resumedScene = play(script, readSave(storage));
+  resumedScene.director.start();
+  expect(resumedScene.director.save.memories).toEqual([remembered]);
+
+  first.until(() => first.director.view.waiting !== null);
+  first.director.releaseMemory(remembered.key);
+  const resumedWait = play(script, readSave(storage));
+  resumedWait.director.start();
+  expect(resumedWait.director.save.memories).toEqual([]);
+});
+
+it('exposes time already spent in a resumed clock wait', () => {
+  const script = build(SCRIPT.replace('- { wait: 4 }', '- { wait: 40, clock: "06:12", until: "06:22" }'));
+  const scene = script.scenes.get('s1')!;
+  const wait = { scene: scene.id, index: scene.beats.findIndex((beat) => beat.k === 'wait'), endsAt: 20_000 };
+  const { director, until } = play(script, { ...freshSave(), started: true, scene: scene.id, wait });
+  director.start();
+  until(() => director.view.waiting !== null);
+  expect(director.view.waiting).toMatchObject({ clock: '06:12', until: '06:22' });
+  expect(director.view.waiting!.elapsedMs).toBeGreaterThanOrEqual(20_000);
 });

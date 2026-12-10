@@ -6,11 +6,12 @@ import { ATTRIBUTION_CREDITS } from './audio/credits';
 import { sampleUrl } from './audio/samples';
 import { parseSoundSources, type SoundSource } from './audio/sourceList';
 import { Director, toChineseNumber } from './engine/director';
-import { DEFAULT_SETTINGS, FONT_SIZES, MEMORY_CAPACITY, SAVE_KEY, loadSave, setAsideNewerSave, writeSave, type FontSize, type GameSave, type Memory, type SaveProblem } from './engine/save';
+import { DEFAULT_SETTINGS, FONT_SIZES, MEMORY_CAPACITY, SAVE_KEY, freshSave, loadSave, setAsideNewerSave, writeSave, type FontSize, type GameSave, type Memory, type SaveProblem } from './engine/save';
 import { TEXT_CPS_MAX, TEXT_CPS_MIN, type TextSpeed } from './engine/text';
 import { loadGameScript } from './script/load';
 import { CHAPTER_NUMERALS } from './script/types';
-import { arrowsBetween, CONTROL, inertProps, Stage, unstop, useModal } from './ui/Stage';
+import { arrowsBetween, CONTROL, inertProps, RECALL_KEYS, Stage, unstop, useModal } from './ui/Stage';
+import { COVER, coverState } from './ui/cover';
 import { placeOf } from './ui/geometry';
 import './ui/game.css';
 
@@ -20,14 +21,69 @@ type VolumeKey = (typeof VOLUME_CONTROLS)[number][0];
 const CURSOR_REST_MS = 3000;
 const HINT_KEY = 'listening-town-cue-hint';
 const TITLE_FADE_MS = 900;
-/** The title surfacing: someone walks past on water, right to left, a drop and a ripple at each step (ms after it starts). */
-const TITLE_STEPS: { at: number; x: string; pos: SpatialPos; gain: number }[] = [
-  { at: 500, x: '84%', pos: { dir: 'right', dist: 'mid' }, gain: 0.6 },
-  { at: 1100, x: '50%', pos: { dir: 'center', dist: 'near' }, gain: 0.8 },
-  { at: 1700, x: '16%', pos: { dir: 'left', dist: 'mid' }, gain: 0.6 },
+/**
+ * The title surfacing, in the clock shop: one clock, then two, four, eight, sixteen, each somewhere else in the room
+ * on its own beat; they stop, a strike (TITLE_DING), and a drop falls and 灰潮鎮 spreads out like ink in water.
+ */
+/** Where each clock hangs: scattered over the room (x right, y back, -1..1), not on the eight directions or a ring.
+ *  The first is plainly off to the left, so the one clock alone already has a place. */
+const TITLE_CLOCKS: { x: number; y: number; pos: SpatialPos; angle: number; radius: number }[] = (() => {
+  let seed = 11;
+  const next = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const spots: [number, number][] = [[-0.62, 0.08]];
+  while (spots.length < 16) {
+    const spot: [number, number] = [next() * 0.92, next() * 0.86];
+    // Not on top of the middle (where the name comes up), nor right beside another clock.
+    if (Math.hypot(spot[0], spot[1]) < 0.28 || spots.some(([x, y]) => Math.hypot(x - spot[0], y - spot[1]) < 0.3)) continue;
+    spots.push(spot);
+  }
+  return spots.map(([x, y]) => {
+    const far = Math.min(1, Math.hypot(x, y));
+    return { x, y, pos: { dir: 'front', dist: far < 0.5 ? 'near' : far < 0.8 ? 'mid' : 'far' }, angle: (Math.atan2(x, -y) * 180) / Math.PI, radius: 1 + far * 5 };
+  });
+})();
+const TITLE_BEAT = 800;
+/** Beat on which clock `n` starts: so 1, 2, 4, 8 and 16 are going on beats 0 to 4. */
+const clockJoins = (n: number) => (n === 0 ? 0 : Math.floor(Math.log2(n)) + 1);
+/** The clocks all stop on the sixth beat; a second of nothing, then the strike, and from it a point in the middle
+ *  stretches out both ways into a line, the water's surface, where the drop lands. */
+const TITLE_HUSH = TITLE_BEAT * 5;
+const TITLE_DING = TITLE_HUSH + 1000;
+const TITLE_LINE_MS = 1800;
+/** Then the tide: the line rises over where the name is, then ebbs (back a little, then all the way), and 退潮以後 is
+ *  left dry above it; below the waterline it is still under water. */
+const TITLE_TIDE_AT = TITLE_DING + 1500;
+const TITLE_TIDE_MS = 4200;
+/** Then 第七封信 and its braille under it, read by a fingertip left to right, one character at a time. */
+const TITLE_LETTER_AT = TITLE_TIDE_AT + TITLE_TIDE_MS - 400;
+const TITLE_READ_AT = TITLE_LETTER_AT + 500;
+const TITLE_READ_CHAR_MS = 600;
+/** Under the braille, once read through: how she reads it now (COVER). */
+const TITLE_LINE_AT = TITLE_READ_AT + 4 * TITLE_READ_CHAR_MS;
+const TITLE_MENU_AT = TITLE_LINE_AT + 1600;
+/** The title waits this long at most for its recordings, then goes on with whatever has come. */
+const TITLE_PRELOAD_MS = 2500;
+/** Every tick before the strike: each clock a little fast or slow, and somewhere else inside the beat. */
+const TITLE_TICKS: { at: number; clock: number; tock: boolean }[] = TITLE_CLOCKS.flatMap((_, clock) => {
+  const period = TITLE_BEAT * (1 + (((clock * 7) % 9) - 4) * 0.025);
+  const phase = clock === 0 ? 0 : ((clock * 0.618) % 1) * TITLE_BEAT;
+  const ticks = [];
+  for (let at = 150 + clockJoins(clock) * TITLE_BEAT + phase, n = 0; at < TITLE_HUSH - 60; at += period, n++) ticks.push({ at: Math.round(at), clock, tock: n % 2 === 1 });
+  return ticks;
+});
+const TITLE_SOUNDS: SfxId[] = ['clock_tick', 'clock_ding', 'wave', 'braille_read'];
+/** The letter, 不要回來, in Taiwanese braille: initial, rime, tone a character (要 has no initial), as dot numbers. */
+const LETTER_BRAILLE: { char: string; cells: number[][] }[] = [
+  { char: '不', cells: [[1, 3, 5], [3, 4], [5]] }, // ㄅ ㄨ ˋ
+  { char: '要', cells: [[2, 4, 6], [5]] }, // ㄧㄠ ˋ
+  { char: '回', cells: [[1, 2, 3, 5], [1, 2, 4, 6], [2]] }, // ㄏ ㄨㄟ ˊ
+  { char: '來', cells: [[1, 4], [2, 4, 5, 6], [2]] }, // ㄌ ㄞ ˊ
 ];
-/** Then 第七封信, uncovered left to right by a wind that comes round behind her from the left to the right. */
-const TITLE_WIND_AT = 2600;
+/** Where the fingertip is, character by character: on the paper in front of her, an arm's length off, moving a little
+ *  to the right with each one (degrees from straight ahead), never round past her ears. */
+const READ_ANGLES = [-21, -7, 7, 21];
+/** Each character its own stroke: a different take, a touch faster or slower. */
+const READ_RATES = [1, 0.94, 1.05, 0.97];
 // The mouse cursor hides over the stage after this long without moving, during play.
 const CURSOR_IDLE_MS = 3000;
 
@@ -45,8 +101,10 @@ async function requestWakeLock(): Promise<WakeLockLike | null> {
 
 function params() {
   const search = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
+  const speed = Number(search.get('fast'));
+  const tension = Number(search.get('tension'));
   return {
-    speed: Math.max(1, Number(search.get('fast') ?? 1) || 1),
+    speed: Number.isFinite(speed) ? Math.min(100, Math.max(1, speed)) : 1,
     chapter: search.get('chapter'),
     // ?scene=c1_1752 starts at one scene (with earlier chapters' knowledge unless ?know=0); ?flags=a,b sets loop flags.
     scene: search.get('scene'),
@@ -58,7 +116,7 @@ function params() {
     dev: search.has('dev'),
     debug: search.has('debug'),
     // ?tension=70 starts her that wound up (testing the hidden tension bands).
-    tension: search.get('tension'),
+    tension: search.has('tension') && Number.isFinite(tension) ? tension : null,
   };
 }
 
@@ -103,17 +161,24 @@ function DeveloperPanel({ director }: { director: Director }) {
   );
 }
 
-export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
+export function GameApp({ storage = safeStorage(), fontsReady }: { storage?: Storage; fontsReady?: Promise<unknown> }) {
   const options = useMemo(params, []);
   const report = useMemo(() => loadGameScript(), []);
+  const startScene = options.scene && report.script.scenes.has(options.scene) ? options.scene : null;
+  const startChapter = options.chapter && report.script.order.includes(options.chapter) ? options.chapter : null;
+  const playtest = options.dev || options.scene !== null || options.chapter !== null || options.tension !== null;
+  const hintStorage = playtest ? undefined : storage;
   const audio = useMemo<AudioEngine>(() => createAudioEngine(), []);
   const director = useMemo(() => {
-    if (options.reset) { try { storage?.removeItem(SAVE_KEY); } catch { /* nothing to clear */ } }
-    const { save, problem } = loadSave(storage);
-    const created = new Director(report.script, save, { audio, vibrate, persist: (next: GameSave) => writeSave(storage, next), wallNow: () => Date.now() }, { speed: options.speed, saveProblem: problem });
-    if (options.tension !== null && Number.isFinite(Number(options.tension))) created.setTension(Number(options.tension));
+    if (options.reset && !playtest) { try { storage?.removeItem(SAVE_KEY); } catch { /* nothing to clear */ } }
+    const loaded = loadSave(options.reset && playtest ? undefined : storage, { readOnly: playtest });
+    const save = startScene || startChapter ? freshSave({ ...loaded.save, endings: [] }) : loaded.save;
+    const created = new Director(report.script, save, {
+      audio, vibrate, persist: (next: GameSave) => playtest || writeSave(storage, next), wallNow: () => Date.now(),
+    }, { speed: options.speed, saveProblem: playtest ? null : loaded.problem });
+    if (options.tension !== null) created.setTension(options.tension);
     return created;
-  }, [audio, options, report, storage]);
+  }, [audio, options, playtest, report, startChapter, startScene, storage]);
   useSyncExternalStore(director.subscribe, director.getVersion);
   const view = director.view;
   const fontStyle = { ...typographyStyle, '--text-scale': FONT_SIZES[director.settings.fontSize].scale } as CSSProperties;
@@ -122,6 +187,8 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   // The two corner buttons open two different things: what she carries, and the game's own menu.
   const [overlay, setOverlay] = useState<'memory' | 'menu' | 'calib' | null>(null);
   const menu = overlay !== null;
+  const menuOpen = useRef(menu);
+  const hiddenAt = useRef<number | null>(null);
   // Which page of the menu is open.
   const [menuTab, setMenuTab] = useState<MenuTab>('settings');
   const previousVolumes = useRef<Partial<Record<VolumeKey, number>>>({});
@@ -131,7 +198,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   }, []);
   const [note, setNote] = useState<CornerNote | null>(null);
   const [pulse, setPulse] = useState(0);
-  const [cueHint, setCueHint] = useState(() => { try { return storage?.getItem(HINT_KEY) !== 'done'; } catch { return true; } });
+  const [cueHint, setCueHint] = useState(() => { try { return hintStorage?.getItem(HINT_KEY) !== 'done'; } catch { return true; } });
 
   // Expose a small automation surface for headless verification.
   useEffect(() => { (window as unknown as { __game: unknown }).__game = { director, audio, setScreen }; }, [audio, director]);
@@ -152,20 +219,33 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
 
   // Leaving the page pauses the scene; a real-time wait keeps counting.
   useEffect(() => {
-    let hiddenAt = 0;
     const onVisibility = () => {
-      if (document.hidden) { hiddenAt = Date.now(); director.setPaused(true); audio.suspend(); }
-      else {
+      if (document.hidden) {
+        if (!menuOpen.current) hiddenAt.current ??= Date.now();
+        director.setPaused(true, menuOpen.current);
+        director.stopFastForward();
+        audio.suspend();
+      } else {
         audio.resume();
-        if (!menu) director.setPaused(false);
-        if (hiddenAt) director.catchUpWait(Date.now() - hiddenAt);
+        if (hiddenAt.current !== null) director.catchUpWait(Date.now() - hiddenAt.current);
+        hiddenAt.current = null;
+        director.setPaused(menuOpen.current, menuOpen.current);
       }
     };
+    if (document.hidden) onVisibility();
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [audio, director, menu]);
+  }, [audio, director]);
 
-  useEffect(() => { director.setPaused(menu); }, [director, menu]);
+  useEffect(() => {
+    menuOpen.current = menu;
+    if (document.hidden) {
+      if (menu) hiddenAt.current = null;
+      else hiddenAt.current ??= Date.now();
+    }
+    director.setPaused(menu || document.hidden, menu);
+    if (menu) director.stopFastForward();
+  }, [director, menu]);
 
   // On the black screen a mouse cursor left resting is the one thing in sight: it goes after 3 s still.
   const [calm, setCalm] = useState(false);
@@ -229,6 +309,17 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   // 聲音測試 from the menu: the same check of the headphones, then back to the menu where it was asked for.
   const [retest, setRetest] = useState(false);
 
+  const titlePreload = useCallback((ids: readonly SfxId[]) => audio.preload?.(ids) ?? Promise.resolve(), [audio]);
+  const returnToTitle = useCallback(() => {
+    audio.hush?.();
+    audio.silence(500);
+    audio.setAttention(0);
+    audio.setDaze(0);
+    audio.setNoise(1);
+    setOverlay(null);
+    setScreen('title');
+  }, [audio]);
+
   const applySettings = useCallback(() => {
     const settings = director.settings;
     audio.setEnabled(settings.audio && !options.mute);
@@ -253,17 +344,18 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       await unlocked;
       applySettings();
       const rest = TITLE_FADE_MS - (performance.now() - startedAt);
-      if (rest > 0 && !reducedMotion()) await new Promise((resolve) => window.setTimeout(resolve, rest));
+      const fade = rest > 0 && !reducedMotion() ? new Promise((resolve) => window.setTimeout(resolve, rest)) : undefined;
+      await Promise.all([fade, fontsReady]);
     } finally { starting.current = false; setLeaving(false); }
     applySettings();
-    if (options.scene && director.jumpToScene(options.scene, options.know, options.flags)) { setScreen('play'); return; }
-    if (options.chapter) { setScreen('play'); director.jumpToChapter(options.chapter, options.know); return; }
+    if (startScene && director.jumpToScene(startScene, options.know, options.flags)) { setScreen('play'); return; }
+    if (startChapter) { setScreen('play'); director.jumpToChapter(startChapter, options.know); return; }
     if (director.save.finished && after !== 'over') { setScreen('play'); director.selectChapter('final'); return; }
     if (director.save.finished) director.newGame();
     if (!director.save.calibrated && options.speed === 1) { setScreen('calibrate'); return; }
     setScreen('play');
     director.start();
-  }, [applySettings, audio, director, options]);
+  }, [applySettings, audio, director, fontsReady, options, startChapter, startScene]);
 
   // The memory button: at a question she may say one of them; any other time it just shows what she carries.
   const openMemory = useCallback(() => {
@@ -307,16 +399,20 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
   }, [director]);
   // A two-finger tap is the fast-forward, not a tap: its fingers neither hurry the line nor stop the fast-forward.
   const twoFinger = useRef(false);
+  const heldPointers = useRef(new Set<number>());
   useEffect(() => {
     if (screen !== 'play') return;
     const touches = new Set<number>();
     const down = (event: PointerEvent) => {
+      heldPointers.current.delete(event.pointerId);
+      if (event.target instanceof Element && event.target.closest('.lt-hold-pad')) heldPointers.current.add(event.pointerId);
       if (event.pointerType === 'touch') touches.add(event.pointerId);
       if (touches.size === 2 && !twoFinger.current) { twoFinger.current = true; fastForward(); return; }
       if (!twoFinger.current) director.stopFastForward();
     };
     const up = (event: PointerEvent) => {
       touches.delete(event.pointerId);
+      if (heldPointers.current.has(event.pointerId)) window.setTimeout(() => heldPointers.current.delete(event.pointerId), 0);
       // Cleared after this release has been handled (the stage's own pointerup runs after this capture listener).
       if (touches.size === 0 && twoFinger.current) window.setTimeout(() => { twoFinger.current = false; }, 0);
     };
@@ -327,6 +423,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       window.removeEventListener('pointerdown', down, true);
       window.removeEventListener('pointerup', up, true);
       window.removeEventListener('pointercancel', up, true);
+      heldPointers.current.clear();
     };
   }, [director, fastForward, screen]);
 
@@ -355,16 +452,16 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
     return () => { window.removeEventListener('pointerdown', press, true); window.removeEventListener('focusin', focus, true); };
   }, []);
 
-  // Keyboard: Space/Enter hurries, holding Space (or K) keeps the line, digits choose, M opens her memories, H what
-  // she just heard, holding F fast-forwards past what she has heard before, Esc closes whatever is on top (or opens
-  // the menu). Space/Enter on a control the keyboard reached press that control. Any key but F ends a fast-forward.
+  // Space/Enter hurries, holding Space (or K) keeps the line, digits choose, M opens memories, and F fast-forwards.
+  // Esc closes the top dialog or opens the menu. Space/Enter on a focused control activates it.
   useEffect(() => {
     if (screen !== 'play') return;
     let holdTimer: number | null = null;
     let spaceTaken = false;
     const down = (event: KeyboardEvent) => {
-      const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
-      if ((event.key === 'f' || event.key === 'F') && bare) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      if (event.repeat && /^(Escape|[mM0-9])$/.test(event.key)) return;
+      if (event.key === 'f' || event.key === 'F') {
         if (!event.repeat && !overlay && !view.keep && !view.recall) fastForward();
         return;
       }
@@ -373,25 +470,26 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       if (overlay === 'calib') return;
       if (view.recall) {
         if (event.key === 'Escape') { director.recallPick(null); return; }
-        const memory = /^[1-9]$/.test(event.key) ? view.recall.memories[Number(event.key) - 1] : undefined;
+        const index = event.key.length === 1 ? RECALL_KEYS.indexOf(event.key) : -1;
+        const memory = view.recall.memories[index];
         if (memory) director.recallPick(memory.key);
         return;
       }
       const target = event.target instanceof HTMLElement ? event.target : null;
       const onControl = Boolean(target?.matches(CONTROL)) && target !== pointerOn.current;
-      const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (event.key === 'Escape') {
         if (overlay) setOverlay(null);
         else if (view.keep) director.skipKeep();
         else openMenu();
         return;
       }
-      if ((event.key === 'm' || event.key === 'M') && plain) {
+      if (view.keep) return;
+      if (event.key === 'm' || event.key === 'M') {
         if (overlay === 'memory') setOverlay(null);
         else if (!overlay) openMemory();
         return;
       }
-      if (menu || view.keep) return;
+      if (menu) return;
       if (/^[1-9]$/.test(event.key) && view.choice) {
         const option = view.choice.options[Number(event.key) - 1];
         if (option) director.choose(option.index);
@@ -404,7 +502,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
         if (to) { event.preventDefault(); to.focus(); }
         return;
       }
-      if ((event.key === 'k' || event.key === 'K') && plain) {
+      if (event.key === 'k' || event.key === 'K') {
         if (!event.repeat) keepLine();
         return;
       }
@@ -429,12 +527,20 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       // The press was the stage's: the button the pointer left focused must not fire on release.
       if (spaceTaken) { event.preventDefault(); spaceTaken = false; }
     };
+    const blur = () => {
+      if (holdTimer !== null) window.clearTimeout(holdTimer);
+      holdTimer = null;
+      spaceTaken = false;
+      director.stopFastForward();
+    };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
     return () => {
       if (holdTimer !== null) window.clearTimeout(holdTimer);
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
     };
   }, [director, fastForward, keepLine, menu, menuTab, openMemory, openMenu, overlay, screen, view.choice, view.keep, view.recall]);
 
@@ -449,30 +555,61 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
     );
   }
 
+  const menuDialogs = (
+    <>
+      {overlay === 'menu' && (
+        <Menu
+          director={director}
+          previousVolumes={previousVolumes.current}
+          tab={menuTab}
+          onTab={setMenuTab}
+          onClose={() => setOverlay(null)}
+          onTitle={returnToTitle}
+          onSettings={applySettings}
+          onCalibrate={() => setOverlay('calib')}
+          titleSettings={screen === 'title'}
+          dev={options.dev}
+        />
+      )}
+      {overlay === 'calib' && <div className="lt-recalib"><Calibration audio={audio} again onDone={() => setOverlay('menu')} /></div>}
+    </>
+  );
+
   if (screen === 'title') {
     return (
       <div className="lt-app" style={fontStyle}>
-        <Title
-          save={director.save}
-          leaving={leaving}
-          awake={audio.ready}
-          onWake={() => { void audio.unlock().then(applySettings); }}
-          sound={(id, pos, opts) => audio.play(id, pos, opts)}
-          onStart={() => { void begin(); }}
-          onStartOver={() => { void begin('over'); }}
-        />
+        <div {...inertProps(menu)}>
+          <Title
+            save={director.save}
+            leaving={leaving}
+            awake={audio.ready}
+            onWake={() => { void audio.unlock().then(applySettings); }}
+            sound={(id, pos, opts) => audio.play(id, pos, opts)}
+            preload={titlePreload}
+            onStart={() => { void begin(); }}
+            onStartOver={() => { void begin('over'); }}
+            onSettings={() => openMenu()}
+            onExit={() => { audio.hush?.(); audio.silence(200); }}
+          />
+        </div>
+        {menuDialogs}
         {view.saveProblem && (
           <SaveNotice
+            behind={menu}
             problem={view.saveProblem}
             onDismiss={() => director.dismissSaveProblem()}
-            onStartOver={() => { setAsideNewerSave(storage); director.startOverHere(); }}
+            onStartOver={() => {
+              if (!setAsideNewerSave(storage)) return false;
+              director.startOverHere();
+              return true;
+            }}
           />
         )}
       </div>
     );
   }
   if (screen === 'calibrate') return <div className="lt-app" style={fontStyle}><Calibration audio={audio} onDone={finishCalibration} /></div>;
-  if (view.phase === 'ending') return <div className="lt-app" style={fontStyle}><Ending which={view.ending ?? 'c'} onBack={() => { setScreen('title'); }} /></div>;
+  if (view.phase === 'ending') return <div className="lt-app" style={fontStyle}><Ending which={view.ending ?? 'c'} onBack={returnToTitle} /></div>;
 
   // Every question lights the memory button the same way, wanted or not, so its lighting up gives nothing away.
   const answering = Boolean(view.choice) && view.focus === 'main' && !view.recall;
@@ -485,7 +622,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       className={`lt-app${calm && !menu ? ' calm' : ''}`}
       style={fontStyle}
       onPointerUp={(event) => {
-        if (menu || twoFinger.current) return;
+        if (heldPointers.current.delete(event.pointerId) || behind || twoFinger.current || event.button !== 0) return;
         const target = event.target as HTMLElement;
         if (target.closest('button') || target.closest('.lt-interact') || director.view.interact) return;
         director.hurry();
@@ -495,8 +632,13 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
         director={director}
         view={view}
         onCapture={() => setPulse((value) => value + 1)}
+        onHold={(pointerId) => {
+          heldPointers.current.add(pointerId);
+          return !twoFinger.current;
+        }}
         firstCueHint={cueHint}
-        onCueHintShown={() => { setCueHint(false); try { storage?.setItem(HINT_KEY, 'done'); } catch { /* ignore */ } }}
+        onCueHintShown={() => { setCueHint(false); try { hintStorage?.setItem(HINT_KEY, 'done'); } catch { /* ignore */ } }}
+        hintStorage={hintStorage}
         blocked={menu}
         onKeep={keepLine}
         onFastForward={fastForward}
@@ -540,20 +682,7 @@ export function GameApp({ storage = safeStorage() }: { storage?: Storage }) {
       {view.saveProblem === 'failed' && <SaveNotice problem="failed" onDismiss={() => director.dismissSaveProblem()} behind={behind} />}
       {view.keep && <KeepPrompt director={director} memory={view.keep} behind={menu} />}
       {overlay === 'memory' && <MemoryPanel director={director} onClose={() => setOverlay(null)} />}
-      {overlay === 'menu' && (
-        <Menu
-          director={director}
-          previousVolumes={previousVolumes.current}
-          tab={menuTab}
-          onTab={setMenuTab}
-          onClose={() => setOverlay(null)}
-          onTitle={() => { setOverlay(null); setScreen('title'); }}
-          onSettings={applySettings}
-          onCalibrate={() => setOverlay('calib')}
-          dev={options.dev}
-        />
-      )}
-      {overlay === 'calib' && <div className="lt-recalib"><Calibration audio={audio} again onDone={() => setOverlay('menu')} /></div>}
+      {menuDialogs}
     </div>
   );
 }
@@ -586,38 +715,150 @@ type TitleProps = {
   awake: boolean;
   onWake: () => void;
   sound: (id: SfxId, pos: SpatialPos, opts?: SfxOpts) => void;
+  preload: (ids: readonly SfxId[]) => Promise<void>;
   onStart: () => void;
   onStartOver: () => void;
+  onSettings: () => void;
+  onExit: () => void;
 };
 
-function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: TitleProps) {
+/** Before the first tap, every time the page opens: how to listen, what might be hard to take, and that it reads itself. */
+const NOTICE = [
+  '這是一個建議用聽的遊戲，請戴上耳機。',
+  '遊戲裡有突然的大聲響、很淡的閃光和畫面晃動，也有人受傷、死亡的情節。對光或聲音比較敏感的話，可以在右下角的選單關掉「畫面晃動與閃光」，或把音量調小。',
+  '對話預設自動進行，不需額外點擊，除了互動外，建議以此遊戲遊玩方式體驗最佳。',
+];
+
+/** Words that have come apart: three bands of the same text, the middle and bottom ones pushed off line (game.css);
+ *  only the first is read out. Still, never moving: nothing on the title flickers. */
+function Shards({ text, broken }: { text: string; broken: boolean }) {
+  if (!broken) return <>{text}</>;
+  return (
+    <span className="lt-shards">
+      <span className="lt-shard">{text}</span>
+      <span className="lt-shard" aria-hidden="true">{text}</span>
+      <span className="lt-shard" aria-hidden="true">{text}</span>
+    </span>
+  );
+}
+
+/**
+ * The water's edge, one irregular wave (three sines over WAVE_EM, so it tiles), drawn three ways in em units of the
+ * name: the waterline across the screen, and the masks that keep the name dry above it and under water below it.
+ * The name's line box is NAME_LINE_EM tall; the masks are 3 of those tall so the edge (up to ±0.24em) can travel
+ * past either end.
+ */
+const WAVE_EM = 6;
+const NAME_LINE_EM = 1.4;
+const waveAt = (x: number) => {
+  const t = (2 * Math.PI * x) / WAVE_EM;
+  return 0.13 * Math.sin(t + 0.4) + 0.06 * Math.sin(2 * t + 1.9) + 0.035 * Math.sin(3 * t + 4.1) + 0.015 * Math.sin(5 * t + 2.6);
+};
+const WAVE_XS = Array.from({ length: 49 }, (_, i) => (i * WAVE_EM) / 48);
+const edgeAt = (base: number) => WAVE_XS.map((x) => `${x.toFixed(3)},${(base + waveAt(x)).toFixed(3)}`);
+const svgUrl = (viewH: number, body: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${WAVE_EM} ${viewH}' preserveAspectRatio='none'>${body}</svg>`)}")`;
+const TITLE_WAVES = {
+  '--wave-line': svgUrl(0.8, `<polyline points='${edgeAt(0.4).join(' ')}' fill='none' stroke='rgba(236,230,218,0.5)' stroke-width='1.2' vector-effect='non-scaling-stroke'/>`),
+  // Dry: everything above an edge 2 line-heights down. Wet: everything below an edge 1 line-height down.
+  '--wave-dry': svgUrl(NAME_LINE_EM * 3, `<polygon points='0,0 ${WAVE_EM},0 ${edgeAt(NAME_LINE_EM * 2).reverse().join(' ')}' fill='black'/>`),
+  '--wave-wet': svgUrl(NAME_LINE_EM * 3, `<polygon points='0,${NAME_LINE_EM * 3} ${WAVE_EM},${NAME_LINE_EM * 3} ${edgeAt(NAME_LINE_EM).reverse().join(' ')}' fill='black'/>`),
+} as CSSProperties;
+
+/** The title's beats for game.css, so the drawing keeps time with the sound. */
+const TITLE_TIMING = {
+  ...TITLE_WAVES,
+  '--title-ding': `${TITLE_DING}ms`,
+  '--title-line-ms': `${TITLE_LINE_MS}ms`,
+  '--title-tide': `${TITLE_TIDE_AT}ms`,
+  '--title-tide-ms': `${TITLE_TIDE_MS}ms`,
+  '--title-line-life': `${TITLE_TIDE_AT - TITLE_DING + TITLE_TIDE_MS + 300}ms`,
+  '--title-letter': `${TITLE_LETTER_AT}ms`,
+  '--title-line': `${TITLE_LINE_AT}ms`,
+} as CSSProperties;
+
+function Title({ save, leaving, awake, onWake, sound, preload, onStart, onStartOver, onSettings, onExit }: TitleProps) {
   const inProgress = save.started && !save.finished;
-  // Browsers keep sound shut until a tap, and the title is made of sound: before one, only the headphones line asks for it.
-  const [gate, setGate] = useState(!awake);
+  // Browsers keep sound shut until a tap, and the title is made of sound: before one, the notice asks for it.
+  const [page, setPage] = useState<'notice' | 'intro' | 'main' | 'replay'>(awake ? 'intro' : 'notice');
+  // The clocks keep time with each other, so they wait (briefly) until their recordings are all at hand.
+  const [go, setGo] = useState(false);
   useEffect(() => {
-    if (gate) return;
-    const timers = TITLE_STEPS.map((step) => window.setTimeout(() => sound('drip', step.pos, { gain: step.gain }), step.at));
-    timers.push(window.setTimeout(() => sound('wind_gust', { dir: 'left', dist: 'mid' }, { gain: 0.7, to: { dir: 'right', dist: 'mid' } }), TITLE_WIND_AT));
+    if (page !== 'intro') return;
+    let alive = true;
+    const timer = window.setTimeout(() => { if (alive) setGo(true); }, TITLE_PRELOAD_MS);
+    void preload(TITLE_SOUNDS).then(() => { if (alive) setGo(true); });
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [page, preload]);
+  // Held in a ref: the parent passes a fresh callback each render, which must not restart the clocks.
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  useEffect(() => {
+    if (!go || page !== 'intro') return;
+    const sound = soundRef.current;
+    const at = (ms: number, play: () => void) => window.setTimeout(play, ms);
+    const timers = TITLE_TICKS.map((tick) => {
+      const clock = TITLE_CLOCKS[tick.clock];
+      return at(tick.at, () => sound('clock_tick', clock.pos, { gain: 0.5, angle: clock.angle, radius: clock.radius }));
+    });
+    timers.push(at(TITLE_DING, () => sound('clock_ding', { dir: 'front', dist: 'near' }, { gain: 1 })));
+    // The tide comes in over the name, and a smaller wave as it ebbs and comes back once.
+    timers.push(at(TITLE_TIDE_AT, () => sound('wave', { dir: 'front', dist: 'mid' }, { gain: 0.7, rate: 0.9 })));
+    timers.push(at(TITLE_TIDE_AT + TITLE_TIDE_MS * 0.5, () => sound('wave', { dir: 'front', dist: 'far' }, { gain: 0.4, rate: 0.85 })));
+    LETTER_BRAILLE.forEach((_, index) => timers.push(at(TITLE_READ_AT + index * TITLE_READ_CHAR_MS, () => (
+      sound('braille_read', { dir: 'front', dist: 'near' }, { gain: 0.5, angle: READ_ANGLES[index], radius: 1.6, variant: index, rate: READ_RATES[index] })
+    ))));
+    timers.push(at(TITLE_MENU_AT, () => setPage('main')));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [gate, sound]);
-  const wake = () => { onWake(); setGate(false); };
-  const chapter = CHAPTER_NUMERALS[save.chapter] ?? '';
-  // The whole screen is the start button, and it has focus from the first frame: Enter or Space begins.
+  }, [go, page]);
+  const wake = () => { onWake(); setPage('intro'); };
+  // Enter on the intro reveals the menu. Only a fresh press on a menu action activates it.
   const ref = useRef<HTMLDivElement>(null);
   const firstChoice = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
   const [confirm, setConfirm] = useState(false);
-  useEffect(() => { (save.finished && !gate ? firstChoice.current : ref.current)?.focus({ preventScroll: true }); }, [save.finished, gate]);
+  useEffect(() => { ((page === 'intro' || page === 'notice') ? ref.current : firstChoice.current)?.focus({ preventScroll: true }); }, [page]);
   useEffect(() => { if (confirm) confirmButton.current?.focus({ preventScroll: true }); }, [confirm]);
-  const water = (
-    <div className="lt-title-water">
-      <div className="lt-title-name">灰潮鎮</div>
-      {!gate && TITLE_STEPS.map((step) => [0, 240].map((later) => (
-        <span key={`${step.at}-${later}`} className={`lt-title-drop${later ? ' after' : ''}`} style={{ left: step.x, animationDelay: `${step.at + later}ms` }} aria-hidden="true" />
-      )))}
-    </div>
+  // Where she is: the name and the line under the braille take its look (COVER).
+  const state = coverState(save);
+  const look = COVER[state];
+  const cover = (
+    <>
+      <svg className="lt-ink-defs" aria-hidden="true" focusable="false">
+        <filter id="lt-ink" x="-20%" y="-40%" width="140%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="3" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      {page === 'intro' && go && TITLE_TICKS.map((tick) => {
+        const clock = TITLE_CLOCKS[tick.clock];
+        const at = { left: `calc(50% + ${clock.x.toFixed(3)} * min(46vw, 620px))`, top: `calc(50% + ${clock.y.toFixed(3)} * min(44vh, 420px))` };
+        return <span key={`${tick.clock}-${tick.at}`} className={`lt-title-tick dist-${clock.pos.dist}`} style={{ ...at, animationDelay: `${tick.at}ms` }} aria-hidden="true">{tick.tock ? '答' : '滴'}</span>;
+      })}
+      <div className="lt-title-ink">
+        <span className="lt-title-line" aria-hidden="true" />
+        <div className="lt-title-name">
+          <span className="lt-tide">
+            <span className="lt-tide-dry"><Shards text="退潮以後" broken={look.name === 'cracked' || look.name === 'shattered'} /></span>
+            <span className="lt-tide-wet" aria-hidden="true"><Shards text="退潮以後" broken={look.name === 'cracked' || look.name === 'shattered'} /></span>
+          </span>
+        </div>
+      </div>
+      <div className="lt-letter" aria-hidden="true">
+        {LETTER_BRAILLE.map((letter, index) => (
+          <div key={letter.char} className="lt-letter-cells" style={{ '--at': `${TITLE_READ_AT + index * TITLE_READ_CHAR_MS}ms` } as CSSProperties}>
+            {letter.cells.map((dots, cell) => (
+              <span key={cell} className="lt-braille">
+                {[1, 2, 3, 4, 5, 6].map((dot) => <i key={dot} className={dots.includes(dot) ? 'up' : undefined} />)}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="lt-letter-line"><Shards text={look.line} broken={look.look === 'broken' || look.look === 'shattered'} /></div>
+    </>
   );
-  if (gate) {
+  if (page === 'notice') {
     return (
       <div
         ref={ref}
@@ -632,50 +873,58 @@ function Title({ save, leaving, awake, onWake, sound, onStart, onStartOver }: Ti
           if (!event.repeat) wake();
         }}
       >
-        <div className="lt-title-hint">建議戴上耳機遊玩<br />點一下繼續</div>
+        <div className="lt-notice">
+          {NOTICE.map((line) => <p key={line}>{line}</p>)}
+        </div>
+        <div className="lt-title-hint">點一下繼續</div>
       </div>
     );
   }
   const endings = save.endings.length ? `抵達過的結局 ${save.endings.map((e) => e.toUpperCase()).sort().join(' ')}` : '';
-  // After an ending a tap must not quietly forget everything: two ways back, and forgetting asks twice.
-  if (save.finished) {
-    return (
-      <div ref={ref} className={`lt-title lt-title-finished${leaving ? ' leaving' : ''}`} tabIndex={-1}>
-        {water}
-        <div className="lt-title-sub">第七封信</div>
-        <div className="lt-title-choices">
-          <button ref={firstChoice} type="button" className="lt-opt" onClick={onStart}>回到最終章的早上</button>
-          {confirm
-            ? <button ref={confirmButton} type="button" className="lt-opt lt-danger" onClick={() => { setConfirm(false); onStartOver(); }}>確定，全部忘記</button>
-            : <button type="button" className="lt-opt" onClick={() => setConfirm(true)}>從第一個十月三日重新開始</button>}
-        </div>
-        <div className="lt-title-meta">{endings}</div>
-      </div>
-    );
-  }
+  const intro = page === 'intro';
   return (
     <div
       ref={ref}
-      className={`lt-title${leaving ? ' leaving' : ''}`}
-      role="button"
-      tabIndex={0}
-      aria-keyshortcuts="Enter Space"
-      onClick={onStart}
-      onKeyDown={(event) => {
+      className={`lt-title lt-main-menu cover-${state}${intro && go ? ' go' : ''}${intro ? '' : ' settled'}${leaving ? ' leaving' : ''}`}
+      style={TITLE_TIMING}
+      role={intro ? 'button' : undefined}
+      tabIndex={intro ? 0 : undefined}
+      aria-label={intro ? '跳過開場' : undefined}
+      onClick={intro ? () => setPage('main') : undefined}
+      onKeyDown={intro ? (event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
         event.preventDefault();
-        if (!event.repeat) onStart();
-      }}
+        if (!event.repeat) setPage('main');
+      } : undefined}
     >
-      {water}
-      <div className="lt-title-sub">第七封信</div>
-      <div className="lt-title-hint">
-        建議戴上耳機遊玩<br />
-        {inProgress ? '點一下 繼續' : '點一下 開始'}
-      </div>
-      <div className="lt-title-meta">
-        {inProgress ? (save.loop > 1 ? `${chapter}　第${toChineseNumber(save.loop)}次的十月三日` : chapter) : ''}
-        {endings && `${inProgress ? '　·　' : ''}${endings}`}
+      <header className="lt-menu-cover">{cover}</header>
+      <div className="lt-title-actions" aria-hidden={intro || undefined} {...inertProps(intro)}>
+        <div className="lt-title-choices" role="group" aria-label="主選單" onKeyDown={(event) => {
+          if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+          arrowsBetween(event, 'button');
+        }}>
+          {page !== 'replay' ? <>
+            <button ref={firstChoice} type="button" className="lt-opt" disabled={leaving} onClick={() => save.finished ? setPage('replay') : onStart()}>
+              {inProgress ? '繼續遊戲' : '遊戲開始'}
+            </button>
+            <div className="lt-menu-secondary" onKeyDown={(event) => {
+              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+              event.preventDefault();
+              const buttons = event.currentTarget.querySelectorAll('button');
+              (event.target === buttons[0] ? buttons[1] : buttons[0]).focus();
+            }}>
+              <button type="button" className="lt-opt" disabled={leaving} onClick={onSettings}>設定</button>
+              <button type="button" className="lt-opt" disabled={leaving} onClick={() => { onExit(); setGo(false); setPage('notice'); }}>結束</button>
+            </div>
+          </> : <>
+            <button ref={firstChoice} type="button" className="lt-opt" disabled={leaving} onClick={onStart}>回到最終章的早上</button>
+            {confirm
+              ? <button ref={confirmButton} type="button" className="lt-opt lt-danger" disabled={leaving} onClick={onStartOver}>確定，全部忘記</button>
+              : <button type="button" className="lt-opt" onClick={() => setConfirm(true)}>從第一個十月三日重新開始</button>}
+            <button type="button" className="lt-opt" disabled={leaving} onClick={() => { setConfirm(false); setPage('main'); }}>返回</button>
+          </>}
+        </div>
+        {endings && <div className="lt-title-meta">{endings}</div>}
       </div>
     </div>
   );
@@ -689,13 +938,15 @@ const SAVE_NOTICE: Record<SaveProblem, string> = {
   failed: '進度存不下來，可能是瀏覽器的空間滿了，或是開著無痕視窗。',
 };
 
-function SaveNotice({ problem, onDismiss, onStartOver, behind = false }: { problem: SaveProblem; onDismiss: () => void; onStartOver?: () => void; behind?: boolean }) {
+function SaveNotice({ problem, onDismiss, onStartOver, behind = false }: { problem: SaveProblem; onDismiss: () => void; onStartOver?: () => boolean; behind?: boolean }) {
+  const [backupFailed, setBackupFailed] = useState(false);
   // Lost or unsaved progress interrupts (alert); a backup that loaded fine is only news (status).
   return (
     <div className={`lt-save-note problem-${problem}`} role={problem === 'restored' ? 'status' : 'alert'} onPointerUp={(event) => event.stopPropagation()} {...inertProps(behind)}>
       <p className="lt-save-text">{SAVE_NOTICE[problem]}</p>
+      {backupFailed && problem === 'newer' && <p className="lt-save-text" role="status">備份失敗，原本的存檔還在。請稍後再試。</p>}
       <div className="lt-save-actions">
-        {problem === 'newer' && onStartOver && <button type="button" className="lt-opt" onClick={(event) => { event.stopPropagation(); onStartOver(); }}>用這一版重新開始</button>}
+        {problem === 'newer' && onStartOver && <button type="button" className="lt-opt" onClick={(event) => { event.stopPropagation(); setBackupFailed(!onStartOver()); }}>用這一版重新開始</button>}
         <button type="button" className="lt-opt" onClick={(event) => { event.stopPropagation(); onDismiss(); }}>知道了</button>
       </div>
     </div>
@@ -728,18 +979,48 @@ function Calibration({ audio, onDone, again = false }: { audio: AudioEngine; onD
   useEffect(() => {
     if (!running) return;
     if (!again) audio.setAmbience(['room_tone'], 1500);
-    const timers = CALIBRATION.map((entry, index) => window.setTimeout(() => {
-      if (index === CALIBRATION.length - 1) { finish(); return; }
-      setStep(index);
-      if (entry.cue) audio.play('cane_tap', { dir: entry.cue.dir, dist: 'mid' }, { gain: 1 });
-    }, entry.at));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
+    let next = 0;
+    let elapsed = 0;
+    let visibleSince: number | null = null;
+    let timer: number | undefined;
+    const pause = () => {
+      window.clearTimeout(timer);
+      if (visibleSince !== null) elapsed += Date.now() - visibleSince;
+      visibleSince = null;
+    };
+    const schedule = () => {
+      if (visibleSince === null) return;
+      const entry = CALIBRATION[next];
+      const remaining = entry.at - elapsed - (Date.now() - visibleSince);
+      timer = window.setTimeout(() => {
+        if (document.hidden) { pause(); return; }
+        const index = next++;
+        if (next === CALIBRATION.length) { finish(); return; }
+        setStep(index);
+        if (entry.cue) audio.play('cane_tap', { dir: entry.cue.dir, dist: 'mid' }, { gain: 1 });
+        schedule();
+      }, Math.max(0, remaining));
+    };
+    const onVisibility = () => {
+      if (document.hidden) pause();
+      else if (!done.current && visibleSince === null) {
+        visibleSince = Date.now();
+        schedule();
+      }
+    };
+    onVisibility();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      pause();
+    };
   }, [again, audio, finish, running]);
   // Focus the stage so a key held from the title cannot activate a choice.
   const ref = useRef<HTMLDivElement>(null);
   const testButton = useRef<HTMLButtonElement>(null);
   const skipButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => { ref.current?.focus({ preventScroll: true }); }, [running]);
+  useModal(ref, undefined, again);
+  useEffect(() => { if (!again) ref.current?.focus({ preventScroll: true }); }, [again, running]);
   const chooseDirection = (event: ReactKeyboardEvent) => {
     if (running || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
     event.preventDefault();
@@ -754,7 +1035,7 @@ function Calibration({ audio, onDone, again = false }: { audio: AudioEngine; onD
   const text = running ? entry?.text : CALIBRATION_PROMPT;
   const place = entry?.cue ? placeOf({ dir: entry.cue.dir, dist: 'mid' }) : null;
   return (
-    <div ref={ref} className="lt-stage lt-calib" onKeyDown={chooseDirection} tabIndex={-1} role="region" aria-label="聲音測試">
+    <div ref={ref} className="lt-stage lt-calib" onKeyDown={chooseDirection} tabIndex={-1} role={again ? 'dialog' : 'region'} aria-modal={again || undefined} aria-label="聲音測試">
       {place && entry?.cue && <><div key={`r${step}`} className="lt-ripple" style={{ left: place.left, top: place.top }} /><span key={`c${step}`} className="lt-p kind-sfx dist-mid" style={{ left: place.left, top: place.top }} aria-hidden="true">{entry.cue.text}</span></>}
       <div className="lt-center">
         <div aria-live="polite">
@@ -789,7 +1070,7 @@ function MemoryPanel({ director, onClose }: { director: Director; onClose: () =>
       <div className="lt-overlay-head" id="lt-memory-head" role="heading" aria-level={2} tabIndex={-1}>記憶</div>
       <div className="lt-panel">
         <div className="lt-count">{save.memories.length} ／ {MEMORY_CAPACITY}</div>
-        {save.memories.length === 0 && <div className="lt-empty">還沒有記住任何一句<br />長按一句話，就能把它記下來<br />以後或許用得上</div>}
+        {save.memories.length === 0 && <div className="lt-empty">還沒有記住任何一句<br />如果想要，長按一句話<br />以後或許用得上</div>}
         {[...save.memories].reverse().map((memory) => (
           <div className="lt-mem" key={memory.key}>
             <div className="lt-mem-body">
@@ -809,10 +1090,10 @@ type MenuTab = 'chapters' | 'settings' | 'refs';
 const MENU_TABS: [MenuTab, string][] = [['chapters', '章節'], ['settings', '設定'], ['refs', '參考資料']];
 
 /** The game's own menu, from the small dot: chapters, settings, credits. */
-function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle, onSettings, onCalibrate, dev }: { director: Director; previousVolumes: Partial<Record<VolumeKey, number>>; tab: MenuTab; onTab: (tab: MenuTab) => void; onClose: () => void; onTitle: () => void; onSettings: () => void; onCalibrate: () => void; dev: boolean }) {
+function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle, onSettings, onCalibrate, dev, titleSettings }: { titleSettings: boolean; director: Director; previousVolumes: Partial<Record<VolumeKey, number>>; tab: MenuTab; onTab: (tab: MenuTab) => void; onClose: () => void; onTitle: () => void; onSettings: () => void; onCalibrate: () => void; dev: boolean }) {
   const [confirm, setConfirm] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  useModal(box, '[role="tab"][aria-selected="true"]');
+  useModal(box, titleSettings ? undefined : '[role="tab"][aria-selected="true"]');
   const confirmButton = useRef<HTMLButtonElement>(null);
   // The button is swapped for its confirmation: focus follows, so it is not dropped onto the page.
   useEffect(() => { if (confirm) confirmButton.current?.focus(); }, [confirm]);
@@ -836,8 +1117,8 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
     box.current?.querySelector<HTMLElement>(`#lt-tab-${MENU_TABS[to][0]}`)?.focus();
   };
   return (
-    <div ref={box} className="lt-overlay" role="dialog" aria-modal="true" aria-label="選單" tabIndex={-1} onPointerUp={(event) => event.stopPropagation()}>
-      <div className="lt-tabs" role="tablist" aria-label="選單" onKeyDown={onTabKey}>
+    <div ref={box} className="lt-overlay" role="dialog" aria-modal="true" aria-label={titleSettings ? '設定' : '選單'} onKeyDown={(event) => { if (titleSettings && event.key === 'Escape' && !event.repeat) onClose(); }} tabIndex={-1} onPointerUp={(event) => event.stopPropagation()}>
+      {titleSettings ? <h1 className="lt-settings-heading">設定</h1> : <div className="lt-tabs" role="tablist" aria-label="選單" onKeyDown={onTabKey}>
         {MENU_TABS.map(([key, name]) => (
           <button
             key={key}
@@ -853,8 +1134,8 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
             {name}
           </button>
         ))}
-      </div>
-      <div className="lt-tabpanel" role="tabpanel" id="lt-tabpanel" aria-labelledby={`lt-tab-${tab}`}>
+      </div>}
+      <div className="lt-tabpanel" role={titleSettings ? undefined : 'tabpanel'} id="lt-tabpanel" aria-labelledby={titleSettings ? undefined : `lt-tab-${tab}`}>
         {tab === 'settings' && (
           <div className="lt-panel">
             <section className="lt-settings-section" aria-labelledby="lt-settings-volume">
@@ -877,7 +1158,7 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
             <section className="lt-settings-section" aria-labelledby="lt-settings-display">
               <h2 id="lt-settings-display">顯示</h2>
               {fullscreenAvailable() && <Toggle label="全螢幕" on={full} onChange={setFullscreen} />}
-              <Toggle label="畫面晃動" on={settings.motion} onChange={(motion) => set({ motion })} />
+              <Toggle label="畫面晃動與閃光" on={settings.motion} onChange={(motion) => set({ motion })} />
               <Toggle label="聲音來源" on={settings.soundLabels} onChange={(soundLabels) => set({ soundLabels })} />
               <Options
                 label="字體大小"
@@ -895,7 +1176,7 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
               <TextSpeedSlider value={settings.textSpeed} onChange={(textSpeed) => set({ textSpeed })} />
               <Options label="自動閱讀" value={settings.autoAdvance ? 'auto' : 'manual'} options={[['auto', '自動'], ['manual', '手動']]} onChange={(mode) => set({ autoAdvance: mode === 'auto' })} />
             </section>
-            <section className="lt-settings-section" aria-labelledby="lt-settings-progress">
+            {!titleSettings && <section className="lt-settings-section" aria-labelledby="lt-settings-progress">
               <h2 id="lt-settings-progress">遊戲進度</h2>
               <div className="lt-row"><span>回到標題</span><button type="button" className="lt-opt" aria-label="回到標題" onClick={onTitle}>回去</button></div>
               <div className="lt-row"><span>{save.loop > 1 ? '從第一個十月三日重新開始' : '從頭開始'}</span>
@@ -903,7 +1184,7 @@ function Menu({ director, previousVolumes, tab, onTab: setTab, onClose, onTitle,
                   ? <button ref={confirmButton} type="button" className="lt-opt lt-danger" onClick={() => { setConfirm(false); director.forgetAll(); onTitle(); }}>確定，全部忘記</button>
                   : <button type="button" className="lt-opt" onClick={() => setConfirm(true)}>清除進度</button>}
               </div>
-            </section>
+            </section>}
           </div>
         )}
         {tab === 'chapters' && <Chapters director={director} dev={dev} onPicked={onClose} />}
