@@ -77,7 +77,7 @@ scenes:
             else:
               - if: know.k_c2_pushed
                 then:
-                  - think: 又是六點十二分。嚇她、叫她不要去，我都試過了。她還是去了。
+                  - think: 又是六點十二分。叫她不要去、拿話去壓她，我都試過了。她還是去了。
                 else:
                   - think: 又是六點十二分。我什麼都沒擋住，她還是去了。
           - pause: 1.5
@@ -91,7 +91,11 @@ scenes:
             then:
               - think: 第一天我還問得出口。這次也先問她。她要是岔開，我就等她自己繞回來。
             else:
-              - think: 這次，先讓她把話講完。
+              - if: chloop >= 3
+                then:
+                  - think: 之前在這班車上，我也是這樣想的。她還是去了。
+                else:
+                  - think: 這次，先讓她把話講完。
           - { sfx: breath, at: center, dist: near, text: 呼…… }
           - if: chloop >= 3
             then:
@@ -303,7 +307,9 @@ scenes:
           - if: chloop < 2
             then:
               - ruoqing: 欸要不要我念菜單給妳聽？
-          - me: 不用，黑咖啡就好。
+              - me: 不用，黑咖啡就好。
+            else:
+              - me: 黑咖啡，不加糖。
       - if: chloop >= 2
         then:
           - { sfx: cup_set, at: front, dist: near, text: 叩 }
@@ -862,7 +868,7 @@ scenes:
             then:
               - me: 妳的照片，我還沒聽完。
             else:
-              - me: 妳的照片，我還想多聽幾張。
+              - me: 中午妳在隔壁桌翻的那些照片，我還沒聽妳講。
           - { sfx: sigh, at: front, dist: near }
           - ruoqing: 可是陳醫生已經等我很久了。那是知夏姊留下來的東西耶。
           - narr: 我把手杖換到左手，沒有接她的話。排風扇一直吹，小腿被吹得一陣熱一陣涼。
@@ -1034,6 +1040,7 @@ scenes:
                 - narr: 我摸到一扇鐵門，冰的，整片都是鏽。旁邊沒有扶手，右手邊是空的。
                 - { boxun: 妳不要過來，這裡不好走！, at: right }
                 - { me: ……我跟不上。, mem: m_c2_cant_follow }
+                - { boxun: 妳在那邊坐著，不要動。我上去鎖好就下來。, at: right }
                 - if: flag.c2_yuan_with_me
                   then:
                     - { sfx: step_uneven, at: back-right, dist: near, text: 咚叩咚叩 }
@@ -1223,6 +1230,10 @@ scenes:
           - narr: 他的手臂是熱的。我抓著它走，腳底下才又踩得到碎石。
           - { sfx: gravel_step, at: center, dist: near, text: 沙、沙 }
           - tension: -10
+        else:
+          - narr: 沒有人過來扶我。我把手杖往前點，一下一下，繞過那些喊聲，一直走到鞋底踩回柏油路。
+          - daze: off
+          - heart: slow
     next: c2_after
 
   # ─────────────────────────────────────────── 18:00 咖啡店
@@ -1313,7 +1324,8 @@ scenes:
       - { sfx: siren_far, at: front-right, dist: far, text: 喔咿—— }
       - { glow: siren, at: front-right, dist: far, for: 7 }
       - narr: 很遠的地方有警笛，是從北邊來的。
-      - heart: slow
+      - think: 舊車站在北邊。
+      - heart: fast
       - if: flag.c2_yuan_to_passage
         then:
           - { sfx: phone_ring, at: right, dist: near, text: 鈴鈴—— }
@@ -1371,6 +1383,13 @@ scenes:
       - { text: 嘎, sfx: chair_scrape, at: [back-left, left], dist: mid }
     cast: { ruoqing: front-right, old_woman: back-left, yuan: right }
     beats:
+      - if: seen.c2_station
+        then:
+          - narr: 從舊車站出來，我沒有回家，直接回到咖啡店。
+          - if: "!flag.c2_bx_stays"
+            then:
+              - heart: fast
+              - narr: 坐下來以後，我的膝蓋一直撞到桌腳，停不下來。
       - if: flag.c2_yuan_to_passage
         then:
           - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
@@ -1398,12 +1417,9 @@ scenes:
       - narr: 快打烊了，椅子一張一張倒扣到桌上。
       - { sfx: glass_clink, at: front-right, dist: mid, text: 叮 }
       - narr: 若晴在吧台擦杯子。
-      - if: seen.c2_station
+      - if: seen.c2_station && !flag.c2_bx_stays
         then:
-          - narr: 從舊車站出來，我沒有回家，直接回到咖啡店。
-          - if: "!flag.c2_bx_stays"
-            then:
-              - narr: 她已經接到電話了。她什麼都沒說，手上那個杯子擦了很久。
+          - narr: 她已經接到電話了。她什麼都沒說，手上那個杯子擦了很久。
       - think: 她活著，就在那邊擦杯子。
       - narr: 她把乾的杯子倒扣下去，磕了一聲。我等她拿起下一個。
       - tension: -8
@@ -1621,11 +1637,11 @@ scenes:
             - { sfx: strap_click, at: front-left, dist: near, text: 喀！, shake: light }
             - narr: 她的手臂一甩，袖子從我指縫裡抽走，我的指甲刮過她的手背。
           fail:
-            - { sfx: thud, at: right, dist: near, text: 咚, shake: light }
-            - narr: 我往右邊撲過去，手掌拍到的是一根柱子，磁磚又冰又滑。
+            - { sfx: thud, at: center, dist: near, text: 咚, shake: light }
+            - narr: 我朝那一聲撲過去，手掌拍到的是一根柱子，磁磚又冰又滑。
             - ruoqing: ……妳是在跟柱子講話喔？
-            - narr: 她在左邊，離我很遠。剛剛那個扣子，是牆在學她。
-      - ruoqing: 妳從後巷就一直叫我不要去，跟到這裡還在講。
+            - narr: 她的聲音在左前方，離我很遠。右邊牆上那一聲扣子，是牆在學她。
+      - ruoqing: 妳從後巷就一直怪怪的，現在還跟到這裡來。
       - { ruoqing: 妳到底知道什麼？, mem: m_c2_what_you_know }
       - choice:
           timeout: 8
@@ -1805,9 +1821,9 @@ scenes:
       - phone: 十八點三十一分。
       - heart: fast
       - pause: 4
+      - narr: 店裡的人又開始講話，咖啡機照樣在嘶。我一直坐著，手機握在手裡，沒有再按。
       - clock: "19:05"
       - { sfx: phone_ring, at: back-left, dist: mid, text: 鈴鈴—— }
-      - heart: slow
       - { old_woman: 喂？對，若晴是我們店裡的。, as: 店長 }
       - pause: 2
       - { sfx: glass_break, at: back-left, dist: mid, text: 鏘, vib: tap, shake: light }
@@ -1839,6 +1855,10 @@ scenes:
           - narr: 他在門外的走廊上，靠著牆坐下來了。
           - { yuan: 我在這裡坐一下，妳不用開門。, at: back-left }
           - tension: -6
+      - if: flag.c2_yuan_with_me && flag.c2_ruoqing_safe && !flag.c2_bx_stays
+        then:
+          - { sfx: step_uneven, at: back-left, dist: mid, text: 咚、叩 }
+          - narr: 予安送我回來，站在房門口，沒有進來。
       - if: flag.c2_ruoqing_safe
         then:
           - tension: -10
@@ -1853,14 +1873,20 @@ scenes:
               timeout: 30
           - { think: 一、八。冒號。三、一。, learn: k_notebook_1831 }
           - narr: 下一行一樣，再下一行還是一樣。她寫到紙背都凸起來了。
-      - if: "chloop < 2 || flag.c2_ruoqing_safe || !know.k_watch_engraving"
+      - if: "chloop < 2 || !know.k_watch_engraving"
         then:
           - narr: 書桌上那只錶是冷的。我把它翻過來，指腹沿著背面的刻痕走，再把手機鏡頭貼上去。
           - { phone: 如果你第二次看見十八點三十一分，, loud: true }
           - { phone: 還會有下一個。, learn: k_watch_engraving, loud: true }
         else:
-          - narr: 書桌上那只錶是冷的。我把它翻過來，指腹沿著背面的刻痕走。
-          - think: 那兩行字，我不用再拿手機照了。
+          - if: flag.c2_ruoqing_safe
+            then:
+              - narr: 書桌上那只錶是冷的。我把它翻過來，指腹沿著背面的刻痕，一個字一個字摸到第二行。
+              - think: 如果你第二次看見十八點三十一分，
+              - think: 還會有下一個。
+            else:
+              - narr: 書桌上那只錶是冷的。我把它翻過來，指腹沿著背面的刻痕走。
+              - think: 那兩行字，我不用再拿手機照了。
       - pause: 2
       # 回來重過這一天、在正門外留住了他：兩個人都活著，通道還是塌了。
       - if: flag.c2_bx_stays

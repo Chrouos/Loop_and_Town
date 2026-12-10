@@ -31,6 +31,15 @@ scenes:
       # 上一輪傍晚她下過命令句，她才會想起這件事（lead_c7_*）：有人受傷，或庭安那一句「先問我」。
       - if: know.lead_c7_ruoqing || know.lead_c7_boxun || know.lead_c7_zhiyuan
         then:
+          - if: know.lead_c7_zhiyuan
+            then:
+              - think: 值班員警那句「他的腳卡在底下」，車廂一安靜下來，我就聽得到。
+            else:
+              - if: know.lead_c7_boxun
+                then:
+                  - think: 推床經過我前面，那股消毒水味，到半夜都還在鼻子裡。
+                else:
+                  - think: 若晴單手打報名表，指甲一下一下碰到螢幕。
           - think: 上一次傍晚講的那幾句，有幾句其實是在叫他們做事。
           - think: 今天再講一次。只講我知道的就好。
         else:
@@ -271,7 +280,7 @@ scenes:
           - think: 三通電話，十一分鐘。
         else:
           - think: 早上排好的那幾通電話。
-      - { think: 我昨天做的，跟這一頁有什麼不一樣？, mem: m_c7_same_page }
+      - { think: 那幾個早上我做的，跟這一頁有什麼不一樣？, mem: m_c7_same_page }
       - narr: 胃裡有東西往上頂。我把嘴閉緊，等它自己退下去。
     next: c7_page
 
@@ -720,19 +729,31 @@ scenes:
               if: know.k_sig_yuan
               then:
                 - pause: 1.5
-                - tingan: 予安？不是喔。是我，庭安。妳在等他喔？
+                - if: seen.c7_notes
+                  then:
+                    - tingan: 予安？不是喔。……是我啦。才分開沒多久，就認不出來喔？
+                  else:
+                    - tingan: 予安？不是喔。是我，庭安。妳在等他喔？
                 - tension: 3
             - text: 「若晴？」
               if: know.k_sig_ruoqing
               then:
                 - pause: 1.5
-                - tingan: 若晴這個時間不是在顧店嗎？……是我啦，庭安。
+                - if: seen.c7_notes
+                  then:
+                    - tingan: 若晴這個時間不是在顧店嗎？……是我啦。才分開沒多久，就認不出來喔？
+                  else:
+                    - tingan: 若晴這個時間不是在顧店嗎？……是我啦，庭安。
                 - tension: 3
             - text: 「陳醫生？」
               if: know.k_sig_boxun
               then:
                 - pause: 1
-                - tingan: 陳醫生？他這個時間在醫院吧。是我，庭安。
+                - if: seen.c7_notes
+                  then:
+                    - tingan: 陳醫生？他這個時間在醫院吧。……是我啦。才分開沒多久，就認不出來喔？
+                  else:
+                    - tingan: 陳醫生？他這個時間在醫院吧。是我，庭安。
                 - tension: 3
             - text: 「庭安？」
               if: know.k_sig_tingan
@@ -749,7 +770,11 @@ scenes:
               if: know.k_sig_zhiyuan
               then:
                 - pause: 1.5
-                - tingan: 周警官跑上來這裡幹嘛？……不是啦，是我，庭安。
+                - if: seen.c7_notes
+                  then:
+                    - tingan: 周警官跑上來這裡幹嘛？……是我啦。才分開沒多久，就認不出來喔？
+                  else:
+                    - tingan: 周警官跑上來這裡幹嘛？……不是啦，是我，庭安。
                 - tension: 3
             - text: （等她先開口）
               then:
@@ -822,6 +847,11 @@ scenes:
         then:
           - tingan: 機器那邊，我會看著。
           - think: 她答應得太快了。像當年答應知夏改那個人的行程。
+          - { sfx: raincoat_rustle, at: right, dist: mid, to: back:far, text: 沙、沙…… }
+          - move: { tingan: back }
+          - narr: 她轉身就回機房了。我扶著護欄自己下坡，手杖尖一直探不到底。
+          - { sfx: car_pass, at: front, dist: mid, text: 噗噗噗 }
+          - narr: 坡底下有一台計程車在等，引擎沒熄。
         else:
           - tingan: 我留下來。
           - tingan: 那個時間它要是做了什麼，總要有個人在旁邊看著。
@@ -1193,7 +1223,7 @@ scenes:
       oldclock:
         beats:
           - narr: 它敲完那一下，又回去走它自己的。
-          - { yuan: 那個不用管。我爸修了一輩子都修不好。, at: front }
+          - { yuan: 那座鐘不用管。我爸修了一輩子都修不好。, at: front }
           - { yuan: 他也不准我丟。, at: front }
           - { sfx: clock_chime, at: back-left, text: 噹 }
     beats:
@@ -1228,10 +1258,15 @@ scenes:
           - me: 予安，你可以照郵戳排一下，從第五封念嗎？
           - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
           - yuan: ……前面四封呢？
-          - me: 前面四封，我已經聽過了。
+          - me: 前面四封寫什麼，我知道。
+          - pause: 1.5
+          - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
+          - yuan: ……信封都還黏著。
+          - me: 嗯。你念第五封就好。
           - pause: 1
           - { sfx: drawer, at: front, dist: near, text: 喀啦 }
           - yuan: 好。從第五封。
+          - set: c7_from_fifth
         else:
           - me: 予安，這個，你可以念給我聽嗎？
           - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
@@ -1477,7 +1512,11 @@ scenes:
     beats:
       - if: flag.c7_letters_opened
         then:
-          - narr: 我們誰都沒有開口。那疊信放在我們中間，他用一個鐵盒壓著，怕被電扇吹走。
+          - if: flag.c7_from_fifth
+            then:
+              - narr: 我們誰都沒有開口。拆開的兩封和沒拆的四封疊在一起，他用一個鐵盒壓著。
+            else:
+              - narr: 我們誰都沒有開口。那疊信放在我們中間，他用一個鐵盒壓著，怕被電扇吹走。
         else:
           - if: flag.c7_letters_four
             then:
@@ -1557,6 +1596,11 @@ scenes:
       - if: flag.c7_p_zhiyuan
         then:
           # 他被壓在玻璃底下，先叫的是無線電。她回撥下午那支總機，值班的人轉述。
+          # 若晴被她推走了，沒有人打來報平安：先讓那五分鐘聽得到，再撥出去。
+          - if: flag.c7_p_ruoqing
+            then:
+              - narr: 手機一直沒有響。我跟著左後方那座老鐘數，數到三百下，還是沒有人打來。
+              - heart: fast
           - narr: 我回撥下午那支總機。拇指按錯一個鍵，又從頭按一次。
           - phone: 撥號中。灰潮鎮派出所。
           - { sfx: phone_ringback, at: right, dist: near, text: 嘟—— }
@@ -1719,9 +1763,13 @@ scenes:
       - narr: 一個罐子塞進我手裡，是溫的。
       - { glow: warm, at: center, dist: near, for: 5 }
       - yuan: 茶。熱的。
-      - if: know.k_yuan_1758
+      - if: know.k_c7_er_tea
         then:
-          - think: 上一次，是冰的。
+          - think: 跟上一次一樣，是熱的。
+        else:
+          - if: know.k_yuan_1758
+            then:
+              - think: 上一次，是冰的。
       - { sfx: cane_tap, at: right, dist: near, text: 喀 }
       - narr: 我的手杖從膝蓋上滑下去，倒在地上。他撿起來，卡在我右邊的扶手上，推了兩下，推穩了。
       - yuan: 手杖在妳右手邊，扶手這裡。
@@ -1763,6 +1811,7 @@ scenes:
       - narr: 第一口太燙，燙到舌尖。我還是一口一口喝完。
       - heart: off
       - tension: -8
+      - learn: k_c7_er_tea
     next: c7_night
 
   # ─────────────────────────── 22:50 ───────────────────────────
@@ -1780,7 +1829,11 @@ scenes:
       - { sfx: envelope, at: front, dist: near, text: 沙 }
       - if: flag.c7_letters_opened
         then:
-          - narr: 六封拆開的信疊在書桌上，信封口都是予安用拆信刀劃開的。第七封在我手裡。
+          - if: flag.c7_from_fifth
+            then:
+              - narr: 第五、第六封拆開了，前面四封還封著。我把它們疊在書桌上，第七封在我手裡。
+            else:
+              - narr: 六封拆開的信疊在書桌上，信封口都是予安用拆信刀劃開的。第七封在我手裡。
         else:
           - if: flag.c7_letters_four
             then:

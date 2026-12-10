@@ -69,6 +69,7 @@ scenes:
       - think: 她不會點字。也不可能知道我現在會需要。
       - pause: 1.5
       - narr: 指尖在那四格上來回摸了好幾遍。
+      - think: 我離開家那天，她也是這樣跟我說的。
       - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
       - think: 大概是誰在惡作劇，借了她的名字。還是某個知道我要回去的人。
       - think: ……對。有人知道我要回去。
@@ -480,11 +481,15 @@ scenes:
                     - { sfx: fabric_flap, at: front-left, dist: mid, text: 啪 }
                     - pause: 1
                     - narr: 風吹動窗簾，布擦了一下窗框。
-                    - if: flag.c1_watch || flag.c1_notebook || know.k_watch_1831 || know.k_notebook_1831
+                    - if: flag.c1_notebook || know.k_notebook_1831
                       then:
                         - think: 姊，妳到底在算什麼。
                       else:
-                        - think: 椅子沒有推進去。好像她只是起來倒杯水，等一下就回來。
+                        - if: flag.c1_watch
+                          then:
+                            - think: 錶停了，她還是把它擺在桌上。
+                          else:
+                            - think: 椅子沒有推進去。好像她只是起來倒杯水，等一下就回來。
                   else:
                     - if: "!flag.c1_room_listen_2"
                       then:
@@ -640,6 +645,7 @@ scenes:
       - { sfx: tools_clink, at: front, dist: near, text: 叮 }
       - { cue: oldclock, at: back-left, text: 噹……, sfx: clock_chime }
       - { wait: 30 }
+      - narr: 小時候來店裡，坐在那個位置開工具盒的，是他爸爸。
       - me: 你爸呢？
       - pause: 1.5
       - yuan: 前年走的。
@@ -855,11 +861,18 @@ scenes:
           - think: 那時候只差兩步，我沒有走進去。現在背上那陣麻已經散了。
         else:
           - narr: 想起了早上經過的那家店，當時還沒開門，只聽到裡面有人在準備。
-      - think: 去喝一杯吧。總比坐在這裡胡思亂想。
+      # 她剛開口要他陪：出門是他有事、他安排的，不是她自己又改主意。
       - if: flag.c1_yuan_with_me
         then:
-          - me: 我想去老街那家咖啡店坐一下。
-          - yuan: 我送妳到門口。我回店裡拿個東西，等一下再過來找妳。
+          - { sfx: phone_notify, at: right, dist: near, text: 叮咚 }
+          - narr: 他把手機扣回桌上。袖子還貼著我的手臂，沒有動。
+          - me: 店裡？
+          - yuan: ……嗯。有個東西得回去拿。
+          - yuan: 老街那家咖啡店，妳要不要去那邊坐？我先送妳過去，拿完就回來找妳。
+          - think: 他是不想留我一個人坐在這裡。
+          - me: 好。
+        else:
+          - think: 去喝一杯吧。總比坐在這裡胡思亂想。
     next: c1_cafe
 
   # ─────────────────────────── 16:10 咖啡店 ───────────────────────────
@@ -900,31 +913,31 @@ scenes:
           options:
             - text: 「不用刪。妳再說一點給我聽。」
               then:
-                - ruoqing: 真的喔？那我想一下。
+                - { ruoqing: 真的喔？那我想一下。, as: 年輕的女聲 }
                 - pause: 1
-                - ruoqing: 窗外有樹，葉子剛好貼在玻璃上。妳的咖啡還沒來，手一直放在桌邊。
+                - { ruoqing: 窗外有樹，葉子剛好貼在玻璃上。妳的咖啡還沒來，手一直放在桌邊。, as: 年輕的女聲 }
                 - me: 聽起來我很無聊。
-                - ruoqing: 沒有啦！我只是覺得那個畫面很好看。
+                - { ruoqing: 沒有啦！我只是覺得那個畫面很好看。, as: 年輕的女聲 }
                 - { sfx: laugh_soft, at: front, dist: near }
                 - { sfx: cloth_rustle, at: front, dist: near, text: 窸 }
-                - ruoqing: 我還是第一次這樣講照片給人聽。
+                - { ruoqing: 我還是第一次這樣講照片給人聽。, as: 年輕的女聲 }
                 - me: 妳講得滿清楚的。不過下次拍之前先叫我一聲。
-                - ruoqing: 好啦，我記住了。
+                - { ruoqing: 好啦，我記住了。, as: 年輕的女聲 }
                 - tension: -6
             - text: 「刪掉吧。下次先問我。」
               then:
                 - narr: 她在相機上按了幾下。
-                - ruoqing: 好，刪掉了。不好意思啦。
+                - { ruoqing: 好，刪掉了。不好意思啦。, as: 年輕的女聲 }
                 - me: 沒事。我只是不喜歡別人沒問就拍。
-                - ruoqing: 嗯，我知道了。
+                - { ruoqing: 嗯，我知道了。, as: 年輕的女聲 }
                 - pause: 1
-                - ruoqing: 我平常都拍街景，剛剛手一抬就拍了。
+                - { ruoqing: 我平常都拍街景，剛剛手一抬就拍了。, as: 年輕的女聲 }
                 - me: 拍街景也可能拍到人吧。
-                - ruoqing: ……也是。下次我會先問。
+                - { ruoqing: ……也是。下次我會先問。, as: 年輕的女聲 }
                 - set: c1_photo_deleted
       - { sfx: cup_set, at: front, dist: near, text: 叩 }
       - { sfx: cup_set, at: front, dist: near, gain: 0.6, text: 喀 }
-      - ruoqing: 這個請妳。店長早上烤的餅乾，邊邊烤焦了，不能賣。
+      - { ruoqing: 這個請妳。店長早上烤的餅乾，邊邊烤焦了，不能賣。, as: 年輕的女聲 }
       - narr: 小盤子推到我手邊。指尖碰到一片餅乾，有一角硬硬的，聞得到奶油，還有一點焦味。
       - narr: 她站著沒走。很近的地方，有人的肚子咕嚕叫了一聲，不是我的。
       - choice:
@@ -935,31 +948,31 @@ scenes:
                 - { sfx: cup_scrape, at: front, dist: near, text: 嘎 }
                 - me: 一半就好。另一半給剛剛那個肚子。
                 - pause: 1
-                - ruoqing: ……欸，很丟臉耶。
+                - { ruoqing: ……欸，很丟臉耶。, as: 年輕的女聲 }
                 - { sfx: laugh_soft, at: front, dist: near, text: 呵 }
-                - { ruoqing: 我今天還沒吃欸。中午店長去送貨，我一個人顧店，到現在都還沒坐下來過。, learn: k_ruoqing_skips_lunch }
+                - { ruoqing: 我今天還沒吃欸。中午店長去送貨，我一個人顧店，到現在都還沒坐下來過。, learn: k_ruoqing_skips_lunch, as: 年輕的女聲 }
                 - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
                 # - { sfx: strap_click, at: front, dist: near, text: 喀 }
                 - narr: 對面的椅子被拉開，她坐下來。餅乾咬下去，脆的。
-                - ruoqing: 欸，焦的那邊比較好吃，我跟妳講。
+                - { ruoqing: 欸，焦的那邊比較好吃，我跟妳講。, as: 年輕的女聲 }
                 - me: 那焦的給我。
-                - ruoqing: 吼，妳很賊耶。
+                - { ruoqing: 吼，妳很賊耶。, as: 年輕的女聲 }
                 - tension: -4
             - text: （道謝，自己吃）
               then:
                 - me: 謝謝。
-                - ruoqing: 不會啦，反正也賣不掉。
+                - { ruoqing: 不會啦，反正也賣不掉。, as: 年輕的女聲 }
                 - narr: 餅乾很脆，焦的那一角有點苦。對面那個肚子又叫了一聲，她假裝沒聽到。
           silence:
-            - ruoqing: 不想吃也沒關係啦，放著就好。
+            - { ruoqing: 不想吃也沒關係啦，放著就好。, as: 年輕的女聲 }
             - narr: 盤子留在我手邊。對面那個肚子又叫了一聲，她假裝沒聽到。
-      - ruoqing: 對了，妳是來玩的嗎？
+      - { ruoqing: 對了，妳是來玩的嗎？, as: 年輕的女聲 }
       - me: 不是。我家在這裡，回來處理老房子。
       - pause: 1
       - { sfx: cup_scrape, at: front, dist: near, gain: 0.5, text: 嘎 }
       - narr: 杯碟在桌面上蹭了一下，她的手還搭在上面。
       - me: 林知夏是我姊。
-      - ruoqing: 我知道。
+      - { ruoqing: 我知道。, as: 年輕的女聲 }
       - ruoqing: 我是許若晴。
       - narr: 我把杯子轉了半圈，杯耳碰到指節。
       - me: 妳認識她？
@@ -977,6 +990,8 @@ scenes:
       - ruoqing: 會不會有點沒禮貌啊？妳當初離開這裡，是自己決定要走的嗎？
       - me: 是我自己想走的。
       - me: 只是走的那天，她叫我不要再回來了。
+      - narr: 話說出口，我的手自己按到外套口袋上。隔著布，摸得到信封硬硬的一角。
+      - think: 跟信上那四個字一樣。
       - pause: 1.5
       - ruoqing: ……知夏姊會講這種話喔？
       - me: 那妳呢？那個課，妳想去嗎？
@@ -987,7 +1002,6 @@ scenes:
       - { ruoqing: 啊不講這個啦。我最近在弄一個作品集，叫《退潮以後》。, mem: m_ruoqing_portfolio }
       - ruoqing: 都拍一些快要沒有的東西啦，像是要關的店，要拆的招牌之類的。
       - ruoqing: 牆上那張就是我拍的。早上五點多的商店街，鐵捲門都還沒拉起來，整條街只有一隻狗在走。
-      - { cue: gossip, at: back-left, text: 窸窸窣窣, sfx: huddle_rustle, whisper: true }
       - choice:
           timeout: 14
           options:
@@ -1032,6 +1046,9 @@ scenes:
             - { sfx: step, at: front-right, text: 叩、叩 }
             - { sfx: coffee_grind, at: front-right, dist: mid, text: 嗡嘰嘰嘰 }
             - narr: 她走了之後，我把杯子挪到手邊。
+      # 八卦放在選擇之後：轉頭聽的時候，不會錯過若晴對那封信的反應。
+      - { cue: gossip, at: back-left, text: 窸窸窣窣, sfx: huddle_rustle, whisper: true }
+      - { wait: 10 }
     threads:
       gossip:
         beats:
@@ -1256,7 +1273,6 @@ scenes:
               - heart: fast
               - think: 姊的錶停在六點三十一分。姊出事的地方，就是舊車站。
               - narr: 我把手機翻過來又翻回去，玻璃面被手心捂得溫溫的。
-              - heart: off
       - if: flag.c1_yuan_with_me
         then:
           - yuan: 晚餐呢？想吃什麼？
@@ -1265,6 +1281,7 @@ scenes:
           - yuan: 天要黑了。妳還想去哪裡看看嗎？我載妳。
           - narr: 我這才發現，手又伸進外套口袋裡了，拇指一直在搓信封的角。
           - narr: 我把手抽出來，放回膝蓋上。
+          - heart: off
         else:
           - { sfx: phone_ring, at: right, dist: near, text: 鈴——, vib: buzz }
           - narr: 我接起手機。
@@ -1280,6 +1297,7 @@ scenes:
           - { yuan: 好。有事打給我。, at: right, dist: near, via: phone }
           - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
           - narr: 電話掛掉以後，屋子又安靜下來，只剩木頭偶爾響一聲。
+          - heart: off
       - think: 還想去哪裡？
       - choice:
           options:
@@ -1436,6 +1454,9 @@ scenes:
       - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
       - ruoqing: 這裡有一行字。是知夏姊的字。
       - { ruoqing: 「十八點三十一分，不是死亡時間。」, learn: k_zhixia_note_1831, mem: m_note }
+      - if: know.k_watch_1831
+        then:
+          - narr: 我握著手杖的手收緊了。早上那只錶，停的也是這一分。
       - pause: 1.5
       - me: 什麼意思？
       - ruoqing: 我不知道。
@@ -1578,6 +1599,7 @@ scenes:
             else:
               - think: 她剛剛說要去窗台。窗台在哪一邊？
       - think: 那個金屬扣！還在響，是若晴的背帶！
+      - heart: fast
       - if: flag.c1_1831_called_out
         then:
           - locate:
@@ -1665,6 +1687,7 @@ scenes:
               - { sfx: hum_fall, at: front, dist: near, text: 嗡…… }
               - narr: 我剛要伸手去摸，前面牆邊就傳來一聲低低的嗡響。我停住了。
       - think: 都停電了，那個聲音為什麼還在？
+      - heart: fast
       - pause: 2
       # 嗡聲的尾巴從鐵櫃那邊掉下去，門口的人聲才浮上來。旁白不再複述，只寫她的身體。
       - if: flag.c1_1831_called_out
@@ -1713,13 +1736,15 @@ scenes:
           - narr: 我把袖口拉下來包住手指，隔著布，把她的手從那條線上撥開。
           - if: "!flag.c1_1831_called_out && !flag.c1_1831_bag && !flag.c1_1831_photo"
             then:
-              - narr: 她的指縫裡還夾著幾張紙，邊緣捲起來，脆脆的，有焦味。
+              - narr: 她的指縫裡還夾著一張紙，邊緣捲起來，脆脆的，有焦味。
               - narr: 我不知道自己為什麼要拿，隨手就塞進了口袋。
               - set: c1_took_page
+          - heart: slow
           - { think: 剛才那個嗡聲，是從這個鐵櫃裡出來的。, learn: k_cabinet_warm, mem: m_c1_cabinet }
           - narr: 我抓著她的手臂往自己這邊拖，離那面牆遠一點，再遠一點。
           - { sfx: body_drag, at: front, dist: near, text: 嘰——沙沙—— }
           - narr: 她比我想的重。我往後退一步，她才跟過來一點。
+      - heart: slow
       - pause: 1.5
       - pace: 2
       - me: 妳先不要動。我在這裡，我去叫人來幫妳。
@@ -1760,6 +1785,7 @@ scenes:
         then:
           # 玻璃那一種：她先想把玻璃抬開，抬不動；只能從縫裡壓，一用力玻璃就在她身上響，一輪比一輪不敢壓。
           - think: 要先把玻璃弄開，才能壓。
+          - heart: fast
           - me: 若晴，妳忍一下。
           - narr: 我把袖子拉下來包住手，抓住玻璃的邊往上抬。它比我想的重，抬到一半，邊緣就隔著袖子吃進指節。
           - { sfx: glass_break, at: front, dist: near, gain: 0.6, text: 喀啦 }
@@ -1871,6 +1897,7 @@ scenes:
               - think: 不是死亡時間。
           - pause: 0.25
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - heart: pound
           - if: know.k_zhixia_note_1831
             then:
               - think: 那是什麼？不是死亡時間，那是什麼？
@@ -1951,6 +1978,7 @@ scenes:
       - pause: 1
       - narr: 沒有人回答我問的那一句。
       - tension: 6
+      - heart: pound
       - if: flag.c1_1831_away
         then:
           - think: 她離那面牆很遠了。
@@ -1983,10 +2011,12 @@ scenes:
         then:
           - { sfx: step_run, at: back, text: 噠噠噠噠 }
           - yuan: 妳在哪？！
+          - yuan: 門口的人一直拉著我，說上面還有玻璃……
           - yuan: ……不要動，地上都是玻璃。我過去。
           - me: 予安，幫我抬起來。
           - { sfx: step_uneven, at: back, dist: near, to: left:near, text: 咚、叩 }
           - move: { yuan: left }
+          - heart: slow
           - narr: 他沒有回答，抓住玻璃的另一邊。玻璃離開她身上的時候，刮出很長一聲。
           - narr: 我兩隻手終於疊得上去了。我從一開始數，數到三十，再湊過去聽。
           - narr: 他的手放到我背上。我又從一開始數，他沒有叫我停。
@@ -1997,8 +2027,10 @@ scenes:
         then:
           - { sfx: step_run, at: back, text: 噠噠噠噠 }
           - yuan: 妳在哪？！
+          - yuan: 門口的人一直拉著我，說裡面還有電……
           - yuan: ……妳有沒有怎樣？妳有沒有受傷？
           - me: 予安，你幫我看她。
+          - heart: slow
           - { sfx: step_uneven, at: back, dist: near, text: 咚、叩 }
           - narr: 他的腳步在我背後停住。我等他開口，等了很久，只等到他的呼吸。
           - { me: 予安，你看她一下啊！, shake: hard }
@@ -2022,6 +2054,7 @@ scenes:
           - narr: 有人跪到我旁邊，兩隻手蓋在我的手背上，把我的手從她胸口拿開。
           - narr: 我的手被拿到半空，還往下壓了一下。
           - me: 她……她看起來還好嗎？
+          - heart: slow
           - pause: 2
           - { man: 妳膝蓋在流血欸。先跟我出去，好不好？, as: 員警, at: back, dist: near }
           - me: 她剛剛還在講話。
@@ -2083,7 +2116,11 @@ scenes:
       - { sfx: power_up, at: back, text: 嗡——喀、喀 }
       - narr: 燈管重新滋滋響起，外面有人喊「有電了」。接著是一聲尖叫，從我剛才沒有去的那一邊傳來。
       - narr: 門口那些人現在都看得到了，看得到她倒在哪裡，也看得到我爬錯了邊。
-      - think: 我明明記得她站在哪裡。
+      - if: flag.c1_1831_called_out
+        then:
+          - think: 她是從我旁邊跑過去的。我明明聽得到她往哪裡跑。
+        else:
+          - think: 我明明記得她站在哪裡。
       - heart: pound
       - tension: 8
       - if: know.k_zhixia_note_1831
@@ -2107,6 +2144,7 @@ scenes:
       - { man: 小姐！妳不要動！, as: 員警, at: back, dist: near }
       - narr: 有人蹲到我旁邊，抓住我的手腕，把我的手翻過來。他把掌心那片玻璃捏出來的時候，我才覺得痛。
       - { man: 妳是跟她一起來的？, as: 員警, at: back, dist: near }
+      - heart: fast
       - me: 她在哪裡？
       - if: flag.c1_1831_away
         then:
@@ -2158,12 +2196,14 @@ scenes:
           - { sfx: strap_click, at: right, dist: mid, text: 喀 }
       - narr: 那邊有人在數。每數一下，背帶的扣子就在那邊響一聲。
       - { narr: 我撐著地想站起來，往那個聲音過去。扶著我的那隻手沒有放。, shake: light }
+      - heart: pound
       - me: 讓我過去……我可以幫忙數……
       - { man: 妳先跟我出去，這邊讓我們處理。, as: 員警, at: back, dist: near }
       - if: flag.c1_yuan_with_me
         then:
           - { sfx: step_run, at: back, text: 噠噠噠噠 }
           - yuan: 妳在哪？！
+          - yuan: 門口的人一直拉著我，不讓我進來……
           - yuan: ……妳的手怎麼了？
           - me: 予安。
           - pace: -8
@@ -2187,7 +2227,7 @@ scenes:
         then:
           - think: 我不認識她，她要去哪裡，跟我沒有關係。
         else:
-          - think: 我不認識她，她是誰，跟我沒有關係。
+          - think: 咖啡店那個女生不想說，就算了。她跟我姊是什麼關係，跟我沒有關係。
       - { wait: 20, clock: "18:20", until: "18:30" }
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡 }
       - phone: 十八點三十分。
@@ -2231,6 +2271,7 @@ scenes:
           - { yuan: 舊車站那邊出事了。停電，有人…… }
         else:
           - { yuan: 舊車站那邊出事了。停電，有人……, at: right, dist: near, via: phone }
+      - heart: fast
       - pause: 1.5
       - if: flag.c1_yuan_with_me
         then:

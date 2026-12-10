@@ -102,15 +102,25 @@ scenes:
                 - think: 然後再去問五年前的事。
             - text: （這次，不動任何人）
               then:
-                - think: 有一次我把所有人都移開，沒有人出事，午夜還是重來了。
-                - think: 今天的時間，我想拿去問五年前的事。這種理由，我自己都不太想聽。
-                - pause: 1.5
-                - think: 十八點三十一分舊車站會發生什麼，我知道。
-                - think: 若晴會去。這次我不打那通電話。
-                - think: 想到若晴，我先想起的是那個金屬扣，然後才是她的名字。
+                - if: know.k_c4_let_it_happen
+                  then:
+                    - think: 這樣的一天，我已經過過一次了。
+                    - think: 我知道今天晚上，電視會怎麼念她的名字。
+                    - pause: 1.5
+                    - think: 今天的時間，我還是要拿去問五年前的事。
+                    - think: 想到若晴，我先想起的是那個金屬扣，然後才是她的名字。
+                  else:
+                    - think: 有一次我把所有人都移開，沒有人出事，午夜還是重來了。
+                    - think: 今天的時間，我想拿去問五年前的事。這種理由，我自己都不太想聽。
+                    - pause: 1.5
+                    - think: 十八點三十一分舊車站會發生什麼，我知道。
+                    - think: 若晴會去。這次我不打那通電話。
+                    - think: 想到若晴，我先想起的是那個金屬扣，然後才是她的名字。
                 - { sfx: nail_scratch, at: center, dist: near, text: 嘶、嘶 }
                 - narr: 我把手機翻過來扣在腿上，指甲沿著塑膠殼的邊一直刮。
-                - tension: 8
+                - if: know.k_c4_let_it_happen
+                  then: [{ tension: 12 }]
+                  else: [{ tension: 8 }]
                 - set: c4_still
             - text: （還沒想好）
               then:
@@ -163,7 +173,11 @@ scenes:
                     - think: 若晴、陳醫生、予安。一通一通打，把他們放到不會出事的地方。
                 - text: （這次，不動任何人）
                   then:
-                    - think: 若晴會去。這次我不打那通電話。
+                    - if: know.k_c4_let_it_happen
+                      then:
+                        - think: 若晴會去。我又一次，不打那通電話。
+                      else:
+                        - think: 若晴會去。這次我不打那通電話。
                     - narr: 我抓著予安手肘的那隻手，一下子抓得太緊。
                     - tension: 8
                     - set: c4_still
@@ -381,6 +395,7 @@ scenes:
                           - { narr: 風在很高的地方繞了一圈。後面，有一下很遠的鐘。, learn: k_c4_tape_wind }
                           - { zhiyuan: ……有人嗎？聽得到嗎？, as: 錄音裡的男聲, at: center, dist: near, via: tape }
                           - heart: fast
+                          - tension: 6
                           - narr: 我的拇指擱在停止鍵上，整隻手僵住了，一直按不下去。
                           - think: 這個聲音，剛剛才叫我坐一下。
                           - { sfx: recorder_click, at: center, dist: near, gain: 0.4, text: 喀 }
@@ -406,6 +421,7 @@ scenes:
                           - { sfx: door_close, at: back, dist: near, text: 碰 }
                           - narr: 門在背後關上。手一直抖，我把手杖夾在腋下，兩隻手互相握著。
                           - { think: 他什麼時候走到門口的，我沒聽見。我只聽得到自己的手。, learn: lead_c4_caught }
+                          - set: c4_caught
                           - if: know.k_medical_records
                             then:
                               - goto: c4_call_tingan
@@ -699,39 +715,44 @@ scenes:
           - { sfx: recorder_click, at: front-right, dist: far, text: 喀 }
           - narr: 只放了幾秒就按掉了。
           - { think: 他把我送出門，自己去聽了。, mem: m_c4_drawer }
-          # 聽完才問，聲音不重播：剛剛有沒有用耳朵記住，就看這一下。
-          - if: know.lead_c4_drawer_lost
+          # 聽完才問，聲音不重播：剛剛有沒有用耳朵記住，就看這一下。已經知道是哪一個，就不用再分。
+          - if: know.lead_c4_drawer
             then:
-              # 上一輪沒聽清楚：這次耳朵先貼好，推回去那兩下卡住的聲音會重複，可以多聽幾遍。
-              - narr: 這次我的耳朵一開始就貼好了。他把抽屜推回去的時候，又卡了兩次。
-              - locate:
-                  sfx: drawer_catch
-                  at: front-right
-                  times: 2
-                  tries: 3
-                  timeout: 20
-                  prompt: 卡兩次的那個抽屜，在哪一邊？
-                  success:
-                    - { think: 右手邊，很裡面。卡了兩次才拉出來。, learn: lead_c4_drawer }
-                    - think: 下一次，我要在他拉開之前先講出來。
-                  fail:
-                    - narr: 喀、喀，一直在響，我還是分不出是前面還是後面。
-                    - think: 哪一邊我說不出來。可是卡兩次的那一聲，我記得。
+              - think: 右手邊最裡面，卡兩次。跟上次一模一樣。
+              - think: 我又讓他先拉開了。
             else:
-              - locate:
-                  sfx: drawer
-                  at: front-right
-                  replay: false
-                  tries: 2
-                  timeout: 15
-                  prompt: 剛剛那個抽屜，在哪一邊？
-                  success:
-                    - { think: 右手邊，很裡面。卡了兩次才拉出來。, learn: lead_c4_drawer }
-                    - think: 下一次，我要在他拉開之前先講出來。
-                  fail:
-                    - narr: 我換一邊耳朵貼上去，門後面已經沒有聲音了。
-                    - { think: 有一個抽屜。可是在哪一邊，我沒聽清楚。, learn: lead_c4_drawer_lost }
-                    - think: 下一次，耳朵要先貼上去。
+              - if: know.lead_c4_drawer_lost
+                then:
+                  # 上一輪沒聽清楚：這次一直等著那一聲，推回去那兩下卡住的聲音會重複，可以多聽幾遍。
+                  - narr: 這次我一直在等那一聲。他把抽屜推回去的時候，又卡了兩次。
+                  - locate:
+                      sfx: drawer_catch
+                      at: front-right
+                      times: 2
+                      tries: 3
+                      timeout: 20
+                      prompt: 卡兩次的那個抽屜，在哪一邊？
+                      success:
+                        - { think: 右手邊，很裡面。卡了兩次才拉出來。, learn: lead_c4_drawer }
+                        - think: 下一次，我要在他拉開之前先講出來。
+                      fail:
+                        - narr: 喀、喀，一直在響，我還是分不出是前面還是後面。
+                        - think: 哪一邊我說不出來。可是卡兩次的那一聲，我記得。
+                else:
+                  - locate:
+                      sfx: drawer
+                      at: front-right
+                      replay: false
+                      tries: 2
+                      timeout: 15
+                      prompt: 剛剛那個抽屜，在哪一邊？
+                      success:
+                        - { think: 右手邊，很裡面。卡了兩次才拉出來。, learn: lead_c4_drawer }
+                        - think: 下一次，我要在他拉開之前先講出來。
+                      fail:
+                        - narr: 我換一邊耳朵貼上去，門後面已經沒有聲音了。
+                        - { think: 有一個抽屜。可是在哪一邊，我沒聽清楚。, learn: lead_c4_drawer_lost }
+                        - think: 下一次，他一拉開，我就要先分出是哪一邊。
           - if: know.k_medical_records
             then:
               - goto: c4_call_tingan
@@ -807,6 +828,7 @@ scenes:
           - heart: fast
           - narr: 手指一滑，指甲刮過桌邊的鐵皮。
           - me: ……這是你的聲音。
+          - tension: 6
       - { sfx: recorder_click, at: front, dist: near, text: 喀 }
       - pause: 2
       - { sfx: lighter_lid, at: front, dist: near, text: 叮——喀 }
@@ -871,7 +893,11 @@ scenes:
           - { old_woman: 他就說要去廁所嘛……, as: 家屬, at: back-right }
           - { sfx: door_close, at: back-right, dist: far, text: 碰 }
     beats:
-      - narr: 予安送我到醫院門口，就回店裡了。
+      - if: flag.c4_caught
+        then:
+          - narr: 予安送我到醫院門口，就回店裡了。我的手還沒停，掛號的時候，名字簽了兩次才簽好。
+        else:
+          - narr: 予安送我到醫院門口，就回店裡了。
       - { sfx: door_open, at: back, dist: near, text: 喀 }
       - { glow: cold, at: right, dist: mid, for: 6 }
       - narr: 消毒水的味道。冷氣在頭頂右邊嘶嘶地吹。
@@ -1189,7 +1215,15 @@ scenes:
     cast: { tingan: right, boxun: right }
     beats:
       - { sfx: car_pass, at: left, dist: mid, text: 咻—— }
-      - narr: 上午我沒有去醫院。予安陪我在老街走了一圈，買了兩個肉包，一個給我，一個他邊走邊吃。
+      - if: flag.c4_caught
+        then:
+          - narr: 上午我沒有去醫院。手到了老街都還在抖。予安買了兩個肉包，塞一個到我手裡，什麼都沒問。我捏著它，一直沒有咬。
+        else:
+          - if: flag.c4_zy_open
+            then:
+              - narr: 上午我沒有去醫院。予安陪我在老街走了一圈，買了兩個肉包。耳朵裡還是錄音裡那陣風，我的那個拿到冷了才想起來吃。
+            else:
+              - narr: 上午我沒有去醫院。予安陪我在老街走了一圈，買了兩個肉包，一個給我，一個他邊走邊吃。
       - if: flag.c4_dispersed
         then:
           - phone: 撥號中。灰潮鎮醫院。
@@ -1404,9 +1438,10 @@ scenes:
           - if: flag.c4_ta_admitted
             then:
               - tingan: 我說了，我待過。裡面在做什麼，不是我一個人講了算。
+              - { think: 她認了「待過」。講到裡面在做什麼，雨衣一下都沒響。她在等我拿出什麼東西，拿不出來，她就不接。, learn: lead_c4_public }
             else:
               - tingan: 山上那棟舊建築喔？我的報導會拍到。廢掉的公共設施，很好拍。
-          - { think: 她講「舊建築」的時候，雨衣一下都沒響。她在等我拿出什麼東西，拿不出來，她就不接。, learn: lead_c4_public }
+              - { think: 她講「舊建築」的時候，雨衣一下都沒響。她在等我拿出什麼東西，拿不出來，她就不接。, learn: lead_c4_public }
           - if: "!know.k_c4_loan_card"
             then:
               - { sfx: step, at: back, dist: near, text: 叩、叩 }
@@ -1424,7 +1459,11 @@ scenes:
           - narr: 雨衣的聲音在門口停了一下，又沙沙地響起來，走遠了。
           - tension: 6
           - goto: c4_alone
-      - me: 我姊不是工程師。
+      - if: flag.c4_ta_knew
+        then:
+          - me: 她在你們那裡，做的是什麼？
+        else:
+          - me: 我姊不是工程師。
       - { sfx: page_turn, at: front-left, dist: near, text: 沙啦 }
       - tingan: 她是地方史的資料協力。這間房間，她最熟。
       - tingan: 舊路怎麼改的、哪幾年淹過水、車站改建過幾次，還有阿嬤們講的那些。
@@ -1855,6 +1894,11 @@ scenes:
                 - pause: 2.5
                 - tingan: ……妳怎麼知道我答應過她？
                 - me: 妳差一點就說了。然後妳去關窗，窗框卡住，推了兩下才推上。
+                - pause: 2
+                - tingan: ……窗戶我根本還沒去關。
+                - { sfx: chair_scrape, at: front-right, dist: near, text: 嘎 }
+                - { sfx: wood_creak, at: front-right, dist: mid, text: 嘎、嘎, src: 窗框 }
+                - narr: 她起身去推那扇窗，推了兩下才推上。回來坐下的時候，椅子拉得離我近了一點。
                 - set: c4_t_open
             - text: 「妳怎麼知道？」
               then:
@@ -1918,6 +1962,8 @@ scenes:
     life: off
     cast: { zhixia: front }
     beats:
+      # 剛拍完桌子：心跳不一下子停，先落到 slow 再進回憶。
+      - heart: slow
       - { sfx: silence_drop, at: center }
       - pause: 1.5
       - narr: 五年前。那時候我還看得見。
@@ -2095,6 +2141,7 @@ scenes:
           - think: 妳一個人在這裡，過了多少個今天？
           - { sfx: raincoat_rustle, at: front-right, dist: near, text: 沙 }
           - narr: 一包面紙被推過來，停在我壓著桌子的那隻手旁邊。我沒有馬上伸手。
+          - set: c4_tissues
           - heart: slow
       - pause: 2
       - tingan: 我送妳下山。
@@ -2131,6 +2178,17 @@ scenes:
           - yuan: 這裡。靠牆，第二張。
           - { sfx: chair_scrape, at: center, dist: near, text: 嘎 }
           - yuan: 房仲剛走。說下禮拜再來估價。
+      # 機房裡哭過：予安看得出來，不追問。
+      - if: flag.c4_t_told
+        then:
+          - if: flag.c4_tissues
+            then:
+              - narr: 庭安推給我的那包面紙，還塞在外套口袋裡，抽掉了一半。眼睛那一圈還是熱的。
+            else:
+              - narr: 眼睛那一圈還是熱的。掉在手背上的那幾滴，乾了以後繃繃的。
+          - pause: 1
+          - yuan: ……山上風很大喔？
+          - me: 很大。
       - if: know.k_c4_noodles
         then:
           - yuan: 我點了兩碗麵。妳的不加蔥。
@@ -2373,16 +2431,24 @@ scenes:
         then:
           - think: 錄音裡那一下鐘，也是從這個方向來的嗎？
         else:
-          - if: know.lead_c4_drawer || know.lead_c4_drawer_lost || know.lead_c4_procedure
+          - if: know.k_c4_drawer_opened
             then:
-              - think: 派出所那個抽屜，今天還是沒開。
+              - think: 抽屜最底下那個聲音是他。他自己還一個字都沒講。
             else:
-              - think: 鐘拆了五年，我還是每晚聽見它。
+              - if: know.lead_c4_drawer || know.lead_c4_drawer_lost || know.lead_c4_procedure || know.lead_c4_caught || know.lead_c4_pried
+                then:
+                  - think: 派出所那個抽屜，他還是沒有自己打開給我。
+                else:
+                  - think: 鐘拆了五年，我還是每晚聽見它。
       - { sfx: bell_toll, at: back-right, dist: far, text: 噹—— }
       - wait: 3.2
       - if: know.k_medical_records
         then:
-          - think: 她坐在診間說過的話，陳醫生一句一句念給我聽了。
+          - if: seen.c4_hospital
+            then:
+              - think: 她坐在診間說過的話，陳醫生一句一句念給我聽了。
+            else:
+              - think: 沒有人記得上次。那是她坐在診間講的。
         else:
           - if: know.lead_c4_count
             then:
@@ -2395,10 +2461,14 @@ scenes:
         else:
           - if: know.lead_c4_public
             then:
-              - think: 庭安只講人口外流。山上那棟，她說很好拍。
+              - think: 庭安只講人口外流。研究所的事，她要我先拿出東西來換。
       - { sfx: bell_toll, at: back-right, dist: far, text: 噹—— }
       - wait: 3.2
       - think: 走了，就不要再回來。
+      - if: flag.c4_t_told || flag.c4_t_self
+        then:
+          - pause: 1.5
+          - think: 她講這句之前，換了一口氣。
       - { sfx: bell_toll, at: back-right, dist: far, text: 噹——, vib: bell }
       - wait: 3.2
       - { sfx: bell_toll, at: back-right, dist: far, text: 噹—— }
