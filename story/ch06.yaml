@@ -54,7 +54,8 @@ scenes:
       - narr: 是頭上行李架那個行李箱，跟著車廂晃了一下。最底層是那六封信，橡皮筋還綁著。
       - { sfx: station_chime, at: front, dist: far, text: 叮——咚—— }
       - { announcer: 下一站，灰潮鎮。, as: 廣播, via: speaker }
-      - think: 十八點三十一分那幾分鐘要怎麼過，我已經排好了。
+      - think: 有一個今天，我沒叫予安待在哪裡。八點那個約，是他自己決定要去的。
+      - think: 若晴跟陳醫生，我還是不敢交出去。十八點三十一分那幾分鐘，我又先排好了。
       - think: 剩下的時間，我想拿來做別的事。
       - { sfx: train_brake, at: front, dist: mid, text: 嘰—— }
     next: c6_arrival
@@ -205,7 +206,7 @@ scenes:
                 - { boxun: ……我們自己改到明天。這是我跟她的事。, via: phone }
           - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
           - set: c6_caught
-          - narr: 我把手機從耳邊拿開，掌心都是汗。
+          - narr: 我把手機從耳邊拿開。殼子那道裂痕被我按得翹起來，刮著拇指。
           - think: 剛剛等待音響著的時候，他們兩個在另一條線上講話。
           - think: ……他們的聲音，我聽過那麼多次。那一通，我一個字都沒聽到。
           - narr: 我把手機放到膝蓋上，兩隻手在褲子上抹了兩次，才又拿起來。
@@ -517,7 +518,7 @@ scenes:
       - me: 我想查一個人的借閱紀錄。林知夏。
       - pause: 1.5
       - { old_woman: ……妳是知夏的妹妹？, as: 館員 }
-      - { old_woman: 五年了，第一次有人來問她的名字。, as: 館員 }
+      - { old_woman: 五年了，第一次有她家裡的人來問。, as: 館員 }
       - { sfx: typing, at: front, dist: near, text: 喀噠喀噠 }
       - { old_woman: 照規定是不行啦。可是她人都不在了……, as: 館員 }
       - { old_woman: 她帳號還在。有一本，《灰潮鎮志》下冊。, as: 館員 }
@@ -629,9 +630,9 @@ scenes:
         else:
           - zhiyuan: ……案子結了。
       - narr: 我把手杖立在兩腳中間，手指順著往下摸，摸過一節，又摸到下一節的接縫。
-      - me: 你辦公桌右邊最裡面那個抽屜，要卡兩次才拉得開。
+      - me: 右手邊最裡面，過了檔案櫃那個抽屜，要卡兩次才拉得開。
       - me: 裡面有一台沒有登錄的錄音機。
-      - narr: 電扇轉過來又轉過去，他還沒開口。
+      - narr: 電扇吹過來，桌上有一張紙的角被掀起來，啪啪地拍。他沒有伸手去壓。
       - zhiyuan: 誰跟妳講的。
       - choice:
           timeout: 10
@@ -674,7 +675,9 @@ scenes:
       - narr: 他念的時候一個字一個字，像在念別人的口供。
       - zhiyuan: 十月三日，十八點零三分。
       - zhiyuan: 林知夏的門號，撥出。通話一分十二秒。
-      - me: 打給誰？
+      - zhiyuan: 前面還有一通，五點五十八分，撥出，沒有接通。
+      - think: 五點五十八分那一通，我知道是響在哪一張桌子上。
+      - me: 十八點零三分那一通，打給誰？
       - zhiyuan: 報告上沒寫。我那時候也沒查。
       - pause: 1.5
       - zhiyuan: 還有一樣。她身上的隨身筆記本，最後一頁。
@@ -802,9 +805,8 @@ scenes:
       - boxun: 評估：個案堅稱記得尚未發生之事件。
       - boxun: 處置：觀察。排除睡眠障礙、壓力反應。
       - narr: 他念得很平，每個字一樣重。
-      - me: 是你寫的？
-      - boxun: 是我寫的。
-      - me: 她自己有寫過什麼嗎？
+      - think: 這幾行，另一個今天他念過給我聽。
+      - me: 這些是你寫的。她自己呢？
       - pause: 2
       - boxun: 初診的時候，有一張自填單。
       - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
@@ -889,7 +891,7 @@ scenes:
           success:
             - narr: 左前方。我手指扣著網眼往那邊走，一格一格數。第六格，網子斷了，是一道沒鎖的鐵門。
             - narr: 雨衣的聲音，就停在門的另一邊。
-            - tingan: ……念冬？妳一個人上來？妳不是約我五點四十？
+            - tingan: ……林小姐？妳一個人上來？妳不是約我五點四十？
           fail:
             - me: 葉小姐？
             - narr: 風把我的聲音吹回臉上。坡下敲東西的聲音停了，網子另一邊什麼都沒回。
@@ -897,7 +899,7 @@ scenes:
             - { sfx: metal_rattle, at: front, dist: near, text: 嘩嘩, src: 鐵網 }
             - narr: 我抓住鐵網，抓得指節發痛。
             - { sfx: raincoat_rustle, at: front-left, dist: near, text: 沙、沙 }
-            - tingan: 這邊啦，門在這邊。……念冬？妳一個人上來？
+            - tingan: 這邊啦，門在這邊。……林小姐？妳一個人上來？
             - tingan: 妳不是約我五點四十？
       - me: 我等不到五點四十。
       - pause: 1
@@ -973,7 +975,7 @@ scenes:
                 - me: 妳有妳的理由。
           silence:
             - { sfx: raincoat_rustle, at: front-left, dist: near, text: 沙 }
-            - narr: 她沒有再開口。
+            - narr: 她沒有走，就站在我旁邊。那排機器一直轉，高低一點都沒變。
     next: c6_walk
 
   # ─────────────────────────── 若晴的照片，和對著光的信 ───────────────────────────
@@ -1103,7 +1105,7 @@ scenes:
       - narr: 我在桌子底下抓住椅墊的邊，抓得很緊。
       - daze: light
       - ruoqing: 郵票也是新的欸。今年那款，有鳥的。
-      - narr: 她在講郵票，講鳥。聲音像是從窗玻璃外面傳進來的。
+      - narr: 她在講郵票，講鳥。我一直點頭，點到後來，連她講到哪一隻鳥都不知道。
       - pause: 2
       - daze: off
       - move: { ruoqing: front }
@@ -1227,7 +1229,7 @@ scenes:
           - { ruoqing: 春天再去，牆上多了一個灰色的鐵櫃，接了新的線。, learn: k_new_cabinet, mem: m_c6_cabinet }
           - if: know.k_cabinet_warm
             then:
-              - think: 新的線。我摸過，比手指還粗，一路鑽進牆裡。
+              - think: 新的線。我摸過，比手指還粗，從櫃子底下拉出來，橫在走道上。
           - ruoqing: 妳問這個要幹嘛？
           - me: 我也不知道。
           - think: 這是真話。
@@ -1391,8 +1393,7 @@ scenes:
                 - tingan: 綁起來是很好看。可是我還沒看到證據。
           silence:
             - narr: 棉線還纏在食指上。我沒有拉緊，也沒有放開。
-      - tingan: 我做這一行學到一件事。
-      - { tingan: 一個圖案越完整，越要問是誰在畫。, mem: m_c6_who_draws }
+      - { tingan: 排得越整齊，我越想知道是誰排的。, mem: m_c6_who_draws }
       - pause: 2
       - if: know.k_library_return || know.k_pencil_under_braille
         then:
@@ -1526,7 +1527,7 @@ scenes:
           - if: flag.c6_caught
             then:
               - think: 若晴跟陳醫生自己改了時間。我早上那兩通電話，他們一通都沒有照我的意思。
-          - think: 予安在店裡修阿伯那支錶。那是他自己本來就要做的事。
+          - think: 予安在店裡。阿伯那支錶，下午就該拿走了。他今天的事，是他自己答應人家的。
       - if: know.k_library_return || know.k_pencil_under_braille
         then:
           - think: 八點，他店裡有人要看房子。等那個人走。
@@ -1867,7 +1868,7 @@ scenes:
       - yuan: 原封不動寄，妳還要找人念。裡面寫什麼，妳想不想讓別人聽到，我都不知道。
       - yuan: ……所以我拆了。拆了，我也就看到了。
       - pause: 1.5
-      - yuan: 所以我去圖書館借了那塊板子。樓下有一張對照表，我照著打。
+      - yuan: 我去圖書館借了那塊板子。樓下有一張對照表，我照著打。
       - yuan: 要從背面打，左右要反過來。我一開始不知道，自己買的紙打壞了三張。
       - narr: 我的食指在膝蓋上，跟著他說的，從右往左一格一格點過去。
       - yuan: 她那張，我只打了一次。
@@ -1924,8 +1925,8 @@ scenes:
             - text: 「你拆了她的信。」
               then:
                 - yuan: 嗯。
-                - { sfx: thud, at: front, dist: near, gain: 0.4, text: 碰, shake: light }
-                - narr: 我一掌拍下去，整隻手都麻了。
+                - { sfx: thud, at: center, dist: near, gain: 0.4, text: 碰, shake: light }
+                - narr: 我握著手杖往地上一頓，震得整條手臂都麻了。
                 - heart: fast
                 - tension: 8
                 - me: 那是她寫給我的。五年，你一個字都沒跟我說。
@@ -2032,7 +2033,8 @@ scenes:
       - if: flag.c6_told_me
         then:
           - think: 他可以不講。他還是自己走過來，把板子放在桌上。
-      - think: 我是從哪一天開始，連別人幾點出門都要管？
+      - think: 有一天傍晚，我一邊走一邊打電話，還覺得自己像在下棋。
+      - think: 那盤棋，我到今天都還沒放手。
     next: c6_bell
 
   # ─────────────────────────── 23:59 鐘聲 ───────────────────────────

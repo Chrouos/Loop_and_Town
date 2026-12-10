@@ -76,6 +76,7 @@ scenes:
       - pause: 1.5
       - pace: 0
       - think: 車票上個月就買好了，仲介也約好了，文件都排好了。
+      - think: 十月三日。票買好以後我才想起來，那天是她走的日子。我沒有去改。
       - think: 我不可能因為這一封信就不回去。
       - pause: 1
       - think: 況且，這次回去，就是為了以後不用再回去。
@@ -87,7 +88,7 @@ scenes:
       - pause: 1
       - narr: 我想當時我在賭氣。
       - pause: 1
-      - narr: 後來我看不見了，她也不能再寄信給我了。
+      - narr: 後來她不在了。再後來，我也看不見了。
       - narr: 我有時候很後悔，沒有拆開那些信。
       - narr: 墨水寫的字，就這樣再也讀不到了。我在信封上摸過幾十次、幾百次，摸起來都一樣平。
       - narr: 可是，我也沒打算讓任何人念給我聽。
@@ -305,7 +306,7 @@ scenes:
     threads:
       workers:
         beats:
-          - { man: 東邊那條舊線，下午要接回去測。, at: back-right, as: 工人的聲音 }
+          - { man: 東邊那條舊線，下午又要測一次。, at: back-right, as: 工人的聲音 }
           - { old_man: 舊車站那條？那不是停用很久了。, at: back-right, as: 另一個工人 }
           - { man: 圖上就寫「備援」兩個字，誰知道是幹嘛的。, at: back-right, as: 工人的聲音 }
           - { old_man: 反正接上去有錢拿就好。, at: back-right, as: 另一個工人 }
@@ -786,7 +787,6 @@ scenes:
       - daze: off
       - { sfx: stove_flame, at: front-right, dist: mid, text: 嘶—— }
       - { sfx: breath_m, at: front, dist: near, text: 呼…… }
-      - narr: 我把手從膝蓋上拿開，手心還是濕的。
       - yuan: 這是……點字？
       - me: 嗯。
       - yuan: 寫什麼？
@@ -1157,8 +1157,8 @@ scenes:
           - { ruoqing: 我晚點要去舊車站。, learn: k_ruoqing_station_plan, mem: m_ruoqing_plan }
           - ruoqing: 陳醫生要把一份以前留下的東西交給我。
           - ruoqing: ……知夏姊留下的。
-          - ruoqing: 地點是我挑的。我想去看看她出事的地方，這五年一直沒敢去。
-          - ruoqing: 陳醫生說好，在車站外面把東西給我。
+          - ruoqing: 地點是我挑的。那邊我只敢白天去拍牆，拍完就走。她出事那個時間，我一次都沒待過。
+          - ruoqing: 陳醫生說好，在車站那邊把東西給我。
           - me: 為什麼跟我說？
           - ruoqing: 妳剛剛不是問我，那個課想不想去。
           - ruoqing: 我回去洗杯子，洗著洗著又想到妳那句話。

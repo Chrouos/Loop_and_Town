@@ -38,7 +38,7 @@ scenes:
             then:
               - think: 上一次我叫庭安留下來。她留了，人也沒事，只傳來一句：下次妳可以先問我。
             else:
-              - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天不打。
+              - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天先不打。要跟他們講什麼，我還不知道。
       - pause: 2
       - { sfx: cough, at: back-left, dist: mid, text: 咳 }
       - narr: 斜後方有人在剝橘子，皮一撕開，味道就散到整節車廂。
@@ -235,7 +235,7 @@ scenes:
       - narr: 她把一疊紙推到我手邊。前面幾頁的凹痕很深，一筆一筆，像怕寫錯。
       - tingan: 這是早期的。
       - tingan: 「若晴今天本來要去上課。」
-      - tingan: 「她不應該因為我們的系統，失去這件事。」
+      - tingan: 「她不該因為我們的系統，連課都沒去上。」
       - pause: 1.5
       - tingan: 「予安十七點四十可能在店裡。先問他。」
       - tingan: 「不要直接改他的行程。」
@@ -335,7 +335,7 @@ scenes:
           - daze: heavy
           - { sfx: tinnitus, at: center }
           - narr: 耳朵裡一直在響。庭安好像在叫我，我聽不清楚。
-          - narr: 那張紙還捏在我手裡，捏到指尖發麻。
+          - narr: 那張紙還在我手裡，被我捏出一道新的摺痕，跟原來的摺痕對不上。
           - daze: light
           - heart: pound
           - think: 我死過。
@@ -370,7 +370,7 @@ scenes:
       - narr: 我說要出去吹風。她跟出來，坐在長椅另一頭。
       - { sfx: raincoat_rustle, at: right, dist: near, text: 啪沙 }
       - think: 「走了，就不要再回來。」
-      - think: 講這句以前，她換了一口氣。講完，她把鑰匙放在鞋櫃上，人往旁邊讓。
+      - think: 換的那一口氣，放在鞋櫃上的鑰匙。那天在機房，我以為我已經聽懂了。
       - pause: 2
       - me: 那天她連門口都讓給我了。
       - me: ……她是故意的。
@@ -386,7 +386,7 @@ scenes:
             - text: 「可是她救了我。」
               then:
                 - tingan: 也許吧。
-                - tingan: 也許妳本來可以走一條，不用恨她的路。
+                - tingan: 也許妳本來不用恨她，也走得掉。
             - text: 「那天，我也說了很難聽的話。」
               then:
                 - set: c7_said_harsh
@@ -398,7 +398,7 @@ scenes:
                 - tension: -8
           silence:
             - { sfx: raincoat_rustle, at: right, dist: near, text: 沙、沙 }
-            - narr: 她也沒有再開口。
+            - narr: 風從長椅中間穿過去。她坐在那一頭，等我先講。
       - think: 她知道我會頂嘴、會摔門。
       - think: 早上打給庭安，我跟她說「說了，妳會掛電話」。她就沒有掛。
       - pause: 2
@@ -565,7 +565,8 @@ scenes:
       - pause: 4
       - think: 最好的一天。那次我站在舊車站對面，以為什麼都沒發生就是贏了。
       - think: 我以為我找到了。
-      - narr: 臉頰一下子熱起來，熱到耳朵後面。我把手機從紙上拿開，扣在大腿上。
+      - narr: 我把手機從紙上拿開，螢幕朝下扣在大腿上，用手掌蓋住。
+      - narr: 那次靠著電線桿蹲下去，我也是把它按在胸口，按了很久。
       - if: know.k_note_not_success
         then:
           - think: 不要把「沒有人死」當成成功。我是那天晚上才讀到的。要是早幾個鐘頭讀到，我會信嗎？
@@ -647,7 +648,7 @@ scenes:
           - think: 予安知道。他照著她的字，一格一格打給現在的我。
           - pause: 3
       - think: 剩下兩個小時。
-      - { think: 這一次，我不把任何人放到任何地方。, mem: m_c7_no_one_placed }
+      - { think: 早上那三通電話，我沒有打。可是不打，他們也不會知道傍晚會怎樣。, mem: m_c7_no_one_placed }
       - think: 我去告訴他們。我知道的、不知道的，都講。
       - pause: 2
       - { sfx: step, at: back-left, dist: far, text: 喀…… }
@@ -741,7 +742,7 @@ scenes:
                   then:
                     - tingan: ……妳就是早上打電話那個？我們沒見過吧，妳怎麼知道是我？
                     - me: 妳的雨衣。
-                    - tingan: 這件很吵齁。採訪的時候，受訪者都一直盯著它看，不看我。
+                    - tingan: 這件很吵吧。採訪的時候，受訪者都一直盯著它看，不看我。
                   else:
                     - tingan: 嗯？妳還沒下山喔。
             - text: 「周警官？」
@@ -773,7 +774,7 @@ scenes:
           - me: 今天十八點三十一分，舊車站會出事。有時候停電，有時候有人死，也有時候什麼事都沒有。
           - me: 到了午夜，今天會重來。只有我記得。妳不用信。
           - pause: 3
-          - tingan: ……我跟她共事過。我比妳以為的還容易信。
+          - tingan: ……我跟她共事過。這種事，我沒妳想的那麼難信。
           - me: 要留下來還是下山，是妳的事。
           - pause: 2
           - tingan: 我留下來，站在門口那邊記。我的稿子，最後一段不寫轉述的。
@@ -793,7 +794,7 @@ scenes:
       - pause: 3
       - tingan: ……重來。
       - me: 妳不用信。
-      - tingan: 我跟她共事過。我比妳以為的還容易信。
+      - tingan: 我跟她共事過。這種事，我沒妳想的那麼難信。
       - me: 我在研究所等過那一分鐘，聽過機器的聲音變高。
       - me: 可是今天會不會一樣，我不知道。
       - if: know.lead_c7_tingan
@@ -843,7 +844,7 @@ scenes:
             then:
               - think: 那一次是她問我要不要扶。她說，知夏從來不讓她扶。
             else:
-              - think: 那一次是她問我要不要扶。我沒有讓她扶。
+              - think: 她的手指只用了一點點力，好像隨時準備被我甩開。
           - narr: 她走得比我慢。我放慢，她又跟著再慢一點。
           - { sfx: car_pass, at: front, dist: mid, text: 噗噗噗 }
           - narr: 坡底下有一台車開過來，在路邊停住，引擎沒熄。她鬆手的時候，先把我的手放回手杖上。
@@ -896,7 +897,7 @@ scenes:
           - think: 有一次我叫她不要去。她偏要去，還走進了大廳。
       - if: know.k_c1_called_her
         then:
-          - think: 第一天，我只喊了一句快過來。她連問都沒問，就跑過來了。
+          - think: 有一個十月三日，我只喊了一句快過來。她連問都沒問，就跑過來了。
       - choice:
           timeout: 14
           options:
@@ -938,7 +939,11 @@ scenes:
           - me: 那裡死過人，不只一次。
       - narr: 這幾句我在路上想了很多遍。真的講出來，嘴巴卻很乾，每個字都講得很慢。
       - me: 為什麼會這樣，今天會不會一樣，我都不知道。
-      - me: 陳醫生那袋東西，我只聽過幾行，其他的我不知道。他今天約的是妳，要不要收是妳的事。
+      - if: know.k_zhixia_note_1831 || know.k_c1_note_full || know.k_c1_note_burnt
+        then:
+          - me: 陳醫生那袋東西，我只聽過幾行，其他的我不知道。他今天約的是妳，要不要收是妳的事。
+        else:
+          - me: 陳醫生那袋東西裡寫什麼，我不知道。他今天約的是妳，要不要收是妳的事。
       - pause: 3
       - ruoqing: 妳說「不只一次」。
       - me: 嗯。
@@ -1035,7 +1040,7 @@ scenes:
                 - pause: 1.5
             - text: 「你手上的東西，今天不能交出去。」
               then:
-                - { boxun: 妳憑什麼——, via: phone }
+                - { boxun: ……妳用什麼立場跟我講這句？, via: phone }
                 - if: know.k_boxun_which_time
                   then:
                     - think: 在另一個今天，我跟他說，上一個拿到那袋東西的人死了。他就留在醫院了。
@@ -1502,10 +1507,9 @@ scenes:
       - { sfx: clock_tick, at: back-right, dist: far }
       - narr: 然後上發條的那些繼續走。插電的那些，沒有回來。
       - { sfx: breath, at: center, dist: near }
-      - narr: 少了一半的聲音，店裡一下子空了。我吐了一口氣，才發現自己一直憋著。
+      - narr: 少了一半的聲音，店裡空出一大塊。剩下那些發條錶走得好清楚，我數得出有幾只。
       - heart: fast
-      - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
-      - phone: 心率 <心率>，過高，已記錄。十八點三十一分。
+      - narr: 我的兩隻手壓在大腿上，沒有去摸手機。誰會打來，我只能等。
       - yuan: ……妳還好嗎？
       - me: 嗯。
       - pause: 3
@@ -1612,7 +1616,7 @@ scenes:
           - noise: "off"
           - daze: light
           - { sfx: clock_tick, at: back-left, dist: far }
-          - narr: 那些鐘一下子變得好遠，只剩胸口的心跳，一下一下很重。
+          - narr: 木屑還扎在指縫裡，我沒有去拔。
           - think: 我講那幾句的時候，他們回答以前都停了一下。
           - think: ……他們本來想說什麼，我都沒有問。
         else:
@@ -1623,7 +1627,7 @@ scenes:
               - think: 沒有人受重傷。可是庭安那句「下次妳可以先問我」，一直在我耳邊。
               - think: 她照做了，什麼事都沒有。
             else:
-              - think: 有人走了，有人留下來。這一次，沒有一個是我推過去的。
+              - think: 有人走了，有人留下來。誰在哪裡，我是剛剛才從電話裡聽到的。
           - pause: 2
           - think: 周警官的手在流血。早一點去、站在門口，是他說的。
           - think: 可是那個時間，是我打電話告訴他的。
