@@ -201,8 +201,10 @@ describe('final chapter paths', () => {
     expect(result.finalOptions[0]).not.toContain('「撤銷所有改寫，然後封存今天。」');
   });
 
+  // Evidence every player holds by now (research purpose, the tape, the counselling record) buys a hearing, not the whole thing.
   it('without a source, Tingan hands over only the public page and does not come', () => {
-    const result = play(RESPECTFUL_TO_C, 1, EAST_WALL, ['k_research_purpose', 'k_zhixia_voice']);
+    const result = play(RESPECTFUL_TO_C, 1, EAST_WALL, ['k_burned_copy', 'k_c1_map_sources']);
+    expect(result.knowledge.has('k_research_purpose')).toBe(true);
     expect(result.flags.has('ev_tingan_partial')).toBe(true);
     expect(result.knowledge.has('lead_f_tingan_source')).toBe(true);
     expect(result.finalOptions[0]).toEqual(['「……再一次。」']);
@@ -219,14 +221,16 @@ describe('final chapter paths', () => {
   });
 
   it('without a record he can check, Dr. Chen gives one copy and G4 fails', () => {
-    const result = play(RESPECTFUL_TO_C, 1, EAST_WALL, ['k_medical_records', 'k_record_12days']);
+    const result = play(RESPECTFUL_TO_C, 1, EAST_WALL, ['k_record_12days', 'k_boxun_which_time']);
+    expect(result.knowledge.has('k_medical_records')).toBe(true);
     expect(result.flags.has('ev_boxun_partial')).toBe(true);
     expect(result.knowledge.has('lead_f_boxun_record')).toBe(true);
     expect(result.flags.has('g4')).toBe(false);
   });
 
   it('without the voice on the tape, Zhou keeps the drawer shut', () => {
-    const result = play(RESPECTFUL_TO_C, 1, EAST_WALL, ['k_recorder_voice']);
+    const result = play(RESPECTFUL_TO_C, 1, EAST_WALL, ['k_tape_1803', 'k_c1_note_full']);
+    expect(result.knowledge.has('k_recorder_voice')).toBe(true);
     expect(result.flags.has('ev_zhiyuan_partial')).toBe(true);
     expect(result.knowledge.has('lead_f_zhiyuan_voice')).toBe(true);
     expect(result.flags.has('g4')).toBe(false);
