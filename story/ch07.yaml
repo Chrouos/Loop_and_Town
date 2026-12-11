@@ -635,6 +635,8 @@ scenes:
               - think: 跟筆記本那一頁是同一個轉彎。連鉛筆，她都壓得出痕跡。
             else:
               - think: 鉛筆也壓得出痕跡。她寫字向來這麼用力。
+          - pause: 2
+          - { think: 她看過我死，卻從來不知道我現在是這樣活著。, mem: m_c7_alive_now }
           - pause: 3
       - think: 剩下兩個小時。
       - { think: 早上那三通電話，我沒有打。可是不打，他們也不會知道傍晚會怎樣。, mem: m_c7_no_one_placed }

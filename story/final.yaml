@@ -1508,7 +1508,7 @@ scenes:
       - narr: 桌邊沒有一張椅子響。牆後面的伺服器，忽然聽起來很大聲。
       - if: "know.k_not_best_day"
         then:
-          - think: 不要再找「最好的一天」。知夏寫的。
+          - think: 知夏筆記最後那一行，凹痕很淺。我的指腹還記得。
       - choice:
           options:
             - text: 「我還是會去舊站聽。那是我自己的部分。」
