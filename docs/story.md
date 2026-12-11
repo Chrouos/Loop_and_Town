@@ -437,7 +437,7 @@
 11. 文風照 `docs/style.md`。
 9. 18:31 不是死亡時間；死亡從來不是重置的原因。
 10. 對話保留原 Canon 的經典台詞（見各章原文件），但改寫成聲音版。
-- 溫和開場只換到「願意聽」；到說服點對方照自己的堅持追問，拿得出對應證據（庭安 `k_research_purpose`／`k_zhixia_voice`，予安 `k_tower_kit`，若晴 `k_new_cabinet`／`k_cabinet_spot`／`k_c2_photos_heard`，陳醫生 `k_medical_records`／`k_record_12days`，周警官 `k_recorder_voice`）才完整；否則只給部分（`ev_*_partial`）並留下 `lead_f_*`。
+- 溫和開場只換到「願意聽」；到說服點對方照自己的堅持追問，拿得出對應證據（庭安 `k_burned_copy`／`k_c1_map_sources`，予安 `k_tower_kit`，若晴 `k_new_cabinet`／`k_cabinet_spot`／`k_c2_photos_heard`，陳醫生 `k_record_12days`／`k_boxun_which_time`，周警官 `k_tape_1803`／`k_c1_note_full`，或各自的 recall）才完整。過章一定拿得到的 `k_research_purpose`、`k_zhixia_voice`、`k_medical_records`、`k_recorder_voice` 只換到「願意聽」：對方會說別人也拿得到，要一件只有他在場的事。C 結局因此需要前面章節走過特定分支；否則只給部分（`ev_*_partial`）並留下 `lead_f_*`。
 - 予安那一段：她以前翻過別人的抽屜（`k_c4_drawer_opened`、`k_c5_drawer_opened`、`lead_c4_caught`、`lead_c5_caught`），阿伯打電話來，予安去布簾後面接，櫃台下的抽屜伸手就碰得到。她知道他多久回來、哪個抽屜會響。選項只有一個：（手放在膝蓋上，等他回來）。「以前那幾次，我跟自己說那是在找線索。」
 - G4 改成屏息：心跳蓋住鐵皮裡的聲音，撐住才聽得到；第一次失敗可重試，第二次失敗後周警官把手貼在她背上陪她數第三次（4 秒）；三次都失敗才寫「未確認」（`f_g4_heard`、`lead_f_breath`）。大廳回音讓找機櫃時多一個從左後方晚半拍回來的干擾。
 

@@ -323,14 +323,14 @@ scenes:
             - text: 「妳們做的，本來是讓颱風夜少死幾個人的東西。」
               if: "know.k_research_purpose"
               then:
-                - set: [f_t_resp, f_t_proof]
+                - set: f_t_resp
                 - pause: 2
                 - tingan: 妳到底是誰？
                 - me: 林知夏的妹妹。我不是來找妳算帳的。
             - text: 「『看過結果，不代表那個選擇就是妳的。』」
               if: "know.k_zhixia_voice"
               then:
-                - set: [f_t_resp, f_t_proof]
+                - set: f_t_resp
                 - narr: 她身上的雨衣不響了。
                 - tingan: 這句話……妳從哪裡聽來的？
                 - me: 一卷錄音。錄的是妳跟我姊。
@@ -416,29 +416,29 @@ scenes:
               - { sfx: pen_scratch, at: front, dist: near, text: 沙沙 }
               - narr: 她在紙上寫了幾個字，寫到一半就停了。
               - tingan: 先講好，我不是不信妳。我是還沒辦法信。
-              - tingan: 妳講的每一件，我一件都對不上。妳從哪裡知道的？給我一個來源。
+              - tingan: 研究在做什麼，內部的計畫書有人會外流。那卷帶子，我也放給別人聽過。
+              - tingan: 這些，別人也拿得到。給我一件只有我在場的事。
               - choice:
                   options:
-                    - text: 「研究所一開始做的，是颱風夜怎麼分流。醫院、封路，讓少死幾個人。」
-                      if: "know.k_research_purpose"
-                      then:
-                        - pause: 1.5
-                        - tingan: 公開的版本只寫「城市韌性」四個字。分流那段，是內部的計畫書。
-                        - tingan: 好，這個對得上。
-                        - set: f_t_proof
-                    - text: 「有一卷錄音。妳跟她吵架，妳說：『看過結果，不代表那個選擇就是妳的。』」
-                      if: "know.k_zhixia_voice"
+                    - text: 「她走了以後，妳把她桌上那疊紙燒了。在後面那塊空地。」
+                      if: "know.k_burned_copy"
                       then:
                         - { sfx: pen_scratch, at: front, dist: near, text: 唰 }
                         - narr: 筆在紙上劃了一道，劃破了。
-                        - tingan: 那句是我講的。那卷帶子在我抽屜裡，妳什麼時候聽的？
+                        - tingan: 那天晚上，空地上只有我一個。
+                        - set: f_t_proof
+                    - text: 「我姊會把住戶的名字，寫在淹水圖背面。哪一戶說水淹到哪裡。」
+                      if: "know.k_c1_map_sources"
+                      then:
+                        - pause: 1.5
+                        - tingan: 那幾張圖從來沒交出去。背面寫什麼，只有翻過的人知道。
                         - set: f_t_proof
                     - text: 「我沒有來源。只有我記得的事。」
                       then:
                         # 手上有證據卻不拿出來，要有她自己的理由（G3）。
-                        - if: know.k_research_purpose || know.k_zhixia_voice
+                        - if: know.k_burned_copy || know.k_c1_map_sources
                           then:
-                            - think: 我講得出來的那些，都是從她跟我姊那裡聽來的。我不想拿她們吵出來的東西，來換她的底稿。
+                            - think: 我講得出來的那件，是她一個人在空地上做的事。我不想拿它來換她的底稿。
                         - pause: 2
                         - tingan: 那我沒辦法寫，也沒辦法給。
           - if: "flag.f_t_proof"
@@ -471,7 +471,7 @@ scenes:
               - tingan: 研究目標這張給妳，公開的版本。
               - tingan: 權限怎麼流、備援的紀錄，是我追了半年的底稿，有幾筆我自己都還在核對。
               - tingan: 我不會把它交給一個講不出來源的人。換成是妳在寫稿，妳也不會。
-              - tingan: 研究所原本在做什麼、誰講過什麼，妳給我一件查得到出處的，再打給我。
+              - tingan: 給我一件只有我在場的事，再打給我。
               - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
               - { sfx: typing, at: front, dist: mid, text: 噠噠噠 }
               - narr: 她沒有趕我，只是回去寫她的稿子。
@@ -1015,7 +1015,7 @@ scenes:
             - text: 「你排除過睡眠、壓力、神經、藥物。最後是那位病人的右手腕。」
               if: "know.k_medical_records"
               then:
-                - set: [f_b_resp, f_b_proof]
+                - set: f_b_resp
                 - pause: 2.5
                 - { sfx: paper_rustle, at: front, dist: near, text: 沙沙 }
                 - narr: 他把手上那疊紙翻到最後幾頁，手指沿著一行一行往下找。
@@ -1095,29 +1095,29 @@ scenes:
           - if: "!flag.f_b_proof"
             then:
               - boxun: 妳說「每一次」。
-              - boxun: 妳講的這些，我一樣都查不到。我不會因為一句「每一次」，去調別人的病歷。
-              - boxun: 妳手上有沒有任何一樣，是我自己核對得了的？
+              - boxun: 知夏的諮詢紀錄，她生前給好幾個人看過。妳知道，不代表什麼。
+              - boxun: 我不會因為一句「每一次」，去調別人的病歷。妳手上有沒有一樣，是只有我核對得了的？
               - choice:
                   options:
-                    - text: 「你保存過知夏的諮詢紀錄。睡眠、壓力、神經、藥物，你一項一項排除過。」
-                      if: "know.k_medical_records"
-                      then:
-                        - pause: 2.5
-                        - { sfx: hand_rub, at: front, dist: near, text: 沙沙 }
-                        - narr: 他把手上的紙翻過去，又翻回來。
-                        - boxun: 那份紀錄沒有進系統。妳講的順序，跟我排除的順序一樣。
-                        - set: f_b_proof
                     - text: 「你私下整理過一份紀錄。姓名塗掉了，知夏走前十二天那一筆，時間沒塗。」
                       if: "know.k_record_12days"
                       then:
                         - pause: 2
                         - boxun: 那一份，我今天剛好帶在身上。
                         - set: f_b_proof
+                    - text: 「你等一下會問我，這是第幾次。」
+                      if: "know.k_boxun_which_time"
+                      then:
+                        - pause: 2.5
+                        - { sfx: hand_rub, at: front, dist: near, text: 沙沙 }
+                        - boxun: ……我是想問。
+                        - boxun: 這句我還沒講出口。妳不該知道。
+                        - set: f_b_proof
                     - text: 「沒有。只有我記得的。」
                       then:
-                        - if: know.k_medical_records || know.k_record_12days
+                        - if: know.k_record_12days || know.k_boxun_which_time
                           then:
-                            - think: 那幾份紀錄，我背得出來。可是裡面有一份是我姊的病歷，我不想在走廊上念。
+                            - think: 那份私下整理的紀錄，我背得出來。可是我不想在走廊上，替一個死掉的病人開口。
                         - pause: 2
                         - boxun: 那我只能給妳我能確定的部分。
           - if: "flag.f_b_proof"
@@ -1192,7 +1192,7 @@ scenes:
       - zhiyuan: 督察明天要來查證物室，我在對清冊。妳講快一點。
       - if: know.lead_f_zhiyuan_voice
         then:
-          - think: 抽屜那一聲喀，我等過一次，沒等到。那次我講不出錄音機裡錄了什麼。
+          - think: 抽屜那一聲喀，我等過一次，沒等到。那次我講得出帶子，講不出一件只有他念過的東西。
         else:
           - if: know.lead_f_zhiyuan
             then:
@@ -1207,7 +1207,7 @@ scenes:
             - text: 「錄音裡有你的聲音。那時候，你還在路上。」
               if: "know.k_recorder_voice"
               then:
-                - set: [f_z_resp, f_z_proof]
+                - set: f_z_resp
                 - pause: 3
                 - { sfx: lighter_lid, at: front, dist: near, text: 喀 }
                 - narr: 打火機的蓋子被按回去，按得很用力。
@@ -1253,21 +1253,29 @@ scenes:
             then:
               - { sfx: lighter_lid, at: front, dist: near, text: 叮、喀 }
               - zhiyuan: 妳一直講「那台錄音機」。
-              - zhiyuan: 我抽屜裡有什麼，外面沒有人知道。妳講得出它錄了什麼，我再想。
+              - zhiyuan: 帶子的事，當年在場的不只我一個，總有人會講出去。
+              - zhiyuan: 證物裡有什麼，是我一個人念過的？妳講得出來，我再想。
               - choice:
                   options:
-                    - text: 「十八點三十一分，帶子裡有你在講話。可是那時候，你還沒到。」
-                      if: "know.k_recorder_voice"
+                    - text: 「她筆記本的最後一頁。證物照片上寫：『十八點零三分。收到。』」
+                      if: "know.k_tape_1803"
                       then:
                         - pause: 3
                         - { sfx: lighter_open, at: front, dist: near, text: 喀 }
                         - narr: 那個蓋子停在那裡，沒有蓋回去。
-                        - zhiyuan: 帶子妳聽過。什麼時候？
+                        - zhiyuan: 那張照片，我只念給一個人聽過。
                         - me: 你不會信的那一天。
+                        - set: f_z_proof
+                    - text: 「若晴背包裡那疊影印的紙。你念過一張：『只關一條，它會從另一條自己接回來。』」
+                      if: "know.k_c1_note_full"
+                      then:
+                        - pause: 3
+                        - { sfx: lighter_lid, at: front, dist: near, text: 喀 }
+                        - zhiyuan: 那疊紙，封條是我貼的。拆開念過的，也只有我。
                         - set: f_z_proof
                     - text: 「我只知道它在。」
                       then:
-                        - if: know.k_recorder_voice
+                        - if: know.k_tape_1803 || know.k_c1_note_full
                           then:
                             - think: 帶子裡錄了什麼，我知道。那是他一個人在車上講的話，我不想拿它來開抽屜。
                         - pause: 2
