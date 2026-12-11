@@ -1175,6 +1175,7 @@ scenes:
       - ruoqing: ……妳早就知道了喔？才叫我看。
       - me: 我剛剛才知道。
       - ruoqing: 喔。
+      - narr: 我把信紙拿回來摺好。摺了兩次，才對上原來的摺痕。
       - heart: off
     next: c6_walk
 

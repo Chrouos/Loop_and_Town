@@ -549,7 +549,7 @@ scenes:
               then:
                 - narr: 我把手機往下一頁移。背後那一聲，沒有再響。
       - pause: 2
-      - think: 手機念她的字，每個字都一樣重，一點都不像她。
+      - think: 手機念她的字，每個字都一樣重。帶子裡那句「我看過結果」，尾音是往下掉的。
       - { sfx: page_turn, at: front, dist: near, text: 沙啦 }
       - narr: 最後一頁只有一行。凹痕很淺，像寫字的人已經按不下去了。
       - { phone: 不要再找「最好的一天」。, learn: k_not_best_day, mem: m_c7_not_best_day }
@@ -769,7 +769,7 @@ scenes:
           - tingan: 欸，妳手怎麼了？指節破皮了。
           - me: 剛剛有人從後面經過，工具箱擦到我。沒事。
           - { sfx: plastic_crinkle, at: right, dist: near, text: 沙 }
-          - narr: 她從雨衣口袋撕了一張面紙，按在我的指節上，按著等我自己接手。
+          - narr: 她從雨衣口袋抽了一張面紙，按在我的指節上，按著等我自己接手。
           - tension: -6
       - tingan: 我出來透氣。稿子卡住了，舊站更新案，主編晚上十點要。
       # 上一輪照實講完、讓她自己選過（k_c7_told_tingan）：同樣的話，這次一口氣講完。
@@ -1654,7 +1654,7 @@ scenes:
                   - { ruoqing: 叫我不要過去。救護車他自己叫了。, via: phone }
                 else:
                   - { ruoqing: 東西我拿到了。很輕欸。, via: phone }
-                  - { ruoqing: 陳醫生剛剛打來。他把東西給我以後沒走，說要在外面等到六點半，看妳講的準不準。, via: phone }
+                  - { ruoqing: 陳醫生剛剛打來。他把東西給我以後沒走，說要在外面等過六點半，看妳講的準不準。, via: phone }
                   - { ruoqing: 裡面真的有東西倒下來。他沒有進去。, via: phone }
           - if: flag.c7_p_boxun
             then:

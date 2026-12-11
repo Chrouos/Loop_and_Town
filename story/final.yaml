@@ -744,7 +744,6 @@ scenes:
               - { sfx: chair_scrape, at: back, dist: near, text: 嘎——, shake: light }
               - narr: 我站起來太急，膝蓋把椅子頂得往後滑，撞上身後的玻璃櫃。
               - think: 我拿他最痛的那一分鐘去撬他。
-              - heart: off
               - { sfx: shop_bell, at: back-right, dist: near, text: 叮鈴 }
               - if: flag.f_slot3
                 then:
@@ -755,6 +754,7 @@ scenes:
                   - tone: morning
               - { sfx: car_pass, at: front-left, dist: mid, to: front-right:mid, text: 噗噗—— }
               - narr: 我推門出去站在騎樓下，機車一台一台從面前騎過去，等心跳自己慢回來。
+              - heart: off
               - learn: lead_f_yuan_pushed
             else:
               - yuan: 要我做什麼？
@@ -959,7 +959,7 @@ scenes:
                   - ruoqing: 位置我都講了。妳們要是找不到，打給我，我再講一次。
                   - me: 好。
                   - { sfx: typing, at: front, dist: mid, text: 噠噠噠噠 }
-                  - narr: 筆電又響起來。她打了一長串，中間沒有按刪除。
+                  - narr: 鍵盤又響起來。她打了一長串，中間沒有按刪除。
                   - set: ev_ruoqing_photos
                 else:
                   - ruoqing: 傍晚我會去。我站門口，那邊光比較好。
@@ -3061,7 +3061,7 @@ scenes:
           - think: 下一次，我會做得更好。
           - if: "know.k_not_best_day"
             then:
-              - think: 不要再找「最好的一天」。知夏的紙條這樣寫。我摸過那一行，還是坐在這裡等下一次。
+              - think: 不要再找「最好的一天」。知夏筆記最後一頁這樣寫。我摸過那一行，還是坐在這裡等下一次。
         else:
           - if: flag.f_seal_unverified
             then:

@@ -2119,7 +2119,9 @@ scenes:
             else:
               - narr: 十八點三十一分過了，我的手指還在大腿上點。
           - pause: 1.5
-          - think: 知夏那本筆記本，背面一整頁都是十八點三十一分，一行一行，寫到紙都凸起來。
+          - if: know.k_notebook_1831
+            then:
+              - think: 知夏那本筆記本，一行一行都是十八點三十一分，寫到紙背都凸起來。
           - if: know.k_watch_engraving
             then:
               - think: 錶背上刻的是：如果你第二次看見。
