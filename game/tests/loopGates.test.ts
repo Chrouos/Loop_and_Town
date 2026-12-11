@@ -346,7 +346,7 @@ describe('chapter 7 gates', () => {
     expect(result.knowledge.has('k_c7_told_tingan')).toBe(true);
     expect(result.knowledge.has('k_c7_told_ruoqing')).toBe(true);
     expect(result.knowledge.has('k_c7_told_boxun')).toBe(true);
-    // Loop 2: 庭安, 若晴 and 陳醫生 are told without a choice; 周警官's call still asks.
+    // Loop 2: 庭安 and 陳醫生 are told without a choice; 若晴's short version only keeps the ask-why option; 周警官's call still asks.
     expect(asked[2]).not.toContain('「留下來，幫我看著它。」');
     expect(asked[2]).not.toContain('「今天不要去。」');
     expect(asked[2]).not.toContain('「你手上的東西，今天不能交出去。」');

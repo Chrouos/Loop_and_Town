@@ -2024,7 +2024,12 @@ scenes:
                 - me: 你手肘伸過來的時候，就已經知道了。
                 - pause: 1.5
                 - yuan: ……嗯。
-                - me: 然後你讓我在鎮上問了一整天。
+                # 這一輪她真的出門問過（c6_d_*），才講得出「問了一整天」；整天沒出門（章節選單重玩直接走到店裡），就是一個人猜。
+                - if: "flag.c6_d_library || flag.c6_d_hospital || flag.c6_d_cafe || flag.c6_d_police || flag.c6_d_institute"
+                  then:
+                    - me: 然後你讓我在鎮上問了一整天。
+                  else:
+                    - me: 然後你什麼都沒說，讓我自己猜到晚上。
                 - yuan: 那妳要我在月台上講嗎？妳的手還搭在我手肘上。
                 - me: 對。你可以在那時候講。
                 - if: flag.c6_at_shop

@@ -954,7 +954,12 @@ scenes:
                 - pause: 3
                 - narr: 筆尖在紙上的沙沙聲停了。
                 - boxun: 我什麼時候問的？
-                - me: 我起身要走的時候。你不記得，我記得。
+                # 她聽過哪一次就講哪一次：這間診間裡起身的時候（lead_c4_count），或第三章醫院後門那一次（k_boxun_which_time）。
+                - if: know.lead_c4_count
+                  then:
+                    - me: 我起身要走的時候。你不記得，我記得。
+                  else:
+                    - me: 在醫院後門。我說上一個拿到你那包東西的人死了，你就問了。你不記得，我記得。
                 - pause: 2
                 - boxun: 知夏以前，也說過一模一樣的話。
                 - set: c4_bx_open

@@ -14,8 +14,12 @@ scenes:
     tone: chill
     cast: { announcer: front }
     beats:
+      # 從章節列表回來重過這一天（chloop 回到 1）：這一天她已經過過了。第一天才有的慌，這一輪換成知道的口氣（flag 每輪重設，下一輪照樣在這裡判斷）。
+      - if: chloop < 2 && (know.k_boxun_died || know.k_c2_ruoqing_died_again)
+        then:
+          - set: c2_replay
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
-      - if: chloop < 2 && !know.k_c2_ruoqing_died_again
+      - if: chloop < 2 && !flag.c2_replay
         then:
           # 第一次在同一個早上醒來：她不知道這叫重來，只知道若晴還活著。
           - phone: 鬧鐘。十月三日。六點十二分。
@@ -62,7 +66,7 @@ scenes:
           - phone: 鬧鐘。六點十二分。
           - { sfx: rail_clack, at: back, dist: near, text: 喀噠、喀噠 }
           - { sfx: train_horn, at: front, dist: far, text: 嗚—— }
-      - if: know.k_c2_ruoqing_died_again
+      - if: know.k_c2_ruoqing_died_again && !flag.c2_replay
         then:
           # 第二次是累，第三次以後是麻：同一個早上，身體一次比一次慢。
           # 想通了「一次都沒有再問」的那一輪不是麻，是刻意放慢。
@@ -109,6 +113,10 @@ scenes:
               - narr: 我把手杖橫在腿上，一口氣吐到底，再慢慢吸回來。
           - tension: -8
         else:
+          - if: flag.c2_replay
+            then:
+              - narr: 手機在口袋裡震。我讓它震完才按掉，手杖一直橫在膝蓋上。
+              - think: 又是這班車。若晴幾點出門、陳醫生傍晚走哪一條路，我都知道。
           - if: chloop >= 2
             then:
               - think: 又是六點十二分。後面那個人等一下會咳嗽，走道那邊有人在剝橘子。
@@ -116,13 +124,13 @@ scenes:
               - { sfx: cough, at: back-left, dist: mid, text: 咳 }
       - { sfx: station_chime, at: front, dist: far, text: 叮咚—— }
       - { announcer: 下一站，灰潮鎮。, as: 廣播, via: speaker }
-      - if: chloop < 2 && !know.k_c2_ruoqing_died_again
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - { sfx: cane_tap, at: front, dist: near, text: 叩、叩 }
           - narr: 車還沒停，我已經擠到車門前面。手杖一節一節卡上去，卡錯一節，拔出來重卡。
           - think: 咖啡店。她在咖啡店上班，中午一定在那裡。先找到她，其他的再說。
       - narr: 我摸了摸外套口袋。信還在，那四格點字也都還在。
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - think: 叫我不要回來的信，我又帶著它回來了。
       - if: "!know.k_watch_1831 || !know.k_notebook_1831 || !know.k_photo_tingan"
@@ -148,24 +156,29 @@ scenes:
       - { sfx: step_uneven, at: front-right, dist: mid, text: 咚、叩 }
       - { think: 左腳落地比右腳重。是予安。, learn: k_sig_yuan }
       - yuan: 比我想的早。
-      - if: chloop >= 3 && know.k_c2_never_asked
+      # 慌（第一輪）→累（chloop == 2）→麻（chloop >= 3）。學到 k_c2_never_asked 以後是刻意放慢，不是麻。
+      - if: know.k_c2_never_asked
         then:
           - narr: 我等他把這句講完，換過那口氣，才開口。
       - if: chloop >= 3 && !know.k_c2_never_asked
         then:
           - narr: 他一講完，我就接下去了。講完才發現，我連想都沒想。
-      - if: chloop == 2
+      - if: chloop == 2 && !know.k_c2_never_asked
         then:
           - narr: 同一句話，連在哪裡換氣都一樣。我聽過就算了。
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 一個字都沒變，連「早」後面那口氣都換在同一個地方。我的後頸一陣發麻。
       - me: 車沒誤點。
       - yuan: 灰潮鎮唯一還算準時的東西。
-      - if: chloop >= 2
+      - if: know.k_c2_never_asked
+        then:
+          - narr: 他接下來會說什麼，我都知道。這次我一句一句聽。
+      - if: chloop >= 2 && !know.k_c2_never_asked
         then:
           - think: 他接下來要說什麼，我都知道了。我嗯嗯啊啊地應著，沒在聽。
-        else:
+      - if: chloop < 2 && !flag.c2_replay
+        then:
           - me: 予安，你有若晴的電話嗎？
           - yuan: 若晴？咖啡店那個若晴？
           - yuan: 妳怎麼會認識她？
@@ -176,12 +189,12 @@ scenes:
       - move: { yuan: right }
       - yuan: 我的左手肘，在妳的右手邊。
       - narr: 他的袖子上還是機油和黃銅的味道。
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 我抓著他的手肘就往前走。走得太快，他一重一輕的腳步被我拖亂了。
           - yuan: 妳慢一點，前面有階梯。
       - { sfx: construction_drill, at: left, dist: far, text: 嗡嗡嗡 }
-      - if: chloop >= 2
+      - if: chloop >= 2 || flag.c2_replay
         then:
           - think: 八點鐘樓不會響。不用在廣場上等了。
     next: c2_house
@@ -195,7 +208,7 @@ scenes:
     tone: wood
     cast: { yuan: front }
     beats:
-      - if: chloop >= 2
+      - if: chloop >= 2 || flag.c2_replay
         then:
           - { sfx: thud, at: front, dist: near, text: 咚, vib: tap }
           - narr: 門還是卡住，他還是用肩膀去撞同一個地方。門一開，又是灰塵跟舊木頭的味道。
@@ -217,7 +230,7 @@ scenes:
           - move: { yuan: front }
       - { sfx: watch_tick, at: front, dist: near, text: 滴答滴答 }
       - narr: 他外套口袋裡有一只錶在走。
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - me: 你身上帶著錶？
           - yuan: 客人的。秒針會卡，我昨天晚上修好了，先帶在身上聽一天再還。
@@ -243,7 +256,7 @@ scenes:
           - { sfx: step_uneven, at: right, dist: mid, to: front:near, text: 咚、叩 }
           - move: { yuan: front }
           - narr: 他沒有再問，走回來的時候在我旁邊多站了一下。
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 我在客廳裡走來走去，小腿撞到茶几兩次，第二次撞在同一個地方。
           - narr: 我按側鍵。
@@ -290,7 +303,7 @@ scenes:
           - { sfx: phone_hangup, at: back-left, dist: mid, text: 嘟 }
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
-      - if: chloop >= 2
+      - if: chloop >= 2 || flag.c2_replay
         then:
           - { sfx: coffee_grind, at: front-right, dist: mid, text: 嘎啦嘎啦 }
           - if: chloop >= 3 && !know.k_c2_never_asked
@@ -311,13 +324,13 @@ scenes:
         else:
           - ruoqing: 歡迎光臨，一位嗎？
           - me: 一位。
-          - if: chloop < 2
+          - if: chloop < 2 && !flag.c2_replay
             then:
               - ruoqing: 欸要不要我念菜單給妳聽？
               - me: 不用，黑咖啡就好。
             else:
               - me: 黑咖啡，不加糖。
-      - if: chloop >= 2
+      - if: chloop >= 2 || flag.c2_replay
         then:
           - { sfx: cup_set, at: front, dist: near, text: 叩 }
           - { sfx: phone_buzz, at: front-right, dist: mid, text: 嗡 }
@@ -389,7 +402,7 @@ scenes:
                 - set: c2_heard_photos
                 - ruoqing: 說給妳聽喔？
                 - ruoqing: 好啊，我試試看。這張是早上的商店街，一家都還沒開。
-                - if: chloop >= 2 && know.k_c2_photos_heard
+                - if: know.k_c2_photos_heard
                   then:
                     - think: 理髮店的阿伯、藍色帆布，我都聽過了。我等她講到那個名字。
                   else:
@@ -455,14 +468,16 @@ scenes:
           - narr: 杯子裡的咖啡剩一半，已經不燙了。
           - think: 一點半那台貨車、下午倒車的嗶嗶聲，從哪邊來我都知道。
           - think: 我不出去了。在這裡坐到她休息。
-          - if: chloop >= 3
+          - if: chloop >= 3 && !know.k_c2_never_asked
             then:
               - narr: 我沒有再按側鍵。幾點了，聽店裡的聲音就知道。
           - goto: c2_warning
-      - narr: 我按側鍵。
-      - phone: 十二點四十分。
-      - narr: 我的腳跟一直在地磚上點，停不下來。
-      - think: 不到六個小時。我坐在這裡等，什麼都不會變。
+      - if: "!flag.c2_replay"
+        then:
+          - narr: 我按側鍵。
+          - phone: 十二點四十分。
+          - narr: 我的腳跟一直在地磚上點，停不下來。
+          - think: 不到六個小時。我坐在這裡等，什麼都不會變。
       - me: 店長，若晴下午什麼時候休息？
       - { old_woman: 四點多吧。妳去後門找她，她都趁那時候出去倒咖啡渣。, as: 店長, at: back-left }
       - { sfx: key_jingle, at: back-left, dist: mid, text: 鏘 }
@@ -581,8 +596,10 @@ scenes:
       - heart: off
       - { sfx: construction_drill, at: front, dist: mid, text: 嘰嘰嘰嘰 }
       - narr: 柴油味散掉以後，耳朵才又分得出前後。
-      - narr: 我按側鍵。
-      - phone: 十四點五十二分。
+      - if: "!flag.c2_replay"
+        then:
+          - narr: 我按側鍵。
+          - phone: 十四點五十二分。
       - think: 若晴還在店裡。她傍晚就會出發，我要在那之前回到她旁邊。
     next: c2_warning
 
@@ -597,14 +614,14 @@ scenes:
     beats:
       - { glow: warm, at: back, dist: near, for: 8 }
       - narr: 我站在後門外面等，背後是一排冷氣的排風扇，熱風一陣一陣吹在小腿上。
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 我不知道已經按了幾次側鍵。手機一直握在手裡，都握熱了。
           - phone: 十六點四十五分。
       - { sfx: strap_click, at: front, dist: mid, to: front:near, gain: 0.5, text: 喀 }
       - narr: 鐵門後面，有人往這邊走過來。
-      # 重來的輪次：門後是誰，她不用再猜。
-      - if: chloop >= 2
+      # 重來的輪次（或從章節列表回來重過）：門後是誰，她不用再猜。
+      - if: chloop >= 2 || flag.c2_replay
         then:
           - narr: 背帶扣在門後響。我先讓開半步。
           - { sfx: door_open, at: front, dist: near, text: 喀 }
@@ -1032,7 +1049,7 @@ scenes:
           - think: 下午那台車，也是往側邊退進去的。
       - boxun: 我上個月走過一次，應該還過得去。
       - clock: "18:12"
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 我按了一下手機側鍵。
           - phone: 十八點十二分。
@@ -1292,7 +1309,7 @@ scenes:
             - narr: 又短短震了一下。是留言。
             - narr: 若晴還在打字，打幾個字就嘆一口氣。她沒有去看。
       - clock: "18:12"
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 我把手機貼到耳邊，按了一下。
           - phone: 十八點十二分。
@@ -1346,7 +1363,7 @@ scenes:
       - { sfx: power_up, at: back, dist: mid, text: 嗡 }
       - { sfx: steam_hiss, at: front-right, dist: mid, text: 嘶—— }
       - { sfx: light_buzz, at: front, dist: mid, text: 滋滋—— }
-      - if: chloop < 2
+      - if: chloop < 2 && !flag.c2_replay
         then:
           - narr: 電又回來了。我按了一下側鍵。
           - phone: 十八點三十一分。
@@ -1492,7 +1509,8 @@ scenes:
     tone: dusk
     cast: { ruoqing: front }
     beats:
-      - if: chloop < 2
+      # 若晴又出門的這一幕，只有走過一次以後才知道門幾點開（k_c2_ruoqing_died_again 只在這一幕之後學到）。
+      - if: "!know.k_c2_ruoqing_died_again"
         then:
           - narr: 我沒有走，在後巷站到五點四十。排風扇把我的小腿吹得一陣熱一陣涼。
         else:
@@ -1505,7 +1523,7 @@ scenes:
       - { ruoqing: 吼，那個通知又來了。, learn: lead_c2_notice }
       - narr: 她沒有停下來回，手機震完就收進口袋。
       - { sfx: strap_click, at: front, dist: far, text: 喀……喀 }
-      - if: chloop < 2
+      - if: "!know.k_c2_ruoqing_died_again"
         then:
           - think: 她要出發了。
           - heart: fast
@@ -1621,8 +1639,9 @@ scenes:
       - me: 若晴？
       - pause: 2
       - narr: 她沒有回答，背帶扣也沒有再響。
-      # 重來的輪次：同樣的一聲，身體已經不再跟第一次一樣反應。
-      - if: chloop < 2
+      # 在大廳裡聽過這一聲（第一章或第二章的大廳）的重來輪次：身體已經不再跟第一次一樣反應。
+      # 第一次走進大廳，或是第二章第一天（慌），都是第一次的反應。
+      - if: "(chloop < 2 && !flag.c2_replay) || !know.k_in_station_hall"
         then:
           - tension: 22
           - { sfx: tinnitus, at: center }
@@ -1636,7 +1655,7 @@ scenes:
         else:
           - tension: 14
           - heart: fast
-          - narr: 我用袖子摀住口鼻，等灰落下來。這次我沒有咳，也沒有叫第二聲。
+          - narr: 我用袖子摀住口鼻，等灰落下來。這一聲我在這個大廳聽過，我沒有叫第二聲。
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - { phone: 心率 <心率>，過高，已記錄。十八點三十一分。, learn: k_c2_ruoqing_died_again }
       - learn: k_in_station_hall
@@ -1869,7 +1888,8 @@ scenes:
       - { sfx: light_buzz, at: front, dist: mid, text: 滋—— }
       - { sfx: blackout, at: front, dist: mid, text: 啪, vib: thud }
       - { sfx: power_up, at: back, dist: mid, text: 嗡 }
-      - if: chloop < 2
+      # 等那通電話，要先在店裡聽過一次（k_c2_cafe_call）。沒聽過的那一輪，不管第幾輪，都是第一次聽到。
+      - if: "!know.k_c2_cafe_call"
         then:
           - narr: 我摸到口袋裡的手機，按下去。
           - phone: 十八點三十一分。
@@ -1878,7 +1898,7 @@ scenes:
           - narr: 店裡的人又開始講話，咖啡機照樣在嘶。我一直坐著，手機握在手裡，沒有再按。
           - clock: "19:05"
           - { sfx: phone_ring, at: back-left, dist: mid, text: 鈴鈴—— }
-          - { old_woman: 喂？對，若晴是我們店裡的。, as: 店長 }
+          - { old_woman: 喂？對，若晴是我們店裡的。, as: 店長, learn: k_c2_cafe_call }
           - pause: 2
           - { sfx: glass_break, at: back-left, dist: mid, text: 鏘, vib: tap, shake: light }
           - { old_woman: ……舊車站？, as: 店長 }
@@ -1888,7 +1908,7 @@ scenes:
           - { sfx: cup_set, at: front, dist: near, text: 喀喀 }
           - narr: 是我的手在抖。
         else:
-          # 重來的輪次：她在等那通電話。
+          # 聽過那通電話的輪次：她在等它響。
           - narr: 燈閃了一下。我沒有去摸手機。
           - pause: 4
           - clock: "19:05"
@@ -1946,7 +1966,7 @@ scenes:
               timeout: 30
           - { think: 一、八。冒號。三、一。, learn: k_notebook_1831 }
           - narr: 下一行一樣，再下一行還是一樣。她寫到紙背都凸起來了。
-      - if: "chloop < 2 || !know.k_watch_engraving"
+      - if: "(chloop < 2 && !flag.c2_replay) || !know.k_watch_engraving"
         then:
           - narr: 書桌上那只錶是冷的。我把它翻過來，指腹沿著背面的刻痕走，再把手機鏡頭貼上去。
           - { phone: 如果你第二次看見十八點三十一分，, loud: true }

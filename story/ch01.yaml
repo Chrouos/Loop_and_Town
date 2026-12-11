@@ -2628,7 +2628,8 @@ scenes:
       - yuan: 我說很難看啊。她說，就是難看才要拍。
       - pause: 2
       - yuan: ……我還沒讓她拍。
-      - if: seen.c1_locate_success || seen.c1_locate_fail
+      # 紗布只在找到她的那一種貼過（c1_police：救護車上的人貼的）。找不到她的那一種沒有人幫她包。
+      - if: seen.c1_locate_success
         then:
           - pause: 1.5
           - yuan: 紗布明天要換。我早上帶新的過來。

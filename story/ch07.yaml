@@ -888,12 +888,33 @@ scenes:
       - ruoqing: ……欸，妳怎麼知道？
       # 有一輪把話講完、讓她自己選過（k_c7_told_ruoqing）：同樣的話，這次一口氣講完。
       # 問過她為什麼約在舊車站（k_c7_ruoqing_why），她講出自己的理由，才會自己改在店裡交；沒問，她照原本的計畫去，拿了就走。
+      # 還沒問過的，短版照樣留著「為什麼約在舊車站」可以問；講完的那一句不必再選。
       - if: know.k_c7_told_ruoqing
         then:
           - if: know.k_c7_ruoqing_why
             then:
               - think: 有一次我先問了她，為什麼約在那裡。今天也先問。
               - me: 妳為什麼約在舊車站？
+              - set: c7_r_asked
+            else:
+              - think: 有一次我照實跟她講完。她聽完，還是要去。
+              - choice:
+                  timeout: 12
+                  default: 0
+                  options:
+                    - text: 「這個今天，我已經過了好幾次。妳先聽我說完。」
+                      then:
+                        - me: 十八點三十一分，那裡會停電。那裡出過事，不只一次。
+                        - me: 為什麼會這樣，今天會不會一樣，我都說不上來。那袋東西要不要收，看妳。
+                        - pause: 3
+                        - { sfx: strap_click, at: front, dist: near, text: 喀、喀 }
+                        - ruoqing: ……欸，妳講得好像背過一樣。
+                        - ruoqing: 我還是要去。那是知夏姊留給我的。拿了就走，六點半以前我不會在那裡。
+                    - text: 「妳為什麼約在舊車站？」
+                      then:
+                        - set: c7_r_asked
+          - if: flag.c7_r_asked
+            then:
               - ruoqing: ……欸，問這個幹嘛。知夏姊出事那個時間，我一次都沒在那裡待過啦。想去待待看。
               - me: 這個今天，我已經過了好幾次。十八點三十一分，那裡會停電。那裡出過事，不只一次。
               - me: 為什麼會這樣，今天會不會一樣，我都說不上來。那袋東西要不要收，看妳。
@@ -903,14 +924,7 @@ scenes:
               - ruoqing: 那我叫陳醫生來店裡好了。東西在哪裡交都一樣啊。
               - ruoqing: 反正我今晚要留在店裡寫報名表，今天截止。
               - set: c7_r_cafe
-            else:
-              - think: 有一次我照實跟她講完。從頭講，中間不要停。
-              - me: 這個今天，我已經過了好幾次。十八點三十一分，那裡會停電。那裡出過事，不只一次。
-              - me: 為什麼會這樣，今天會不會一樣，我都說不上來。那袋東西要不要收，看妳。
-              - pause: 3
-              - { sfx: strap_click, at: front, dist: near, text: 喀、喀 }
-              - ruoqing: ……欸，妳講得好像背過一樣。
-              - ruoqing: 我還是要去。那是知夏姊留給我的。拿了就走，六點半以前我不會在那裡。
+              - learn: k_c7_ruoqing_why
           - ruoqing: 留個電話給我。……妳的手機會念吧？
           - me: 會。
           - goto: c7_tell_boxun
@@ -1036,7 +1050,11 @@ scenes:
       # 他讓不讓步看證據，不看語氣：她講得出只有他會問的那一句（k_boxun_which_time），他才答應不走通道；沒有，他仍去車站，通道的事自己判斷。
       - if: know.k_c7_told_boxun
         then:
-          - think: 有一次我照實跟他講完。只講我聽過的，剩下的讓他自己判斷。
+          - if: know.lead_c7_boxun_proof && !know.k_boxun_which_time
+            then:
+              - think: 有一次我照實跟他講完，他說通道的事他到了自己看。我拿得出來的，還是只有自己聽來的。
+            else:
+              - think: 有一次我照實跟他講完。只講我聽過的，剩下的讓他自己判斷。
           - me: 舊車站側邊那條通道，十八點三十一分，裡面會有東西倒下來。有人死在那裡過。
           - me: 今天會不會，我說不準。你不用信，當成推測就好。
           - pause: 2.5
@@ -1104,6 +1122,8 @@ scenes:
             else:
               - { boxun: 我會去車站。五年前我沒有交出去，這一次想親手交。, via: phone }
               - { boxun: 我在正門等她。不走那條通道。, via: phone }
+              # 這一輪他親口說了在正門等（c7_b_gate），她後面轉述給周警官、予安的才是這一句。
+              - set: c7_b_gate
         else:
           - { boxun: 推測我不收。, via: phone }
           - { boxun: ……可是妳講了，我也沒辦法當沒聽到。, via: phone }
@@ -1114,7 +1134,10 @@ scenes:
             else:
               - { boxun: 我會去車站。五年前我沒有交出去，這一次想親手交。, via: phone }
               - { boxun: 通道的事，我到了自己看。, via: phone }
-              - { think: 他要的是查得到的東西。我給他的，都是我自己聽來的。, learn: lead_c7_boxun_proof }
+              # 第一次聽到才是發現；記得這句的輪次，開頭已經想過了。
+              - if: "!know.lead_c7_boxun_proof"
+                then:
+                  - { think: 他要的是查得到的東西。我給他的，都是我自己聽來的。, learn: lead_c7_boxun_proof }
       - { boxun: 我本來打算下班前回一封信。看起來，又要晚一天。, via: phone }
       - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
       - learn: k_c7_told_boxun
@@ -1177,13 +1200,22 @@ scenes:
           - me: 可能什麼都沒有。也可能停電。
       - if: "!flag.c7_r_cafe && !flag.c7_p_ruoqing && !flag.c7_p_boxun"
         then:
-          - me: 六點左右有兩個人會在正門附近。一個說拿了東西就走，一個說會在外面等。
+          # 陳醫生這一輪親口說的是哪一句（c7_b_gate），她就轉述哪一句。
+          - if: flag.c7_b_gate
+            then:
+              - me: 六點左右有兩個人會在正門附近。一個說拿了東西就走，一個說會在外面等。
+            else:
+              - me: 六點左右有兩個人會去舊車站。一個說拿了東西就走，一個說通道的事，他到了自己看。
       - if: flag.c7_p_ruoqing && flag.c7_p_boxun
         then:
           - me: 六點左右，若晴和陳醫生可能會在那附近。他們去不去，我沒問到。
       - if: flag.c7_p_ruoqing && !flag.c7_p_boxun
         then:
-          - me: 六點左右，陳醫生會在正門等人。若晴去不去，我沒問到。
+          - if: flag.c7_b_gate
+            then:
+              - me: 六點左右，陳醫生會在正門等人。若晴去不去，我沒問到。
+            else:
+              - me: 六點左右，陳醫生會去舊車站，通道的事他說要自己看。若晴去不去，我沒問到。
       - if: "!flag.c7_p_ruoqing && flag.c7_p_boxun"
         then:
           - if: flag.c7_r_cafe
@@ -1510,7 +1542,11 @@ scenes:
             then:
               - me: 若晴不去了。陳醫生去咖啡店找她。
             else:
-              - me: 若晴拿了東西就走。陳醫生在正門等。
+              - if: flag.c7_b_gate
+                then:
+                  - me: 若晴拿了東西就走。陳醫生在正門等。
+                else:
+                  - me: 若晴拿了東西就走。陳醫生說，通道的事他到了自己看。
           - me: 周警官會去站在外面。
           - pause: 2
           - yuan: 妳沒有叫他們不要去。
