@@ -48,7 +48,7 @@ scenes:
               - if: know.k_c1_not_called
                 then:
                   - think: 她叫我先出去。我連她的名字都沒喊。
-                  - narr: 我的手不知不覺握成了拳頭。
+                  - narr: 我的手指扣著椅墊的邊，扣到指尖發麻。
           - tension: 8
           - { sfx: pant, at: center, dist: near, text: 呼、呼 }
           - heart: fast
@@ -108,7 +108,7 @@ scenes:
           - if: chloop >= 3 && !know.k_c2_never_asked
             then:
               - { sfx: cough, at: back-left, dist: mid, text: 咳 }
-              - narr: 我把手杖橫在腿上，吸氣，吐氣。已經不用想了，跟後面那個人的咳嗽一樣。
+              - narr: 我把手杖橫在腿上，吸氣，吐氣。後面那個人咳完，我剛好吐完一口。
             else:
               - narr: 我把手杖橫在腿上，一口氣吐到底，再慢慢吸回來。
           - tension: -8
@@ -160,9 +160,6 @@ scenes:
       - if: know.k_c2_never_asked
         then:
           - narr: 我等他把這句講完，換過那口氣，才開口。
-      - if: chloop >= 3 && !know.k_c2_never_asked
-        then:
-          - narr: 他一講完，我就接下去了。講完才發現，我連想都沒想。
       - if: chloop == 2 && !know.k_c2_never_asked
         then:
           - narr: 同一句話，連在哪裡換氣都一樣。我聽過就算了。
@@ -170,6 +167,9 @@ scenes:
         then:
           - narr: 一個字都沒變，連「早」後面那口氣都換在同一個地方。我的後頸一陣發麻。
       - me: 車沒誤點。
+      - if: chloop >= 3 && !know.k_c2_never_asked
+        then:
+          - narr: 話已經出口了，我才發現自己連想都沒想。
       - yuan: 灰潮鎮唯一還算準時的東西。
       - if: know.k_c2_never_asked
         then:
@@ -728,7 +728,8 @@ scenes:
                 - { ruoqing: 我要去舊車站，陳醫生有東西要給我。, learn: k_ruoqing_station_plan }
                 - ruoqing: 知夏姊以前留下來的。我請他在車站那邊給我。
                 - ruoqing: 傍晚那個時間，我一次都沒待過。
-                - me: 不要去。
+                - narr: 手杖從我手裡滑了一下，杖尖在地上刮出一聲。
+                - me: ……不要去。
             # 大廳那一輪之後才有：不叫她不要去，先問她為什麼是今天。
             - text: 「妳等一下要去拿的那份東西，一定要今天拿嗎？」
               if: know.k_c2_never_asked
@@ -1090,7 +1091,7 @@ scenes:
               then:
                 - { sfx: gravel_step, at: right, dist: mid, to: right:far, text: 沙、沙 }
             # 第四章才聽過他怎麼排除病因：回來重過這一天，可以用他自己的方法留住他。
-            - text: 「你排除病因，也不會因為上個月檢查正常，這個月就不檢查吧？那條通道也一樣。」
+            - text: 「你排除病因，也不會只看上個月的檢查吧？」
               if: "later.k_medical_records"
               then:
                 - set: c2_bx_stays
@@ -1223,7 +1224,7 @@ scenes:
           - { text: 喔咿——, sfx: siren_far, at: [back], dist: far }
           - { text: 啊——, sfx: gasp_crowd, src: 圍觀的人, at: [right, front-right], dist: far }
           - { text: 吵吵鬧鬧, sfx: crowd_walla, src: 圍觀的人, at: [back, right, front-right], dist: far }
-      - narr: 有人在喊，有人在講電話，有人一直問是誰。我分不出哪一句是在講通道裡的人。
+      - narr: 喊叫和講電話的聲音疊成一片，我分不出哪一句是在講通道裡的人。
       - heart: fast
       - { sfx: step_run, at: left, dist: mid, text: 噠噠噠 }
       - { man: 在裡面！通道裡面啦！, as: 陌生的男聲 }

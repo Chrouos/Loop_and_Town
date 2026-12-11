@@ -136,7 +136,7 @@ scenes:
       - if: know.k_c6_they_check
         then:
           - think: 有一次我讓他們各自以為是對方取消的。若晴一掛電話，就打去問陳醫生了。
-      - narr: 拇指停在若晴的名字上。要講的話，我在列車上就排好了。
+      - narr: 拇指停在若晴的名字上。
       - choice:
           options:
             - text: （照排好的說法，說是陳醫生要改天）
@@ -1175,6 +1175,7 @@ scenes:
       - ruoqing: ……妳早就知道了喔？才叫我看。
       - me: 我剛剛才知道。
       - ruoqing: 喔。
+      - narr: 我把信紙拿回來摺好。摺了兩次，才對上原來的摺痕。
       - heart: off
     next: c6_walk
 

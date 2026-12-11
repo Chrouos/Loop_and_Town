@@ -39,7 +39,7 @@ scenes:
           - pause: 2
           - narr: 我用手指在膝蓋上，把每個人今天會在的地方點了一遍。點得好順，指尖一次都沒有停。
       - { sfx: cough, at: back-left, dist: mid, text: 咳 }
-      - narr: 斜後方又有人在剝橘子。咳嗽、橘子，我拿這些來對時間，都跟上次一樣。
+      - narr: 走道另一邊又有人在剝橘子。咳嗽、橘子，我拿這些來對時間，都跟上次一樣。
       - { sfx: station_chime, at: front, dist: far, text: 叮咚—— }
       - { announcer: 下一站，灰潮鎮。, as: 廣播, via: speaker }
       - narr: 我摸了一下外套口袋。點字信還在。
@@ -168,7 +168,6 @@ scenes:
             else:
               - me: 鐘錶店的周予安。
           - { tingan: 所以妳願意受訪？什麼時候可以？在哪裡？, via: phone }
-          - think: 她問問題好快，一個接一個。
           - me: 今天傍晚六點，老街那家咖啡店。
           - { tingan: 六點……我下午要上山一趟，有個地方我等了半年才約到。, via: phone }
           - { tingan: 好，六點，我趕回來。妳不要放我鴿子喔。, via: phone }
@@ -187,7 +186,7 @@ scenes:
           - { zhiyuan: 不是家屬，查那個做什麼。, via: phone }
           - me: 我在寫一點東西。
           - { sfx: lighter_lid, at: left, dist: near, text: 喀、嗒 }
-          - { zhiyuan: 那件是我學長辦的。他家屬到現在，每年都還會打來問。, via: phone }
+          - { zhiyuan: 那件是我學長辦的。守夜的那個，家屬到現在每年都還會打來問。, via: phone }
           - { zhiyuan: 卷可以調。申請單妳自己來填，帶身分證。我不會先幫妳印。, via: phone }
           - { zhiyuan: 我等到六點半。過了就明天。, via: phone }
           - me: 好，六點半。
@@ -377,7 +376,7 @@ scenes:
                 - narr: 我的舌頭頂著上排牙齒，等她講下一句。
                 - tension: 8
                 - set: c3_lied
-            - text: 「我沒辦法解釋。可是我知道傍晚會發生什麼事。」
+            - text: 「我講不出為什麼。可是傍晚那邊會出事。」
               then:
                 - ruoqing: 會發生什麼？
                 - me: 會有人受傷。
@@ -1874,7 +1873,7 @@ scenes:
           - boxun: 十八點三十一分，到底發生了什麼事？
         else:
           - boxun: 妳那麼怕今天傍晚。到底是在怕什麼？
-      - narr: 冰箱還在轉。我沒開口。
+      - narr: 冰箱還在轉。我的拇指順著桌邊摸到桌角，還是沒有開口。
       - { sfx: envelope, at: front, dist: near, text: 沙 }
       - narr: 他從外套內袋拿東西，先帶出一個信封，紙聲比較厚，又被他塞了回去。
       - boxun: 那個不是。外地一家醫院寄的，每年這時候都會來一封。

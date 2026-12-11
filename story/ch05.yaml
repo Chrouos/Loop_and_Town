@@ -477,7 +477,7 @@ scenes:
                         - narr: 我從列車上醒來那一刻開始講。講了快半個鐘頭，他一次都沒有打斷。
                     - learn: k_c5_told_yuan
                     - yuan: ……妳講的時候，沒有在騙我。這個我聽得出來。
-                    - { yuan: 那妳現在跟我講話，是在跟今天的我講，還是在跟妳記得的那個我講？, mem: m_c5_which_me }
+                    - { yuan: 那妳現在是在跟我講，還是在跟妳記得的那個我講？, mem: m_c5_which_me }
                     - think: 我到現在還是答不好。
                     - tension: -8
                 - text: 「我姊以前跟我說過很多你的事。」
@@ -575,7 +575,7 @@ scenes:
                 - narr: 滴答聲一直沒停。我摸到杯子，冰塊已經全化了。
                 - yuan: ……妳講的時候，沒有在騙我。這個我聽得出來。
                 - pause: 2
-                - { yuan: 那妳現在跟我講話，是在跟今天的我講，還是在跟妳記得的那個我講？, mem: m_c5_which_me }
+                - { yuan: 那妳現在是在跟我講，還是在跟妳記得的那個我講？, mem: m_c5_which_me }
                 - choice:
                     timeout: 12
                     options:
@@ -859,7 +859,7 @@ scenes:
       - ruoqing: 拍照的事。
       - pause: 1
       - { think: ……若晴上次緊張的時候，也一直弄背帶。, mem: m_c5_strap }
-      - narr: 我沒有往下想。
+      - narr: 我把咖啡杯往自己這邊拉近，杯底在碟子上刮了一下。
       - choice:
           timeout: 12
           default: 2
@@ -914,7 +914,7 @@ scenes:
       - { cue: manager, at: front-right, text: 嘶——, sfx: steam_hiss }
       - { sfx: coffee_grind, at: front-right, dist: mid, text: 嘎啦嘎啦 }
       - { sfx: cup_set, at: front-right, dist: mid, text: 叩 }
-      - narr: 我回過神來。舌尖燙到的地方開始發麻。
+      - narr: 舌尖燙到的地方開始發麻。店裡的聲音，一樣一樣回來了。
       - pause: 2
       - me: 若晴。今天傍晚，不要去舊車站。
       - pause: 1.5
@@ -1133,7 +1133,7 @@ scenes:
                 - yuan: ……是我決定的喔。
                 - me: 嗯。
                 - heart: off
-                - narr: 我把手杖從地磚縫裡拿起來。手心是濕的，可是不抖了。
+                - narr: 我把手杖從地磚縫裡拿起來。手心都是汗，握把滑了一下。
                 - tension: -6
       - if: chloop >= 2
         then: [{ goto: c5_1831_again }]
@@ -1309,7 +1309,7 @@ scenes:
       - if: flag.c5_arranged
         then:
           - narr: 出門前，他跟房仲把估價的時間約到下禮拜，說今晚先不談了。
-          - yuan: 房子的事，我自己改了時間。先吃飯。
+          - yuan: 店的事，我自己改了時間。先吃飯。
         else:
           - narr: 房仲八點準時來，在店裡繞了十分鐘，說櫃子清空了再來拍。
           - yuan: 他走了。先吃飯。
