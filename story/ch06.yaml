@@ -34,7 +34,7 @@ scenes:
     beats:
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - phone: 鬧鐘。六點十二分。
-      - narr: 醒來的時候，我的指尖已經放在那一行凸點上。大概睡著前就放在那裡了。
+      - narr: 醒來的時候，我的指尖已經放在那一行凸點上。大概睡著前就沒拿開。
       - think: 不、要、回、來。
       - narr: 凸點的高度、間隔，都沒有變。每次醒來，它都還在那裡。
       - pause: 2
@@ -51,7 +51,7 @@ scenes:
           - think: 有一次，陳醫生把病歷收回抽屜，又多講了一句：她初診填過一張單子。
       - { wait: 14, clock: "06:12" }
       - { sfx: bag_drop, at: front-right, dist: near, gain: 0.18, text: 叩 }
-      - narr: 是頭上行李架那個行李箱，跟著車廂晃了一下。最底層是那六封信，橡皮筋還綁著。
+      - narr: 是頭上架子那個行李箱，跟著車廂晃了一下。最底層是那六封信，橡皮筋還綁著。
       - { sfx: station_chime, at: front, dist: far, text: 叮——咚—— }
       - { announcer: 下一站，灰潮鎮。, as: 廣播, via: speaker }
       - think: 若晴跟陳醫生那幾分鐘，我還是先排好了。剩下的時間，拿來找寄信的人。
@@ -77,7 +77,7 @@ scenes:
       - narr: 他的左手肘停在我右手邊，高度剛好。機油味裡混著一點黃銅。
       - if: know.lead_c6_he_waited
         then:
-          - think: 有一次我叫他傍晚待在店裡。他待了一整個傍晚，晚上傳來一句「我也有一件事」，又說明天再講。
+          - think: 有一次我叫他傍晚待在店裡。他就一直待著，晚上傳來一句「我也有一件事」，又說明天再講。
       - if: know.lead_c6_not_asked
         then:
           - think: 有一次我一整天都沒去找人問。晚上他傳來一句「我也有一件事」，問我找到了沒有，又說明天再講。
@@ -163,7 +163,7 @@ scenes:
           - { ruoqing: ……好啦。那我等過了六點半再去。這樣可以吧？, via: phone }
           - me: 好。
           - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
-          - narr: 我把手機放在膝蓋上等。屋子裡的木頭響了兩聲，手機還是沒動。
+          - narr: 我把手機放在膝蓋上等。屋子裡的木頭響了兩聲，它還是沒動。
           - { sfx: phone_notify, at: right, dist: near, text: 叮 }
           - phone: 許若晴：東西改明天早上，在醫院拿。陳醫生說他今天留在醫院。車站我還是會去，六點半以後。
           - think: 改時間，是她跟陳醫生自己講好的。六點半以後，是她自己定的。
@@ -186,7 +186,7 @@ scenes:
           - me: 若晴今天傍晚不去舊車站了。她要我轉告你。
           - { sfx: phone_notify, at: right, dist: near, text: 嘟、嘟 }
           - { boxun: ……妳稍等。她剛好打進來。, via: phone }
-          - narr: 電話那頭換成了等待音。我把手機貼在耳朵上，貼到耳朵都熱了。
+          - narr: 電話那頭換成了等待音。我把手機貼在耳朵上，貼到都發燙了。
           - pause: 4
           # 心跳一段一段上去：先聽到不對（slow），被拆穿才變快（fast）。
           - heart: slow
@@ -246,7 +246,7 @@ scenes:
       - { sfx: bicycle_bell, at: left, dist: mid, text: 叮叮 }
       - narr: 巷口的早餐店在收攤，鐵盤一個疊上一個，鏘、鏘。
       - think: 九點半到五點半，八個小時。
-      - think: 圖書館、醫院、咖啡店都在鎮上，去一趟一個多小時。
+      - think: 圖書館、醫院、咖啡店都在鎮上，各要一個多小時。
       - think: 派出所要等人，研究所在北邊的坡上。那兩個地方，去一趟就是半天。
       - think: 不夠全部去。
       - choice:
@@ -458,7 +458,7 @@ scenes:
         then:
           - narr: 我一頁一頁翻，先用整個手掌壓平，再用指腹慢慢走過去。
         else:
-          - narr: 那一頁在哪裡，我的手記得。我還是從第一頁翻起，一頁一頁用手掌壓平。
+          - narr: 那一頁在哪裡，我的手記得。我還是從頭翻起，每翻一張就用手掌壓平。
       - { wait: 14 }
       - if: "!flag.c6_note_again"
         then:
@@ -493,7 +493,7 @@ scenes:
           - think: 五年前她就寫過這一句。寫完，又擦掉了。
           - narr: 我記得她的字，那時候我還看得見。每一筆的尾巴都往右上翹，好像急著要去哪裡。
         else:
-          - narr: 毛毛的那一頁，就在我記得的地方。
+          - narr: 毛毛的那一頁，還在原來的地方。
           - narr: 指腹放上去，凹痕還是那麼淺。這一次，我記得換氣。
           - think: 不、要、回、來。
           - { sfx: envelope, at: center, dist: near, text: 沙 }
@@ -590,7 +590,7 @@ scenes:
                 - { old_woman: 我說好啊，反正也沒人用。, as: 館員 }
             - text: （摸借書卡上的簽名欄）
               then:
-                - narr: 卡片下半部是簽名欄。最後一格的凹痕很深，最後一筆的尾巴往右上翹。
+                - narr: 卡片下半部是簽名欄。最後一格的凹痕很深，收筆的尾巴往右上翹。
                 - think: 林知夏。她連簽名都壓得這麼用力。
             - text: （把書抱在懷裡）
               then:
@@ -709,7 +709,7 @@ scenes:
       - pause: 2.5
       - if: flag.c6_1803_again
         then:
-          - narr: 這一行我等著它來。等到了，手杖還是在手裡滑了一下，這一次我沒讓杖尖碰到地。
+          - narr: 這一行我等著它來。等到了，手杖還是在手裡滑了一下，可是我沒讓杖尖碰到地。
         else:
           - narr: 手杖從我手裡滑了一下，杖尖在地上刮出一聲。我把它抓回來，握在兩個膝蓋中間。
       - me: 撥出去的人，寫自己收到。
@@ -939,7 +939,7 @@ scenes:
             - tingan: ……林小姐？妳一個人上來？妳不是約我五點四十？
           fail:
             - me: 葉小姐？
-            - narr: 風把我的聲音吹回臉上。坡下敲東西的聲音停了，網子另一邊什麼都沒回。
+            - narr: 風把我的聲音吹回臉上。坡下的敲打聲停了，網子另一邊什麼都沒回。
             - { man: 小姐，妳找誰？, at: back-right, as: 坡下的工人 }
             - { sfx: metal_rattle, at: front, dist: near, text: 嘩嘩, src: 鐵網 }
             - narr: 我抓住鐵網，抓得指節發痛。
@@ -1212,7 +1212,7 @@ scenes:
           # 圖書館、咖啡店一定會給出予安的線索：剛聽到他的名字或他的字，坐下來就不是在浪費時間。
           - if: flag.c6_d_library || flag.c6_d_cafe
             then:
-              - narr: 鐘錶店離這裡沒幾條街。那條街的方向，我把臉轉開了。
+              - narr: 鐘錶店離這裡沒幾條街。那個方向，我把臉轉開了。
               - think: 知夏，妳那時候也這樣拖過嗎？
             else:
               - think: 這一個多小時，本來可以拿去查一件事。我卻坐在這裡。
@@ -1246,7 +1246,7 @@ scenes:
           - narr: 後來我沒有再去哪裡，就在鎮上慢慢走。港邊走到老街，老街又走回港邊，鞋底都走熱了。
       - narr: 回家的路經過老街。咖啡的味道從右邊的門縫飄出來。
       - { sfx: car_pass, at: back-left, dist: far, text: 噗噗噗 }
-      - narr: 老街很窄，這一段沒有騎樓。引擎聲在兩邊的牆之間彈來彈去。
+      - narr: 街很窄，這一段沒有騎樓。引擎聲在兩邊的牆之間彈來彈去。
       - { sfx: coffee_grind, at: right, dist: mid, text: 嗡嘰嘰嘰 }
       - { sfx: dog_bark, at: front, dist: mid, text: 汪、汪 }
       - narr: 我把手杖收到身前，停在路中間。
@@ -1361,24 +1361,24 @@ scenes:
           - narr: 一張卡：郵戳，昨天。
       - if: know.k_library_return
         then:
-          - narr: 一張卡：鎮志下冊，前天傍晚還回去。周予安。
+          - narr: 下一張：鎮志下冊，前天傍晚還回去。周予安。
           - narr: 下一張：圖書館的點字板，借走了，還沒還。
           - if: flag.c6_book_borrowed
             then:
               - narr: 那本鎮志也在桌上，壓著這兩張卡。
       - if: know.k_pencil_under_braille
         then:
-          - narr: 一張卡：點字底下的鉛筆字。地址，另一個人的字。
+          - narr: 再過去一張：點字底下的鉛筆字。地址，另一個人的字。
       - { sfx: braille_stylus, at: front, dist: near, text: 喀、喀 }
       - if: know.k_recorder_voice
         then:
           - narr: 一張卡：錄音裡的男聲，那時候還在路上。
       - if: know.k_tape_1803
         then:
-          - narr: 一張卡：十八點零三分撥出，十八點零三分收到。
+          - narr: 下一張：十八點零三分撥出，十八點零三分收到。
       - if: know.k_c6_two_records
         then:
-          - narr: 一張卡：個案堅稱。這件事已經發生過。
+          - narr: 再過去一張：個案堅稱。這件事已經發生過。
       - { sfx: braille_stylus, at: front, dist: near, text: 喀 }
       - if: know.k_burned_copy
         then:
@@ -1426,13 +1426,13 @@ scenes:
       - if: flag.c6_named_tingan
         then:
           - { sfx: raincoat_rustle, at: front-right, dist: near, text: 沙啦 }
-          - narr: 她把雨衣脫下來，掛上椅背。脫掉以後，她坐在那裡就幾乎沒有聲音了。
+          - narr: 她把雨衣脫下來，掛上椅背。這下她坐在那裡，就幾乎沒有聲音了。
           - narr: 我一張一張講給她聽，她沒有打斷我。
         else:
           - narr: 我一張一張講給她聽。她沒有打斷我，雨衣也沒脫，她一動就沙沙響。
       - me: 我覺得它們講的是同一件事。我想把它們綁在一起。
       - { sfx: drawer, at: front, dist: near, text: 喀啦 }
-      - narr: 我從抽屜摸出一捲棉線，想把這些卡一張一張綁在一起。
+      - narr: 我從抽屜摸出一捲棉線，要把這些卡一張一張串起來。
       - tingan: 等一下。
       - pause: 1.5
       - { tingan: 妳有證據證明，它們是同一件事嗎？, mem: m_c6_evidence }
@@ -1493,7 +1493,7 @@ scenes:
         else:
           - narr: 我把棉線從食指上一圈一圈解下來。
       - pause: 1.5
-      - narr: 我把兩隻手平放在桌上。掌心底下是木頭的紋路。
+      - narr: 我兩隻手平放在桌上。掌心底下是木頭的紋路。
       - me: 葉小姐，在今天以前，妳就知道我看不見嗎？
       - tingan: ……知道。我採訪之前都會先查。
       - pause: 1
@@ -1530,14 +1530,14 @@ scenes:
         then: [{ set: c6_asked_before }]
       - narr: 屋子裡剩下冰箱的聲音。桌上那些卡，我一張都沒收。
       - { sfx: envelope, at: front, dist: near, text: 沙 }
-      - narr: 我把信攤在面前的桌上，指尖放在第一個凸點上。
+      - narr: 我把信攤在面前，指尖放在第一個凸點上。
       - if: know.k_library_return || know.k_pencil_under_braille
         then:
           - think: 我還是想先問它一次。
         else:
           - if: flag.c6_asked_before
             then:
-              - think: 有一次，它一顆都沒有動。我還是把鬧鐘設好了。
+              - think: 有一次，它一顆都沒有動。我還是想再等一次。
             else:
               - think: 如果它真的是從哪裡送來的，到了十八點三十一分，也許會多說一點什麼。
       - narr: 我把鬧鐘設在那一分鐘，手機面朝下放在信旁邊。
@@ -1644,11 +1644,11 @@ scenes:
     tone: night
     beats:
       - narr: 我沒有開燈，反正開了也一樣。冰箱嗡嗡地轉，轉一轉又歇下來。
-      - think: 誰知道我看不見，又會打點字？我想了一個晚上，還是對不上一個名字。
+      - think: 誰知道我看不見，又會打點字？我想了一個晚上，還是對不上名字。
       - { sfx: wind_gust, at: front-left, dist: far, text: 嗚—— }
       - { sfx: house_tick, at: front-left, dist: mid, text: 喀, src: 窗框 }
       - narr: 牆上那座老掛鐘很多年前就不走了，屋子裡沒有秒針聲。
-      - narr: 蟲叫從窗縫擠進來。我把信收回口袋，手留在口袋裡，捏著信封的角。
+      - narr: 蟲叫從窗縫擠進來。我把信收回口袋，手沒有拿出來，捏著信封的角。
     next: c6_visit
 
   # ─────────────────────────── 21:30 他沒有來（沒有證據，又替他排了傍晚） ───────────────────────────
@@ -1717,7 +1717,7 @@ scenes:
             - text: （回他：好，晚安）
               then:
                 - phone: 已傳送。好，晚安。
-                - narr: 我把手機扣在桌上，扣在那一排卡旁邊。
+                - narr: 我把手機扣在桌上，就在那一排卡旁邊。
           silence:
             - narr: 我沒有回。手機在桌上，沒有再響。
       - heart: off
@@ -1969,7 +1969,7 @@ scenes:
           - think: 背面那一格歪的，還有被指甲推平的那一格。是他打的。
       - if: know.k_postmark_yesterday && !know.k_c1_postoffice
         then:
-          - think: 郵戳是昨天。是他親口念給我聽的。
+          - think: 郵戳是昨天，他親口念給我聽的。
       - if: know.k_c1_postoffice
         then:
           - think: 那天晚上在派出所，他說郵局查不到紀錄。他替我去問的，是他自己寄的那一封。
@@ -2132,7 +2132,7 @@ scenes:
     beats:
       - narr: 窗外的蟲叫得很密。客廳那些卡，我收進抽屜了，跟那捲棉線放在一起。
       - { sfx: envelope, at: right, dist: near, text: 沙 }
-      - narr: 信沒有收，放在枕頭旁邊。
+      - narr: 信沒有收，擱在枕頭旁邊。
       - if: flag.c6_left_alone
         then:
           - think: 他說他也有一件事。他說明天。

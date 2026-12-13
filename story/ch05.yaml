@@ -203,7 +203,7 @@ scenes:
           - me: 這裡以前放一個工具箱吧。
           - pause: 1.5
           - yuan: ……妳摸得出來喔。
-          - narr: 箱子去哪了，我沒有再問。手指沿著那圈薄灰的邊摸了一圈，就收回來。
+          - narr: 箱子去哪了，我沒有再問。手指沿著那塊薄灰的邊摸了一圈，就收回來。
           - goto: c5_noon
       - think: 來過這間店的人，大概都聽過這兩句。
       - yuan: 我先整理櫃子。房仲說要拍照。
@@ -283,7 +283,7 @@ scenes:
                               prompt: 複寫紙的背面，筆壓過的地方是凹的
                           - think: 第一個字筆畫好多，壓得最深，應該是鐘。後面的字淺得像沒寫，指腹過去只剩一片毛毛的。
                           - think: 一張複寫單，夾在修錶的收據裡。
-                          - narr: 我把紙塞回收據底下，抽屜推回去。
+                          - narr: 我把紙塞回原處，抽屜推回去。
                           - { sfx: drawer, at: front, dist: near, text: 喀 }
                           - { sfx: cloth_rustle, at: front, dist: far, text: 沙, src: 布簾 }
                           - { learn: k_c5_drawer_opened }
@@ -525,7 +525,7 @@ scenes:
             - yuan: 左前面。我應該先講的。
             - { sfx: glass_clink, at: front-left, dist: near, text: 叮 }
             - narr: 新倒的那杯，他放好以後把我的手拉過去，讓指尖碰到杯壁才放開。
-      - narr: 他給自己倒了咖啡，倒完就端起來。中間沒有撕糖包，湯匙也沒有碰到杯子。
+      - narr: 他給自己倒了咖啡，倒完就端起來。中間沒有撕糖包，湯匙也沒有響。
       - if: know.k_yuan_no_sugar
         then:
           - me: 你的咖啡，還是沒加糖。
@@ -589,7 +589,7 @@ scenes:
                           - pause: 2
                           - yuan: ……嗯。至少妳沒有騙我。
                           - { sfx: cup_scrape, at: front, dist: near, text: 嘎 }
-                          - narr: 他把我的冰茶往我這邊推了一點。杯子裡剩下的冰塊塌了一塊，喀一聲，我們誰都沒講話。
+                          - narr: 他把冰茶往我這邊推了一點。杯子裡剩下的冰塊塌了一塊，喀一聲，我們誰都沒講話。
                     silence:
                       - pause: 3
                       - yuan: 妳不用回答。
@@ -772,7 +772,7 @@ scenes:
       - ruoqing: 坐窗邊好不好？那邊有扶手。
       - me: 好。
       - { sfx: cup_set, at: front, dist: near, text: 叩 }
-      - narr: 她去吧台轉了一圈回來。咖啡放下來之前，杯子在碟子上轉了半圈。
+      - narr: 她去吧台繞了一圈回來。咖啡放下來之前，杯子在碟子上轉了半圈。
       - narr: 杯耳停在我右手邊，她才放手。
       # 餅乾她每一輪都會請。她記得那塊烤焦的餅乾，若晴不記得她們分過。
       - { sfx: cup_set, at: front, dist: near, gain: 0.6, text: 喀 }
@@ -956,7 +956,7 @@ scenes:
       - if: "!flag.c5_asked_ruoqing"
         then:
           - think: 又是拜託。她剛剛才說，我跟她媽一樣。
-          - narr: 我把手機收進口袋，手在口袋裡握著它，沒有鬆開。
+          - narr: 我把手機收進口袋，手留在裡面握著它，沒有鬆開。
           - think: ……拜託這兩個字，我越講越順了。
     next: c5_evening
 
@@ -974,7 +974,7 @@ scenes:
       - narr: 從咖啡店出來，風迎面吹，領口一下就涼了。門口來來去去的腳步裡，沒有一重一輕的那一個。
       - think: 他說五點左右。手機報過五點，又過了好一陣子。
       - { sfx: truck_reverse, at: left, dist: far, text: 嗶、嗶、嗶 }
-      - narr: 下班的人從兩邊擠過騎樓。我背貼著咖啡店的玻璃門，把手杖收在胸前，怕敲到別人的腳。
+      - narr: 下班的人從兩邊擠過騎樓。我背貼著店門的玻璃，把手杖收在胸前，怕敲到別人的腳。
       - if: chloop >= 2
         then:
           - { sfx: step_uneven, at: right, dist: mid, text: 咚、叩 }
@@ -1241,7 +1241,7 @@ scenes:
     cast: { yuan: front }
     beats:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
-      - narr: 後面那張椅子，冰箱裡的茶。我直接走到後面坐下，他那兩句就省了。
+      - narr: 後面那張椅子，冰箱裡的茶。我直接走過去坐下，他那兩句就省了。
       - { sfx: clock_wind, at: front, dist: near, text: 嘰嘰嘰 }
       - { wait: 8, clock: "18:20", until: "18:30" }
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡 }
@@ -1407,7 +1407,7 @@ scenes:
           - pause: 1
           - yuan: 我爸也是。
           - { sfx: spoon_stir, at: front, dist: near, text: 叮 }
-          - narr: 他用湯匙撥了一下麵湯，湯匙擱在碗裡就沒再拿。
+          - narr: 他用湯匙撥了一下麵湯，擱在碗裡就沒再拿。
           - { sfx: breath_m, at: front, dist: near }
           - { narr: 他吸了一口氣，最後只說，麵要冷了。, learn: lead_c5_arranged }
       - if: "!flag.c5_truth"
@@ -1511,7 +1511,7 @@ scenes:
                 - text: 「五年前，你有來車站。」
                   then:
                     - heart: slow
-                    - narr: 話一出口，我的腳在桌子底下往後縮，鞋跟抵住椅子底下的橫桿。
+                    - narr: 話一出口，我的腳在桌子底下往後縮，鞋跟抵住椅腳的橫桿。
                     - pause: 4
                     - { sfx: chopsticks, at: front, dist: near, text: 叩 }
                     - narr: 他沒有出聲。電視在報明天的浪高，報完了，又換下一則。
@@ -1563,7 +1563,7 @@ scenes:
                     - narr: 他的腳步本來已經轉向巷口，停住了。
                     - pause: 4
                     - { sfx: scooter_start, at: front-left, dist: mid, text: 噗、噗噗—— }
-                    - narr: 巷口有一台機車發動，第二次才發起來，騎遠了，他還沒開口。
+                    - narr: 巷子外有一台機車發動，第二次才發起來，騎遠了，他還沒開口。
                     - { yuan: ……那班車開得很準時。, mem: m_c5_on_time }
                     - pause: 2
                     - yuan: 灰潮鎮唯一還算準時的東西。
@@ -1592,14 +1592,14 @@ scenes:
                 - { yuan: 沒事啦。只是想講，明天早上風大，外套穿厚一點。, at: front-left, dist: mid }
                 - me: 好。
                 - { sfx: cloth_rustle, at: center, dist: near, text: 唰 }
-                - narr: 我把外套的拉鍊拉到最上面，拉鍊頭碰到下巴，冰的。他等我拉好，才走。
+                - narr: 我把外套拉到最上面，拉鍊頭碰到下巴，冰的。他等我拉好，才走。
                 - { sfx: step_uneven, at: front-left, dist: mid, to: front-left:far, text: 咚……叩…… }
             - text: （握住手杖，不出聲）
               then:
                 - narr: 我把手杖拉到膝蓋前面，握住中間那一節，指節壓在接縫上。
                 - pause: 2
                 - { sfx: step_uneven, at: front-left, dist: mid, to: front-left:far, text: 咚……叩…… }
-                - narr: 他走遠了。我的手還握在那一節上，接縫在指節上壓出一道印子。
+                - narr: 他走遠了。我的手還握著那一節，接縫在指節上壓出一道印子。
       - pause: 2
       - narr: 我沒有進屋。對面那戶的電視關了，過一陣子，更遠的一戶也關了。
       - clock: "23:59"
