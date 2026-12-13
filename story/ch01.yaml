@@ -26,7 +26,7 @@ scenes:
       - pause: 1
       - { sfx: drip_metal, at: front, dist: far, text: 滴答 }
       - narr: 行李箱就這麼攤開在地上，收到一半的狀態。
-      - narr: 床上還有幾件衣服散落著。我摸到一疊就放一疊，每放一疊，就用手掌壓平。
+      - narr: 床上還有幾件衣服散落著。我摸到一疊就放一疊，放好再用手掌壓平。
       - { sfx: cloth_rustle, at: front, dist: near, text: 窸窣 }
       - pause: 1
       - { sfx: envelope, at: front, dist: near, text: 沙—— }
@@ -76,7 +76,7 @@ scenes:
       - think: 十月三日。票買好以後我才想起來，那天是她走的日子。我沒有去改。
       - think: 我不可能因為這一封信就不回去。
       - pause: 1
-      - think: 這次回去把房子處理掉，以後就不用再回去了。
+      - think: 這次把房子處理掉，以後就不用再回去了。
       - pause: 1
       - { sfx: drawer, at: front-right, dist: near, text: 喀啦 }
       - narr: 我拉開抽屜，摸到那疊用橡皮筋綁著的信。
@@ -88,7 +88,7 @@ scenes:
       - narr: 後來她不在了。再後來，我也看不見了。
       - narr: 墨水寫的字，就這樣再也讀不到了。我在信封上摸過幾十次、幾百次，摸起來都一樣平。
       - narr: 可是，我也沒打算讓任何人念給我聽。
-      - think: 這次一起帶回去，放回她的房間。跟房子一起處理掉。
+      - think: 這次帶回去，放回她的房間，跟房子一起處理掉。
       - { sfx: cloth_rustle, at: front, dist: near, text: 窸 }
       - narr: 我把六封信放進行李箱最底層。那封點字的，則放進外套內側的口袋。
       - think: 該睡了。明天早上的車。
@@ -546,7 +546,7 @@ scenes:
       - narr: 我停下來聽外面。巷子裡的人一個一個出門了。
       - { wait: 6 }
       - narr: 窗外有拖鞋的聲音，從巷子那頭拖過來。一步，停一下，再一步。
-      - think: 隔壁的阿婆。以前她每天這個時間，都會從我們家窗外走過去。
+      - think: 隔壁的阿婆。以前她每天這個時間，都會從我們家窗前走過去。
       # 教學：第一個聽距離。走到窗邊才叫，她聽得到；叫太早她沒聽見，還是會停；叫太晚，她就走過去了。
       - approach:
           sfx: step
@@ -617,7 +617,7 @@ scenes:
       - narr: 塑膠袋放到茶几上。
       - { yuan: 想說妳一定還沒吃。, at: front }
       - { yuan: 熱的在左邊，湯在右邊。蓋子我先幫妳打開了。, at: front }
-      - narr: 我伸手碰了一下左邊，紙盒燙得我縮了一下。這才想起來，從早上到現在，我什麼都沒吃。
+      - narr: 我伸手碰了碰左邊，紙盒燙得我縮了一下。這才想起來，從早上到現在，我什麼都沒吃。
     next: c1_letter
 
   - id: c1_day_shop
@@ -1740,7 +1740,7 @@ scenes:
           - if: flag.c1_1831_called_out
             then:
               - narr: 她另一隻手壓著一條粗粗的線，就是剛才勾住我鞋尖的那一條。
-              - narr: 我順著那條線摸回去，是一條電線，從鐵櫃底下拉出來的。
+              - narr: 我順著那條線摸回去，是電線，從鐵櫃底下拉出來的。
               - { think: 她跑過來的時候，就是從這上面跑過去的。, learn: k_c1_wire_floor }
             else:
               - narr: 我摸到她另一隻手。她手底下壓著一條粗電線。
@@ -1855,7 +1855,7 @@ scenes:
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 五
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - narr: 每壓一下，她的身體就跟著晃一下，背帶的扣子在地上跟著響。
+          - narr: 每壓一下，她的身體就晃一下，背帶的扣子在地上跟著響。
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - pause: 0.4
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
@@ -2600,7 +2600,7 @@ scenes:
           success:
             - narr: 我把手肘撐在桌上，氣吐到底。鏡頭終於停住了。
           fail:
-            - narr: 怎麼樣都停不住。最後我把錶平放在桌上，手機貼著桌面一點一點挪，挪到它自己對上焦。
+            - narr: 怎麼樣都停不住。最後我把錶平放在桌上，手機貼著桌面慢慢挪，挪到它自己對上焦。
             - pause: 2
       - { phone: 如果你第二次看見十八點三十一分，, loud: true }
       - { phone: 還會有下一個。, learn: k_watch_engraving, mem: m_engraving, loud: true }

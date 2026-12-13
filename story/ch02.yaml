@@ -101,7 +101,7 @@ scenes:
             else:
               - if: chloop >= 3
                 then:
-                  - think: 之前在這班車上，我也是這樣想的。她還是去了。
+                  - think: 之前在這班車上，我也是這樣想的，結果都一樣。
                 else:
                   - think: 這次，先讓她把話講完。
           - { sfx: breath, at: center, dist: near, text: 呼…… }
@@ -128,8 +128,8 @@ scenes:
         then:
           - { sfx: cane_tap, at: front, dist: near, text: 叩、叩 }
           - narr: 車還沒停，我已經擠到車門前面。手杖一節一節卡上去，卡錯一節，拔出來重卡。
-          - think: 咖啡店。她在咖啡店上班，中午一定在那裡。先找到她，其他的再說。
-      - narr: 我摸了摸外套口袋。信還在，那四格點字也都還在。
+          - think: 咖啡店。她在那裡上班，中午一定在店裡。先找到她，其他的再說。
+      - narr: 我摸了摸外套口袋。信還在，那四格點字也是。
       - if: chloop < 2 && !flag.c2_replay
         then:
           - think: 叫我不要回來的信，我又帶著它回來了。
@@ -234,7 +234,7 @@ scenes:
         then:
           - me: 你身上帶著錶？
           - yuan: 客人的。秒針會卡，我昨天晚上修好了，先帶在身上聽一天再還。
-          - think: 他爸以前也是這樣。修好的錶一定先戴在自己手上走一整天，客人來催也不肯先還。
+          - think: 他爸以前也是這樣。修好的錶一定先戴在自己手上走一整天，客人來催也不肯提早還。
       - if: "!know.k_watch_1831 || !know.k_photo_tingan"
         then:
           - me: 予安，你先幫我看一下我姊桌上的東西。
@@ -483,7 +483,7 @@ scenes:
       - { sfx: key_jingle, at: back-left, dist: mid, text: 鏘 }
       - { old_woman: 若晴，我去送貨喔！店顧好！, as: 店長, at: back-left }
       - { sfx: door_close, at: back, dist: far, text: 碰 }
-      - think: 先去舊車站。她倒下去的那個地方，我要在天黑以前先去聽一次。
+      - think: 先去舊車站。她倒下去的那個地方，我要在天黑以前去聽一次。
     next: c2_oldstreet
 
   # ─────────────────────────────────────────── 13:30
@@ -503,7 +503,7 @@ scenes:
         then:
           - think: 那天差不多就是這個時間，有東西貼著我的背擦過去。
           - heart: fast
-          - narr: 我把手杖收到身前，肩膀縮起來，等它從背後過來。
+          - narr: 我把手杖收到身前，肩膀縮起來，等它過來。
       - { sfx: drain_cover, at: back-right, dist: mid, text: 喀 }
       - { sfx: truck_pass_quiet, at: back, dist: near, text: ——！, vib: thud }
       - narr: 一陣熱風從背後刷過去，幾乎聽不到引擎。
@@ -575,7 +575,7 @@ scenes:
             - { man: 小姐，妳耳朵很利喔。, as: 工人 }
             - { sfx: truck_reverse, at: right, dist: mid, to: front-right:far, text: 嗶……嗶 }
             - narr: 它是往舊車站側邊退進去的。
-            - think: 正門封著，側邊還有路可以進去。
+            - think: 正門封著，那邊還有路可以走。
             - set: c2_dodged_truck
           fail:
             - { sfx: truck_reverse, at: back-right, dist: near, text: 嗶！嗶！嗶！ }
@@ -699,7 +699,7 @@ scenes:
       - if: flag.c2_yuan_with_me
         then:
           - { sfx: step_uneven, at: back, dist: far, text: 咚、叩 }
-          - narr: 予安在巷口等。他接了一通電話，一重一輕的腳步在巷口走過來又走回去。
+          - narr: 予安在巷口等。他接了一通電話，一重一輕的腳步在那裡走過來又走回去。
           - { yuan: 對，錶帶換好了。……不用啦，那條本來就是舊的，不算錢。, at: back, dist: far }
       - me: 我在等妳休息。
       - ruoqing: 等我？
@@ -903,7 +903,7 @@ scenes:
               - me: 中午妳在隔壁桌翻的那些照片，我還沒聽妳講。
           - { sfx: sigh, at: front, dist: near }
           - ruoqing: 可是陳醫生已經等我很久了。那是知夏姊留下來的東西耶。
-          - narr: 我把手杖換到左手，沒有接她的話。排風扇一直吹，小腿被吹得一陣熱一陣涼。
+          - narr: 我把手杖換到左手，沒有接她的話。排風扇一直吹，小腿一陣熱一陣涼。
           - pause: 2
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - ruoqing: ……東西在他那邊放了五年，也沒有跑掉。
@@ -1107,7 +1107,7 @@ scenes:
                 - tension: -8
               goto: c2_station_stay
       - { sfx: hand_rub, at: right, dist: far, text: 噗、沙沙 }
-      - narr: 通道那邊又是噗的一聲，兩手搓開。
+      - narr: 通道那邊傳來噗的一聲，他又在搓手。
       - { sfx: step, at: right, dist: far, text: 叩……叩…… }
       - narr: 後來只剩下風。
       - clock: "18:24"
@@ -1237,7 +1237,7 @@ scenes:
       - { sfx: tinnitus, at: center }
       - daze: heavy
       - heart: pound
-      - narr: 我站在原地，兩手撐著手杖，才沒有倒下去。
+      - narr: 我站在原地，整個人撐在手杖上，才沒有倒下去。
       - daze: light
       - { sfx: step_run, at: back, dist: far, text: 噠噠 }
       - narr: 耳鳴退了一點，那些腳步和喊聲還是悶悶的，聽不清楚。
@@ -1293,7 +1293,7 @@ scenes:
       - { sfx: sigh, at: back-left, dist: mid }
       - narr: 若晴躲在櫃台後面弄報名表。
       - { sfx: phone_buzz, at: back-left, dist: mid, text: 嗡——嗡—— }
-      - narr: 是她放在櫃台上的手機。
+      - narr: 是她擱在手邊的手機。
       - think: 六點了。大概是陳醫生，等不到人。
       - choice:
           timeout: 6
@@ -1392,7 +1392,7 @@ scenes:
       - narr: 窗外很遠的地方有警笛，從鎮上往北邊去。
       - pause: 3
       - { sfx: coffee_grind, at: front-right, dist: mid, text: 嘎啦嘎啦 }
-      - narr: 警笛停了以後，店裡照常做生意。
+      - narr: 等它停了，店裡照常做生意。
       - narr: 我一直沒有起來。手機握在手裡，拇指在側鍵上放了好幾次，都沒有按下去。
       - pause: 2
       - { sfx: phone_ring, at: back-left, dist: mid, text: 鈴鈴—— }
@@ -1472,7 +1472,7 @@ scenes:
         then:
           - { old_woman: 若晴，妳先去坐一下啦。, as: 店長 }
           - ruoqing: 不用。
-          - narr: 抹布在同一個杯子上一直擦，吱吱地響，她沒有換下一個。
+          - narr: 抹布在同一個杯子上擦了又擦，吱吱地響。
       - narr: 她把乾的杯子倒扣下去，磕了一聲。我等她拿起下一個。
       - tension: -8
       - { old_woman: 若晴啊。, as: 店長 }
@@ -1548,7 +1548,7 @@ scenes:
     tone: dust
     cast: { ruoqing: front, boxun: front-right }
     beats:
-      - narr: 我跟著她的腳步走到圍欄，手杖碰到圍欄的轉角。她從側邊繞進去，我等她走遠一點，才跟進去。
+      - narr: 我跟著她的腳步走到圍欄，手杖碰到轉角。她從側邊繞進去，我等她走遠一點，才鑽進去。
       - if: flag.c2_yuan_with_me
         then:
           - narr: 予安在圍欄外面叫了我一聲，工人把他攔下來，說裡面不能進。我沒有回頭。
@@ -1566,7 +1566,7 @@ scenes:
       - { sfx: step, at: front-left, dist: far, text: 叩……叩…… }
       - narr: 消毒水的味道跟著腳步往側門去了。
       - { sfx: hand_rub, at: front-left, dist: far, text: 噗、沙沙 }
-      - narr: 側門那邊，他停了一下。
+      - narr: 走到那裡，他停了一下。
       - if: "!know.k_sig_boxun"
         then:
           - if: know.k_boxun_at_station
@@ -1600,7 +1600,7 @@ scenes:
           - think: 右邊，東側那面牆，有東西開始響。
       - if: know.k_c1_wire_floor
         then:
-          - think: 走道上橫著一條線。有一個十月三日，我叫她過來，她就是從那上面跑過去的。
+          - think: 走道上橫著一條線。有一個十月三日，我叫她過來，她從那上面跑了過去。
         else:
           - if: know.k_c1_called_her
             then:
@@ -1683,7 +1683,7 @@ scenes:
       - narr: 我躲在一根柱子後面，背貼著磁磚，冰得我縮了一下。
       - think: 還有十一分鐘。這次不等到六點半。
       - { sfx: cane_tap, at: front, dist: near, text: 叩 }
-      - narr: 我拿杖尖輕輕點了一下地。回音過了好久才回來，四面八方都有。
+      - narr: 我拿杖尖輕輕點了一下地。回音過了好久才傳過來，四面八方都有。
       - me: 若晴。
       - { sfx: strap_click, at: front-left, dist: mid, text: 喀 }
       - ruoqing: ……欸？妳跟過來喔？
@@ -1749,7 +1749,7 @@ scenes:
       - me: ……還沒有。
       - pause: 1.5
       - { woman: 好。妳附近有沒有看得到的招牌或出口？我讓同仁從最近的門進去。, as: 接線員, via: phone }
-      - narr: 我轉了半圈。回音從每個方向回來，聽起來都一樣。
+      - narr: 我轉了半圈。每個方向的回音聽起來都一樣。
       - narr: 連我剛剛鑽進來的那個缺口在哪一邊，都分不出來。
       - me: ……我看不到。
       - { woman: 小姐？妳說什麼？, as: 接線員, via: phone }
@@ -1760,7 +1760,7 @@ scenes:
       - phone: 十八點二十四分。
       - think: 十五分鐘。七分鐘以後，燈就熄了。
       - tension: 8
-      - narr: 我把還通著的手機塞進口袋，朝紙袋的聲音走過去。
+      - narr: 手機還通著，我把它塞進口袋，朝紙袋的聲音走過去。
       - heart: fast
       - { sfx: cane_tap, at: front-right, dist: near, text: 叩、喀 }
       - narr: 杖尖卡進兩塊翹起來的地磚中間。腳還在往前，手腕被扭回來，手杖從手裡飛了出去。
@@ -1776,7 +1776,7 @@ scenes:
           success:
             - narr: 左後方。我蹲下去，手背貼著地一下一下掃過去，掃到第三下，碰到握把的橡膠。
           fail:
-            - narr: 我往前面爬，手掌按進碎玻璃裡，前面什麼都沒有。
+            - narr: 我往前爬，手掌按進碎玻璃裡，什麼都沒有。
             - { narr: 最後是膝蓋撞到它的。它就在我左後方，離我剛剛站的地方不到一步。, shake: light }
       - clock: "18:28"
       - heart: fast
@@ -1829,7 +1829,7 @@ scenes:
       - { me: 她倒下去了。我抓著她，她還是倒下去了。, mem: m_c2_held_her }
       - if: "!know.k_cabinet_warm"
         then:
-          - narr: 我順著她的手臂摸到牆腳，手背撞上一塊鐵板。燙的，裡面還在低低地嗡。
+          - narr: 我順著她的手臂摸到牆腳，手背撞上一塊鐵板。燙的，還在低低地嗡。
           - { sfx: hum_fall, at: right, dist: near, text: 嗡…… }
           - { think: 東牆上釘著一個鐵櫃。剛才那一聲，是從這裡面出來的。, learn: k_cabinet_warm, mem: m_c2_cabinet }
       - daze: off
@@ -1847,7 +1847,7 @@ scenes:
           - narr: 接著是他的手肘，停在我右手邊，跟第一天在月台上一樣高。
           - { yuan: 妳不用站起來。我在。, at: right }
           - me: 我自己可以。
-          - narr: 話是這樣講，我的手抓著他的手肘，一直沒有放開。
+          - narr: 話是這樣講，我抓著他的手肘，一直沒有放開。
           - tension: -12
         else:
           - clock: "18:39"
@@ -1992,7 +1992,7 @@ scenes:
           - if: flag.c2_ruoqing_safe && know.k_boxun_died
             then:
               - pause: 1.5
-              - narr: 我把錶握在手心，拇指壓在錶背上，停在第二行的刻痕上。
+              - narr: 我把錶握著，拇指壓在錶背第二行的刻痕上。
               - think: 還會有下一個。……是他。
               - if: seen.c2_station
                 then:
@@ -2010,9 +2010,9 @@ scenes:
             else:
               - if: flag.c2_hall_lost
                 then:
-                  - narr: 我的右手還在發麻。抓得太用力，指節到現在還彎不直。
+                  - narr: 我的右手還在發麻。抓得太用力，指節到現在都彎不直。
                   - think: 她問我，到底知道什麼。
-                  - narr: 我把右手壓在大腿上，壓到手指一根一根慢慢伸直。
+                  - narr: 我把它壓在大腿上，壓到手指一根一根慢慢伸直。
                   - think: 第一天在咖啡店，我問過她想不想去那個課。她說我犯規，把話岔開，我就讓她岔開了。
                   - if: know.k_c2_photos_heard
                     then:
