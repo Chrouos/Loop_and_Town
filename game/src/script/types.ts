@@ -42,6 +42,8 @@ export type Cond =
   | { op: 'false' }
   | { op: 'know' | 'flag' | 'mem' | 'seen'; id: string; later?: boolean }
   | { op: 'cmp'; left: 'loop' | 'chloop'; cmp: '>=' | '<=' | '==' | '>' | '<'; value: number }
+  /** How wound up she feels right now (tension band 0–3), one band lower when `steady` holds: she knows what is coming. Only `perceive:` writes it. */
+  | { op: 'felt'; at: number; steady?: Cond }
   | { op: 'not'; arg: Cond }
   | { op: 'and' | 'or'; args: Cond[] };
 

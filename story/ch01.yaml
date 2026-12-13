@@ -1962,18 +1962,43 @@ scenes:
         else:
           - narr: 門口那些人現在都看得到她了，看得到她是不是很痛。
           - narr: 整個大廳，只有壓在她胸口上的我不知道。
-      - me: 你們看得到她對不對？
-      - heart: pound
-      - { me: 誰過來幫我看一下！, shake: hard }
-      - { sfx: crowd_walla, at: back, dist: far, text: 吵吵鬧鬧 }
-      - { man: 我進去看一下！, as: 門口的人, at: back, dist: far }
-      - if: flag.c1_1831_away
-        then:
-          - { woman: 不要進去啦！上面還有玻璃！, as: 門口的人, at: back, dist: far }
-        else:
-          - { woman: 不要進去啦！那邊還有電！, as: 門口的人, at: back, dist: far }
-      - pause: 1
-      - narr: 沒有人回答我問的那一句。
+      # 緊張時聽錯（docs/design.md §10.2.1）：門口有一個阿姨回答了她。慌亂時那一句被喊叫蓋過去，她記得的是「沒有人回答」。
+      # 冷靜一點（或知道若晴會死，從章節列表回來重聽）才聽得到。聽過「沒有人回答」的那個她，這一次會發現自己記錯了。
+      - perceive:
+          steady: know.k_ruoqing_died
+          panic:
+            - me: 你們看得到她對不對？
+            - heart: pound
+            - { me: 誰過來幫我看一下！, shake: hard }
+            - { sfx: crowd_walla, at: back, dist: far, text: 吵吵鬧鬧 }
+            - { man: 我進去看一下！, as: 門口的人, at: back, dist: far }
+            - if: flag.c1_1831_away
+              then:
+                - { woman: 不要進去啦！上面還有玻璃！, as: 門口的人, at: back, dist: far }
+              else:
+                - { woman: 不要進去啦！那邊還有電！, as: 門口的人, at: back, dist: far }
+            - pause: 1
+            - { narr: 沒有人回答我問的那一句。, learn: k_c1_no_answer }
+          calm:
+            - me: 你們看得到她對不對？
+            - pause: 0.6
+            - { old_woman: ……她沒在動了。, as: 一個阿姨的聲音, at: back-left, dist: far }
+            - heart: pound
+            - { me: 誰過來幫我看一下！, shake: hard }
+            - { sfx: crowd_walla, at: back, dist: far, text: 吵吵鬧鬧 }
+            - { man: 我進去看一下！, as: 門口的人, at: back, dist: far }
+            - if: flag.c1_1831_away
+              then:
+                - { woman: 不要進去啦！上面還有玻璃！, as: 門口的人, at: back, dist: far }
+              else:
+                - { woman: 不要進去啦！那邊還有電！, as: 門口的人, at: back, dist: far }
+            - pause: 1
+            - if: know.k_c1_no_answer
+              then:
+                - think: 有人回答了。左後方，門口那邊，一個阿姨。
+                - think: 我一直以為那時候沒有人回答我。
+              else:
+                - think: 有人回答了。我卻又喊了一次，好像沒聽到。
       - tension: 6
       - heart: pound
       - if: flag.c1_1831_away

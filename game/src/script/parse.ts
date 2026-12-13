@@ -3,7 +3,7 @@ import { SFX_SAMPLES } from '../audio/samples';
 import { DIRECTIONS, DISTANCES, VOICES, isAmbience, type AmbienceList, isDirection, isSfx, VIBRATIONS, type Direction, type Distance, type SfxId, type VibrationId, type VoiceId, VIAS, type Via } from '../audio/catalog';
 import type { LifeEvent, LifeLine } from '../engine/life';
 import { parseCond } from './conditions';
-import { DAZE_LEVELS, GLOW_KINDS, HEART_LEVELS, TONES, NOISE_LEVELS, SHAKE_LEVELS, TENSION_STEP_MAX, type Beat, type Chapter, type ChoiceOption, type DazeLevel, type EndKind, type GlowKind, type HeartLevel, type Lesson, type NoiseLevel, type LineBeat, type Pos, type Scene, type ShakeLevel, type Tone } from './types';
+import { DAZE_LEVELS, GLOW_KINDS, HEART_LEVELS, TONES, NOISE_LEVELS, SHAKE_LEVELS, TENSION_STEP_MAX, type Beat, type Chapter, type ChoiceOption, type Cond, type DazeLevel, type EndKind, type GlowKind, type HeartLevel, type Lesson, type NoiseLevel, type LineBeat, type Pos, type Scene, type ShakeLevel, type Tone } from './types';
 
 export const CHARACTER_KEYS = ['yuan', 'ruoqing', 'boxun', 'tingan', 'zhiyuan', 'zhixia', 'man', 'woman', 'child', 'old_man', 'old_woman', 'announcer'] as const;
 const LINE_KEYS = new Set<string>(['narr', 'me', 'think', 'phone', ...CHARACTER_KEYS]);
@@ -559,6 +559,19 @@ function parseBeat(raw: unknown, where: string, errors: Errors): Beat | undefine
     allow('if', 'then', 'else');
     const parsed = cond(raw.if, where, errors);
     return parsed ? { k: 'if', cond: parsed, then: parseBeats(raw.then, `${where}.then`, errors), else: parseBeats(raw.else, `${where}.else`, errors) } : undefined;
+  }
+  // 緊張時聽錯：慌的時候走 panic，冷靜時走 calm。只是 if 的另一種寫法，條件看她這一刻感覺到的緊張。
+  if ('perceive' in raw) {
+    allow('perceive');
+    const spec = raw.perceive;
+    if (!isObj(spec)) { errors.push(`${where}：perceive 必須是物件`); return undefined; }
+    for (const key of Object.keys(spec)) if (!['at', 'steady', 'panic', 'calm'].includes(key)) errors.push(`${where}：perceive 未知欄位「${key}」`);
+    const at = spec.at === undefined ? 3 : Number(spec.at);
+    if (!Number.isInteger(at) || at < 1 || at > 3) errors.push(`${where}：perceive.at 只能是 1、2、3（不安、緊繃、慌亂）`);
+    const steady = spec.steady === undefined ? undefined : cond(spec.steady, `${where}.steady`, errors);
+    if (spec.panic === undefined || spec.calm === undefined) errors.push(`${where}：perceive 要同時有 panic 和 calm`);
+    const felt: Cond = steady ? { op: 'felt', at, steady } : { op: 'felt', at };
+    return { k: 'if', cond: felt, then: parseBeats(spec.panic, `${where}.panic`, errors), else: parseBeats(spec.calm, `${where}.calm`, errors) };
   }
   if ('set' in raw) { allow('set'); return { k: 'set', flags: list(raw.set) }; }
   if ('learn' in raw) { allow('learn'); return { k: 'learn', ids: list(raw.learn) }; }
