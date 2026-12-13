@@ -7,6 +7,8 @@ export type CondContext = {
   seen: (id: string) => boolean;
   loop: number;
   chloop: number;
+  /** Her tension band right now, less one when she knows what is coming, is at least `at`. */
+  felt: (at: number, steady: boolean) => boolean;
 };
 
 // Grammar: or := and ('||' and)* ; and := unary ('&&' unary)* ; unary := '!' unary | '(' or ')' | atom
@@ -67,6 +69,7 @@ export function evalCond(cond: Cond, ctx: CondContext): boolean {
     case 'flag': return ctx.flag(cond.id);
     case 'mem': return ctx.mem(cond.id);
     case 'seen': return ctx.seen(cond.id);
+    case 'felt': return ctx.felt(cond.at, cond.steady ? evalCond(cond.steady, ctx) : false);
     case 'not': return !evalCond(cond.arg, ctx);
     case 'and': return cond.args.every((arg) => evalCond(arg, ctx));
     case 'or': return cond.args.some((arg) => evalCond(arg, ctx));
@@ -87,6 +90,7 @@ export function evalCond(cond: Cond, ctx: CondContext): boolean {
 export function condRefs(cond: Cond, out: { op: string; id: string; later?: boolean }[] = []): { op: string; id: string; later?: boolean }[] {
   switch (cond.op) {
     case 'know': case 'flag': case 'mem': case 'seen': out.push(cond.later ? { op: cond.op, id: cond.id, later: true } : { op: cond.op, id: cond.id }); break;
+    case 'felt': if (cond.steady) condRefs(cond.steady, out); break;
     case 'not': condRefs(cond.arg, out); break;
     case 'and': case 'or': cond.args.forEach((arg) => condRefs(arg, out)); break;
     default: break;

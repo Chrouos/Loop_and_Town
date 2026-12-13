@@ -87,6 +87,7 @@ function atomsOf(cond: Cond, out = new Map<string, Cond>()): Map<string, Cond> {
   switch (cond.op) {
     case 'know': case 'flag': case 'mem': case 'seen': out.set(`${cond.op}.${cond.id}`, cond); break;
     case 'cmp': out.set(`${cond.left}${cond.cmp}${cond.value}`, cond); break;
+    case 'felt': out.set(`felt>=${cond.at}`, cond); break;
     case 'not': atomsOf(cond.arg, out); break;
     case 'and': case 'or': cond.args.forEach((arg) => atomsOf(arg, out)); break;
     default: break;
@@ -97,6 +98,7 @@ function atomsOf(cond: Cond, out = new Map<string, Cond>()): Map<string, Cond> {
 function atomKey(cond: Cond): string | null {
   if (cond.op === 'know' || cond.op === 'flag' || cond.op === 'mem' || cond.op === 'seen') return `${cond.op}.${cond.id}`;
   if (cond.op === 'cmp') return `${cond.left}${cond.cmp}${cond.value}`;
+  if (cond.op === 'felt') return `felt>=${cond.at}`;
   return null;
 }
 
@@ -368,6 +370,21 @@ export function buildScript(files: { name: string; source: string }[]): ScriptRe
     // Loop state nobody reads is dead weight: it looks like it matters and changes nothing.
     for (const [flag, where] of flagSetAt) {
       if (!flagsRead.has(flag) && !READ_OUTSIDE_SCRIPT.has(flag)) warnings.push(`${where}：set「${flag}」之後本章沒有任何條件讀它（刪掉 set，或讓它真的改變點什麼）`);
+    }
+  }
+
+  // 緊張時聽錯（docs/design.md §10.2.1）：只有冷靜時才聽得到的線索不能是過章條件，不然一直很慌的玩家會卡住。
+  const needed = new Set(chapters.flatMap((chapter) => chapter.advance.flatMap((rule) => condRefs(rule.cond).filter((ref) => ref.op === 'know').map((ref) => ref.id))));
+  for (const scene of scenes.values()) {
+    const sceneTag = `${scene.chapter === 'final' ? '最終章' : `第 ${scene.chapter} 章`}#${scene.id}`;
+    for (const beats of [scene.beats, ...Object.values(scene.threads)]) {
+      walk(beats, (beat) => {
+        if (beat.k !== 'if' || beat.cond.op !== 'felt') return;
+        const panic = writesOf(beat.then);
+        for (const id of writesOf(beat.else)) {
+          if (id.startsWith('know.') && !panic.has(id) && needed.has(id.slice(5))) errors.push(`${sceneTag}：「${id.slice(5)}」只有 perceive 的 calm 學得到，不能當過章條件`);
+        }
+      });
     }
   }
 

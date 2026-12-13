@@ -2033,6 +2033,8 @@ export class Director {
       seen: (id) => this.seen.has(id),
       loop: this.save.loop,
       chloop: this.save.chLoop,
+      // Knowing what is coming takes the edge off: one band calmer than her body alone (perceive: in a script).
+      felt: (at, steady) => this.view.tension - (steady ? 1 : 0) >= at,
     };
   }
 
