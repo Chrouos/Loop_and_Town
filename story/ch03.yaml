@@ -175,8 +175,8 @@ scenes:
           - { think: 我不會去。, mem: m_c3_wont_go }
           - phone: 撥號中。灰潮鎮派出所。
           - { sfx: phone_ringback, at: left, dist: near, text: 嘟——嘟—— }
-          - { sfx: lighter_lid, at: left, dist: near, text: 喀、嗒 }
-          - narr: 接通了，對方還沒出聲，手上好像在玩什麼東西。
+          - { sfx: lighter_lid, at: left, dist: near, text: 叮、喀 }
+          - narr: 接通了，對方還沒出聲，手上不知道在玩什麼。
           - { zhiyuan: 派出所。, via: phone }
           - me: 你好，我是林知夏的妹妹。我想查一件舊案，不是我姊那件。
           - { zhiyuan: 哪一件。, via: phone }
@@ -185,7 +185,7 @@ scenes:
           - me: 不是。
           - { zhiyuan: 不是家屬，查那個做什麼。, via: phone }
           - me: 我在寫一點東西。
-          - { sfx: lighter_lid, at: left, dist: near, text: 喀、嗒 }
+          - { sfx: lighter_lid, at: left, dist: near, text: 叮、喀 }
           - { zhiyuan: 那件是我學長辦的。守夜的那個，家屬到現在每年都還會打來問。, via: phone }
           - { zhiyuan: 卷可以調。申請單妳自己來填，帶身分證。我不會先幫妳印。, via: phone }
           - { zhiyuan: 我等到六點半。過了就明天。, via: phone }
@@ -213,7 +213,7 @@ scenes:
     beats:
       - { sfx: step_uneven, at: right, dist: near, text: 咚、叩 }
       - yuan: 這邊人多，扶著我。
-      - narr: 中午我請予安陪我去老街。他說送完這段就得回店裡，下午那個阿伯要來拿錶。
+      - narr: 中午我請予安陪我去老街。他說送完這段就得回店裡。
       - { sfx: bicycle_bell, at: front-left, dist: far, text: 叮叮 }
       - narr: 騎樓底下飄出炸雞排的油味，腳底是新換的地磚。
       - { cue: radio, at: left, text: 沙沙——, sfx: radio_noise }
@@ -470,13 +470,13 @@ scenes:
           - think: 剛剛帶我來這張椅子的時候，她還先跟我說有扶手。
         else:
           - { sfx: cup_set, at: right, dist: near, text: 叩 }
-          - narr: 她走開以前，在我右手邊放了一杯水。杯子是冰的，外面一圈水珠。
+          - narr: 她走開以前，在我右手邊放了一杯水。
           - { sfx: cup_scrape, at: right, dist: near, text: 嘶 }
           - ruoqing: 水。我推進去了，妳手不會掃到。
           - { sfx: step, at: front, dist: near, to: back-left:mid, text: 叩、叩 }
           - narr: 她沒等我說謝謝，就回櫃台去了。
           - { cue: talk, at: back-left, text: 窸窸窣窣, sfx: huddle_rustle, whisper: true }
-          - narr: 我伸手去找那杯水，先摸到桌緣，再往裡面一個手掌，才碰到杯子。
+          - narr: 我伸手去找那杯水，先摸到桌緣，再往裡面一個手掌，才碰到杯子，冰得指尖縮了一下。
     next: c3_hospital
 
   # ─────────────────────────────────────────── 17:20
@@ -648,8 +648,8 @@ scenes:
                     then:
                       - me: 我姊的手錶背面，刻了一句話。
                       - me: 「如果你第二次看見十八點三十一分，還會有下一個。」
-                      - me: 第一個是若晴。她今天不會去了。
-                      - me: 若晴不去，下一個走進那裡的，就是你。
+                      - me: 第一個是若晴。
+                      - me: 她要是不去，下一個走進那裡的，就是你。
                       - pause: 2.5
                       - narr: 紙聲停了。過了一下，牛皮紙貼上他的外套，喀了一聲。
                       - boxun: 她最後幾次來看診，手上都戴著那只錶。
@@ -668,7 +668,7 @@ scenes:
             - narr: 他沒有走。紙聲從他右邊移到左邊。
             - boxun: 妳的手杖頭，橡膠磨得很平了。
             - { boxun: 一樓復健科可以換。跟櫃台說是陳醫師講的。, learn: k_c3_cane_tip }
-            - narr: 他講得很快，像在交代病人。講完，他的鞋底在地上磨了半圈，朝停車場那邊。
+            - narr: 他講得很快，像在交代病人。講完，他的鞋底在地上磨了半圈。
       - if: flag.c3_b_bag
         then:
           - boxun: 妳知道裡面是什麼？
@@ -773,7 +773,7 @@ scenes:
           - boxun: 妳怎麼知道我要見若晴？她早上還跟我確認過。
           - me: 她改天了。她自己跟我說的。
           - me: 今天傍晚那邊不安全。你也不要過去。
-          - boxun: 妳怎麼知道那邊不安全？
+          - boxun: 那邊為什麼不安全？
           - me: 我不知道要怎麼講，你才不會覺得我瘋了。
           - pause: 2
           - set: c3_b_claim
@@ -936,7 +936,7 @@ scenes:
                 else:
                   - { sfx: step, at: front-right, dist: mid, to: front-right:far, text: 叩、叩、叩 }
               - move: { boxun: "front-right:far" }
-              - narr: 他的腳步往停車場那邊去了。
+              - narr: 他的腳步一路走遠，我沒有再叫他。
               - { sfx: car_pass, at: right, dist: far, text: 嗡—— }
               - narr: 我轉向舊站，手杖往前探。
     next: c3_chess
@@ -983,7 +983,7 @@ scenes:
                 - { sfx: gravel_step, at: front-right, dist: far, text: 沙、沙 }
                 - narr: 右前方。電話裡先吹過一陣，隔一兩秒，同一陣風才吹到我臉上，鹹鹹的，是海邊的風。
                 - narr: 舊車站在那邊。那片碎石地也在那邊。
-                - narr: 我把手機收進口袋，手杖往前探得遠一點，步子跟著放大。
+                - narr: 手機貼回耳朵上，手杖往前探得遠一點，步子跟著放大。
                 - set: c3_heard_her
               fail:
                 - narr: 風太亂了。我分不出哪一陣是電話裡的，哪一陣是街上的。
@@ -1080,7 +1080,7 @@ scenes:
           - think: 我約了她，然後沒去。周警官那邊也一樣，我不會去。
       - narr: 我的拇指在手機側邊的靜音鍵上停了一下，沒有按下去，就收進口袋了。
       - { think: 我像在下棋。, mem: m_c3_chess }
-      - if: flag.c3_r_dies
+      - if: flag.c3_r_dies && !flag.c3_heard_her
         then:
           - think: 若晴那一通，背景是風。
       # 聽出她不在家，就走得比她慢不了多少：在碎石地上追到她。她照樣進去。
@@ -1606,7 +1606,7 @@ scenes:
       - { sfx: phone_ring, at: right, dist: near, text: 鈴——, vib: buzz }
       - phone: 來電。周予安。
       - { yuan: 七點了。我出門了。, via: phone }
-      - { yuan: 救護車一直往舊站側邊開。妳在哪裡？, via: phone }
+      - { yuan: 救護車一直往舊站那邊開。妳在哪裡？, via: phone }
       - me: ……對面。路邊。
       - { yuan: 不要動。我過去。, via: phone }
       - { sfx: shutter_roll, at: right, dist: far, text: 嘩啦啦 }
