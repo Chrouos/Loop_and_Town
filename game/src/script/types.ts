@@ -132,6 +132,10 @@ export type Beat =
   /** 偷偷做: held, her hands work (and make a little noise); someone moves around the room on a loop of legs. Working while
    *  they are close or have gone quiet (`looks`) gets her caught; `slips` are loud moments in the work that make them stop and listen. */
   | { k: 'sneak'; work: number; timeout: number; sfx: SfxId; text?: string; watch: SneakLeg[]; slips: SneakSlip[]; prompt?: string; success: Beat[]; caught: Beat[]; fail: Beat[] }
+  /** 按壓: one tap, one push of her hands, `times` in all. Each press is heard at `pos` (`gain`, then `louder` more each
+   *  time, up to 1) and winds her up by `tension`; `count[n]` is what she says with press n + 1 ('' = nothing). Her hands
+   *  still for `idle` seconds runs `stop`; either way the scene goes on. */
+  | { k: 'press'; sfx: SfxId; pos: Pos; text?: string; times: number; gain: number; louder: number; tension: number; count: string[]; idle: number; prompt?: string; stop: Beat[] }
   /** 點字板: punch braille cells from the back of the paper (mirrored); cells are dot numbers as they will be read. */
   | { k: 'punch'; cells: number[][]; label?: string; prompt?: string; timeout: number }
   | { k: 'if'; cond: Cond; then: Beat[]; else: Beat[] }

@@ -64,7 +64,7 @@ export function heardClock(text: string, current: string | undefined): string | 
 /** Beats that take story time; bookkeeping (sounds, flags, ambience) does not move the clock. */
 function steps(beat: Beat): number {
   switch (beat.k) {
-    case 'line': case 'pause': case 'choice': case 'touch': case 'locate': case 'approach': case 'punch': case 'hold': case 'sneak': return 1;
+    case 'line': case 'pause': case 'choice': case 'touch': case 'locate': case 'approach': case 'punch': case 'hold': case 'sneak': case 'press': return 1;
     case 'if': return Math.max(stepsOf(beat.then), stepsOf(beat.else)) > 0 ? 1 : 0;
     default: return 0;
   }
@@ -83,6 +83,7 @@ function pinnedIn(beat: Beat, known: string | undefined): number | null {
     else if (b.k === 'locate' || b.k === 'hold') [...b.success, ...b.fail].forEach(visit);
     else if (b.k === 'approach') [...b.hit, ...b.early, ...b.late].forEach(visit);
     else if (b.k === 'sneak') [...b.success, ...b.caught, ...b.fail].forEach(visit);
+    else if (b.k === 'press') b.stop.forEach(visit);
   };
   visit(beat);
   const found = times.filter((time): time is number => time !== null);
@@ -99,6 +100,7 @@ function exits(scene: Scene): string[] {
     else if (b.k === 'locate' || b.k === 'hold') [...b.success, ...b.fail].forEach(visit);
     else if (b.k === 'approach') [...b.hit, ...b.early, ...b.late].forEach(visit);
     else if (b.k === 'sneak') [...b.success, ...b.caught, ...b.fail].forEach(visit);
+    else if (b.k === 'press') b.stop.forEach(visit);
   };
   scene.beats.forEach(visit);
   return [...out];

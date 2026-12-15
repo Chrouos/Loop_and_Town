@@ -2343,6 +2343,7 @@ export function learnIdsOf(chapter: Chapter): string[] {
       if (beat.k === 'locate' || beat.k === 'hold') { visit(beat.success); visit(beat.fail); }
       if (beat.k === 'approach') { visit(beat.hit); visit(beat.early); visit(beat.late); }
       if (beat.k === 'sneak') { visit(beat.success); visit(beat.caught); visit(beat.fail); }
+      if (beat.k === 'press') visit(beat.stop);
       if (beat.k === 'choice') beat.options.forEach((option) => { if (replayOnly(option.cond)) return; visit(option.then); option.recall?.accept.forEach((entry) => visit(entry.then)); });
     }
   };
