@@ -482,7 +482,7 @@ function PressHands({ director, interact, blocked }: { director: Director; inter
     <div className="lt-interact lt-press" onPointerUp={(event) => event.stopPropagation()}>
       <button type="button" className="lt-press-pad" aria-label="壓下去" onClick={(event) => { event.stopPropagation(); if (!blocked) director.press(); }} />
       {!started && <div className="lt-locate-prompt">{interact.prompt ?? DEFAULT_PROMPT.press}</div>}
-      {interact.lesson && <Lesson type="press" />}
+      {interact.lesson && !started && <Lesson type="press" />}
       {!started && <div className="lt-interact-note lt-locate-note">她每壓一下，就點一下畫面</div>}
     </div>
   );

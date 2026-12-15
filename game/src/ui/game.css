@@ -1018,6 +1018,8 @@ details.lt-credits { padding: 0; border-bottom: 1px solid var(--ink-ghost); }
 @keyframes lt-sneak-grow { from { transform: scaleX(var(--from)); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .lt-sneak.working .lt-sneak-work { animation: none; } }
 /* the first time a moment comes, how it works: above its prompt, quiet, gone once it has been done */
+/* the line before steps out of its way: a long one would sit right on top of it */
+.lt-stage:has(.lt-interact-lesson) .lt-echo { opacity: 0 !important; transition: opacity 300ms var(--ease); }
 .lt-interact-lesson {
   position: absolute; left: 50%; top: calc(50% - 64px); transform: translate(-50%, -100%); width: min(86vw, 460px);
   text-align: center; line-height: 1.9; font-size: calc(var(--ui-small) * var(--ts, 1)); letter-spacing: 0.18em; color: var(--ink-dim);
