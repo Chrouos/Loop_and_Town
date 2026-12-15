@@ -439,9 +439,11 @@ scenes:
     beats:
       - { sfx: cup_set, at: front-left, dist: near, gain: 0.5, text: 叩 }
       - yuan: 茶。冰的。
-      # 重過：她來過這張桌子，記得杯子在哪（任何一輪過完都會留下 k_yuan_1758 或一個 lead_c5_*），
+      # 重過：她過完過一整天，來過這張桌子，記得杯子在哪。吃完晚餐會留下 k_yuan_1758、lead_c5_unsaid、lead_c5_arranged、
+      # lead_c5_pried 其中一個（只有被撞見的那一輪可能都沒有，下一輪就再走一次第一次的版本），傍晚和晚餐也用這四個判斷。
+      # 不用 chloop：從章節列表回來重過，chloop 從 1 算起；早上剛學到的 lead_c5_kit 也不算。
       # 可是他今天還沒聽過實話。要不要講，還是要她自己開口。
-      - if: chloop >= 2 && (know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_kit)
+      - if: know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_pried
         then:
           - { sfx: glass_clink, at: front-left, dist: near, text: 喀啷, src: 冰塊 }
           - narr: 我伸手過去，一次就碰到杯壁。
@@ -546,11 +548,15 @@ scenes:
       - if: flag.c5_key
         then:
           - yuan: 妳知道花盆底下有鑰匙。
-      - if: know.k_yuan_no_sugar
+      # 被撞見的那一輪，她沒摸到那塊薄灰。上一輪早上拿到 lead_c5_kit、沒吃到晚餐就從章節列表重來，也會走到這裡。
+      - if: flag.c5_caught
         then:
-          - yuan: 妳知道櫃子少了一個箱子。妳知道我不加糖。
+          - yuan: 早上那麼多抽屜，妳偏偏開那一個。
         else:
           - yuan: 妳知道櫃子少了一個箱子。
+      - if: know.k_yuan_no_sugar
+        then:
+          - yuan: 妳知道我不加糖。
       - yuan: 妳到底從哪裡知道這些？
       - heart: slow
       - narr: 冰茶杯子外面的水，一路流到我的手腕，我沒有去擦。
@@ -606,7 +612,9 @@ scenes:
                     - yuan: ……她走的時候，我還在加糖。
                   else:
                     - pause: 1.5
-                    - yuan: ……那個箱子不見，又不是五年前的事。
+                    - if: "!flag.c5_caught"
+                      then:
+                        - yuan: ……那個箱子不見，又不是五年前的事。
                 - pause: 1.5
                 - yuan: 算了。
                 - { sfx: cup_scrape, at: front, dist: near, text: 嘎 }
@@ -765,12 +773,13 @@ scenes:
                 - ruoqing: 予安哥？……兩位嗎？
       - yuan: 她一位。林家的，知夏姊的妹妹。
       - yuan: 我去隔壁拿零件，老闆要調貨，五點左右回來接妳。
-      - yuan: 黑咖啡，不加糖。
       - { sfx: step_uneven, at: back, dist: mid, text: 咚、叩 }
       - { sfx: shop_bell, at: back, dist: mid, text: 叮鈴 }
       - narr: 他走了。
       - ruoqing: 坐窗邊好不好？那邊有扶手。
       - me: 好。
+      - ruoqing: 欸，要喝什麼？要不要我念菜單給妳聽？
+      - me: 黑咖啡，不加糖。
       - { sfx: cup_set, at: front, dist: near, text: 叩 }
       - narr: 她去吧台繞了一圈回來。咖啡放下來之前，杯子在碟子上轉了半圈。
       - narr: 杯耳停在我右手邊，她才放手。
@@ -975,7 +984,8 @@ scenes:
       - think: 他說五點左右。手機報過五點，又過了好一陣子。
       - { sfx: truck_reverse, at: left, dist: far, text: 嗶、嗶、嗶 }
       - narr: 下班的人從兩邊擠過騎樓。我背貼著店門的玻璃，把手杖收在胸前，怕敲到別人的腳。
-      - if: chloop >= 2
+      # 過完過一整天（見 c5_noon）：她在這裡等過他，傍晚這三段都走短的。
+      - if: know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_pried
         then:
           - { sfx: step_uneven, at: right, dist: mid, text: 咚、叩 }
           - narr: 這一次，我等他走到面前才開口。
@@ -1025,14 +1035,14 @@ scenes:
       - move: { yuan: right }
       - narr: 他站到我右邊。我把手機拿出來。
       # 陳醫生不收陌生人的推測。念得出他自己寫過的那一句，他才留下；只講「有人死了」，他只答應一半。
-      - if: chloop >= 2
+      # 每一輪電話那頭都一樣：護理師催他去三樓。外地醫院的邀請他五年沒回（k_boxun_invitation），今天不會有人跟他談報到。
+      - if: know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_pried
         then:
           - phone: 撥號中。灰潮鎮醫院。
           - { sfx: phone_ringback, at: right, dist: near, text: 嘟——嘟—— }
-          - { boxun: ……我晚點回你。先這樣。, via: phone }
-          - narr: 他不是在跟我講。話筒裡還有另一支手機開著擴音，一個男人在講報到日期，說可以再談。
-          - pause: 1
-          - { boxun: 抱歉。我是陳柏勳。, via: phone }
+          - { boxun: ……我是陳柏勳。, via: phone }
+          - { woman: 醫生，院長在三樓等你，說病床的事今天要定。, as: 電話那頭的護理師, via: phone }
+          - { boxun: 我知道，五分鐘。, via: phone }
           - me: 陳醫生，我是林知夏的妹妹。你手上那個紙袋，今天不要交出去。
           - think: 這次我不繞路。
           - me: 事後與實際情形相符。原因不明。
@@ -1135,7 +1145,7 @@ scenes:
                 - heart: off
                 - narr: 我把手杖從地磚縫裡拿起來。手心都是汗，握把滑了一下。
                 - tension: -6
-      - if: chloop >= 2
+      - if: know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_pried
         then: [{ goto: c5_1831_again }]
     next: c5_1831
 
@@ -1231,7 +1241,7 @@ scenes:
       - { sfx: watch_tick, at: front, dist: near, text: 滴答、滴答 }
     next: c5_dinner
 
-  # 第二輪起：18:20 到 18:31 只等一小段。
+  # 過完過一整天（見 c5_noon）：18:20 到 18:31 只等一小段。傍晚那通電話走短的，陳醫生一定留在醫院（c5_bx_stays）。
   - id: c5_1831_again
     # 格局：周家鐘錶店／後面那張椅子（docs/scene-layouts.md）
     time: "18:20"
@@ -1281,12 +1291,6 @@ scenes:
                 - narr: 手機在我手心又震了一下。我沒有點開。
         else:
           - phone: 許若晴：我在家。
-      - if: "!flag.c5_bx_stays"
-        then:
-          - pause: 1.5
-          - { sfx: phone_notify, at: right, dist: near, text: 叮 }
-          - phone: 許若晴：陳醫生說他被院長留在三樓開會，叫我晚點再去拿。
-          - think: 是院長留住他的。
       - heart: off
       - narr: 我靠回椅背。他把上好發條的錶擱到桌上。
       - { sfx: watch_tick, at: front, dist: near, text: 滴答、滴答 }
@@ -1370,14 +1374,15 @@ scenes:
                     - set: [c5_truth, c5_dinner_truth]
                     - learn: k_c5_told_yuan
                     - me: 今天我已經過了很多次。每到午夜，就重來一次。
-                    - if: chloop >= 2
+                    # 吃過這一頓（見 c5_noon），她聽過他那句；從章節列表回來重過的，前一天不一定在這裡，所以講上一次。
+                    - if: know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_pried
                       then:
-                        - me: 昨天晚上，我們也坐在這裡。你也說了，那妳記得就好。
+                        - me: 上一次，我們也坐在這裡。你也說了，那妳記得就好。
                       else:
                         - me: 昨天晚上，我們就坐在這裡。同一張桌子，桌腳一樣會晃。
                     - pause: 3
                     - narr: 他伸手按住桌角。桌腳晃了一下，停了。
-                    - if: chloop >= 2
+                    - if: know.k_yuan_1758 || know.lead_c5_unsaid || know.lead_c5_arranged || know.lead_c5_pried
                       then:
                         - yuan: 我不信。可是我剛剛那句，妳連我會怎麼講都知道。
                       else:
