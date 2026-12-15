@@ -47,7 +47,12 @@ scenes:
             then:
               - think: 有一次我叫庭安留下來。她留了，人也沒事，只傳來一句：下次妳可以先問我。
             else:
-              - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天先不打。要跟他們講什麼，我還不知道。
+              # 照實講完過（k_c7_told_*）、這一天卻重來（信沒聽完之類）：要講的話她已經有了。
+              - if: know.k_c7_told_tingan || know.k_c7_told_ruoqing || know.k_c7_told_boxun || know.k_c7_told_zhiyuan
+                then:
+                  - think: 傍晚要跟他們講什麼，有一次我已經講過了。今天照那樣講就好。
+                else:
+                  - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天先不打。要跟他們講什麼，我還不知道。
       - pause: 2
       - { sfx: cough, at: back-left, dist: mid, text: 咳 }
       - narr: 斜後方有人在剝橘子，皮一撕開，味道就散到整節車廂。
@@ -946,7 +951,6 @@ scenes:
                 - pause: 1.5
                 - ruoqing: ……欸，這句很像詐騙的開頭耶。
                 - ruoqing: 好啦，妳講。我在聽。
-                - set: c7_r_full
             - text: 「妳為什麼約在舊車站？」
               then:
                 - pause: 1.5
@@ -956,7 +960,7 @@ scenes:
                 - ruoqing: 想說拿到她的東西，就站在那邊，待到那個時間看看。
                 - pause: 2
                 - me: 那妳先聽我說完，再決定。
-                - set: [c7_r_full, c7_r_asked]
+                - set: c7_r_asked
             - text: 「今天不要去。」
               then:
                 - ruoqing: 如果妳是因為知夏姊，才跑來管我的話……
@@ -1012,15 +1016,13 @@ scenes:
           - ruoqing: 反正我今晚要留在店裡寫報名表，今天截止。
           - ruoqing: 拍不到舊站，就拍它放在我們店裡的樣子。
           - set: c7_r_cafe
-          - learn: k_c7_told_ruoqing
           - learn: k_c7_ruoqing_why
         else:
           - ruoqing: 我還是要去。那是知夏姊留給我的。
           - ruoqing: 我拿了就走。六點半以前，我不會在那裡。
           - ruoqing: 拿回來我要拍它。報名的作品集，還少最後一張。
-          - if: flag.c7_r_full
-            then:
-              - learn: k_c7_told_ruoqing
+      # 走到這裡的，都是把話講完、讓她自己選的（她沒開口、讓若晴先叫她講的那條也一樣講完了）。
+      - learn: k_c7_told_ruoqing
       - ruoqing: 留個電話給我。……妳的手機會念吧？
       - me: 會。
     next: c7_tell_boxun
@@ -1664,11 +1666,9 @@ scenes:
               - { ruoqing: 還說骨頭應該斷了，他是醫生，他知道。……他到底在講什麼啦。, via: phone }
               - { sfx: strap_click, at: right, dist: near, text: 喀、喀、喀 }
               - narr: 她一邊講，手一邊在弄背帶的扣子，停不下來。
-      - if: flag.c7_p_boxun
-        then:
-          - tension: 15
-          - heart: fast
-          - learn: lead_c7_boxun
+              - tension: 15
+              - heart: fast
+              - learn: lead_c7_boxun
       - pause: 2
       - clock: "18:36"
       - if: flag.c7_p_zhiyuan
@@ -1698,6 +1698,9 @@ scenes:
               - if: flag.c7_p_boxun
                 then:
                   - { man: 側邊通道也一個，醫院的陳醫生，小腿壓住。消防在弄了。, as: 電話那頭的無線電, at: right, via: phone }
+                  - tension: 15
+                  - heart: fast
+                  - learn: lead_c7_boxun
                 else:
                   - { man: 正門外面有個醫生，說他在等人，一直沒等到。, as: 電話那頭的無線電, at: right, via: phone }
           - { man: 小姐，妳怎麼會知道要打來問？, as: 電話裡的值班員警, at: right, via: phone }
@@ -1721,6 +1724,9 @@ scenes:
               - if: flag.c7_p_boxun
                 then:
                   - { zhiyuan: 側邊通道還有一個，醫院的陳醫生。小腿壓住了，消防在挖。, via: phone }
+                  - tension: 15
+                  - heart: fast
+                  - learn: lead_c7_boxun
                 else:
                   - { zhiyuan: 正門外面那個醫生說他在等她。他沒有進去。, via: phone }
             else:

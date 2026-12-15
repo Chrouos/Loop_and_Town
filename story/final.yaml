@@ -1902,7 +1902,8 @@ scenes:
           - me: 這個。
           - if: flag.ev_ruoqing
             then:
-              - { ruoqing: ……對，就是它。今年四月照片裡那個。, at: back, dist: mid }
+              # 停電後她在門口看不見（沒過 G1 那條她自己這樣講），只能聽她的聲音落在哪一根柱子。
+              - { ruoqing: ……妳的聲音在第二根柱子那邊。對，就是它，今年四月照片裡那個。, at: back, dist: mid }
             else:
               - if: know.k_cabinet_warm
                 then:
@@ -3074,7 +3075,10 @@ scenes:
       - { sfx: bell_toll, at: front, dist: far, text: 噹——, vib: bell }
       - wait: 3
       - { sfx: bell_toll, at: front, dist: far, text: 噹—— }
-      - think: 知夏以前一定也這樣跟自己講過。
+      # 「這樣」指的是「下一次，我會做得更好」，只有自己選了再一次的那條才講過。隔兩聲鐘才想到，所以留在這裡。
+      - if: flag.f_pick_b
+        then:
+          - think: 知夏以前一定也這樣跟自己講過。
       - if: "mem.m_c3_chess"
         then:
           - think: 棋子又要被擺回原來的格子了。
