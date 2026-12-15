@@ -534,7 +534,7 @@ scenes:
           - yuan: 我還以為妳不會來了。阿伯的錶剛剛拿走了，這只是別人的，不急。
       - if: "know.k_six_letters"
         then:
-          - { sfx: chair_creak, at: center, dist: near, text: 吱 }
+          - { sfx: chair_creak, at: back, dist: near, text: 吱 }
           - narr: 我坐下。扶手上有一道裂縫，剛好卡得進指甲。
           - think: 他就是坐在這張工作檯後面，把那六封信念給我聽的。
           - think: 念到第六封，整間店只剩錶在走。
@@ -580,7 +580,7 @@ scenes:
       - yuan: 妳說要拜託我一件事。
       - choice:
           options:
-            - text: （坐下，等他把手上那只錶放下）
+            - text: （坐著，等他把手上那只錶放下）
               then:
                 - set: f_y_resp
                 - { sfx: tools_clink, at: front, dist: near, text: 叩 }
@@ -1502,7 +1502,7 @@ scenes:
       - narr: 講到這裡，我才發現自己一直在摳手杖握把上那圈膠帶，摳到翹起一角。
       - pause: 2
       - { me: 我不會再幫你們排位置。我知道的危險，剛剛都講了。, mem: m_f_cannot_choose }
-      - { sfx: chair_creak, at: front, dist: mid, text: 吱 }
+      - { sfx: chair_creak, at: left, dist: near, text: 吱 }
       - { me: 接下來，你們自己看。, mem: m_f_your_today }
       - pause: 3
       - narr: 桌邊沒有一張椅子響。牆後面的伺服器，忽然聽起來很大聲。
@@ -1550,7 +1550,7 @@ scenes:
                         then:
                           - zhiyuan: 這一句，我不記。
                 miss:
-                  - think: 這句只有我自己聽得懂，對他沒有用。
+                  - think: 這句只有我自己聽得懂，對他們沒有用。
       - if: "flag.ev_boxun"
         then:
           - if: flag.ev_ruoqing
@@ -1715,7 +1715,7 @@ scenes:
       # 第一章重聽時把若晴叫離東牆、她死在玻璃底下（k_c1_moved_her）：這一次她站哪裡，是她自己選的。
       - if: know.k_c1_moved_her
         then:
-          - think: 有一個十月三日，我叫她離那面牆遠一點。她就退到了玻璃底下。
+          - think: 有一次，我叫她離那面牆遠一點。她就退到了玻璃底下。
           - if: flag.ev_ruoqing
             then:
               - think: 門口是她自己挑的。我沒有替她選。
@@ -1808,7 +1808,7 @@ scenes:
                             fail: [{ pause: 0.5 }]
                     - if: flag.f_found_yuan
                       then:
-                        - narr: 我往左伸手，指尖碰到外套的袖子。他站到了我跟碎玻璃那一片黑的中間。
+                        - narr: 我往左伸手，指尖碰到外套的袖子。他站到了我跟那片碎玻璃中間。
                         - { yuan: ……妳怎麼知道我在這？, at: left, dist: near }
                         - me: 你走路，一重一輕。
                         - { yuan: 剛剛想說，擋一下。, at: left, dist: near }
@@ -1821,11 +1821,11 @@ scenes:
                     - { yuan: 我在妳左邊。剛剛想說擋一下。, at: left, dist: near }
       - narr: 我站在原地，等碎玻璃的聲音散掉，再把手杖往前探。
       - { sfx: power_up, at: back, dist: mid, text: 嗡——喀 }
+      - { sfx: hum_rise, at: back-left, dist: far, text: ……嗡 }
       - if: "know.k_hum_1831"
         then:
           - pause: 1
           - think: 這個聲音我聽過。那次我站在舊站對面，等到沒有人出事。
-      - { sfx: hum_rise, at: back-left, dist: far, text: ……嗡 }
       - narr: 這個大廳太空了。每一個聲音撞到牆，都會再回來一次。
       - narr: 回來的那個晚半拍，比較糊。
       # P-3(c)：第七章轉頭聽過窗外工人的人，記得那個櫃子是「時間到自己跑」。只提示要聽跟著時間的那一個，不給方向。
@@ -1885,7 +1885,7 @@ scenes:
                       - narr: 電線比我的手指還粗，外皮滑滑的，橫過走道，往柱子後面拖過去。
                 else:
                   - narr: 我背對正門站好，往右走，手杖一路掃著找柱子。第一根，第二根。
-                  - narr: 地上拖著一條電線，比我的手指還粗，從柱子後面一直延伸到櫃子底下。
+                  - narr: 杖尖碰到地上一條電線，比我的手指還粗，往柱子後面拖過去。
           - if: "flag.ev_yuan"
             then:
               - if: flag.ev_ruoqing
@@ -2083,7 +2083,6 @@ scenes:
                   - tension: 8
                   - heart: fast
                   - narr: 手指一直在抖，輕輕敲到鐵皮。
-                  - think: 面板後面哪些只是訊號線，哪些還連著別的東西，沒有人能告訴我。
                   - if: "flag.ev_yuan_partial"
                     then:
                       - think: 予安寫的那張紙，我讓手機念了三次。三個銅片，中間那片比較長。
@@ -2122,6 +2121,7 @@ scenes:
               - narr: 予安走了以後，我一個人沿著坡走回研究所。後門沒鎖，庭安替我留著。
             else:
               - narr: 我一個人沿著坡走回研究所。後門沒鎖，庭安替我留著。
+          - { sfx: raincoat_rustle, at: front, dist: near, text: 沙 }
           - { sfx: typing, at: front, dist: near, text: 噠噠噠噠 }
           - tingan: 佇列裡還有舊的確認。五年前的，今年春天的。
           - tingan: 等一下，這幾筆簽的是今天的日期。今天都還沒過完，誰簽的？
@@ -2295,7 +2295,7 @@ scenes:
               fail:
                 - { sfx: heartbeat, at: center, dist: near, vib: heartbeat }
                 - narr: 氣吐到一半就斷了。心跳一下子又撞回耳朵裡，鐵皮裡有什麼，全被它蓋掉。
-                - narr: 我把額頭抵上去，鐵皮是涼的。我數到四，再重新吸一口。
+                - narr: 我把額頭抵上去，鐵皮還是溫的。我數到四，再重新吸一口。
                 - think: 再一次。這次吐慢一點，吐到肚子都扁下去。
                 - hold:
                     seconds: 5
@@ -2416,7 +2416,7 @@ scenes:
       - if: flag.f_g4_ticked
         then:
           - narr: 予安的電話，我是到了坡頂才掛的。
-      - narr: 我站到主路徑的機櫃前面。伺服器還在轉，那是預測，它在算明天的風。
+      - narr: 我站到主路徑的機櫃前面。伺服器還在轉。
       - if: "flag.f_g4_heard"
         then:
           - narr: 我一樣先把氣吐乾淨，才把耳朵貼上去。那個跟著時間往上爬的聲音，這裡也沒有了。
@@ -2471,7 +2471,7 @@ scenes:
           # 18:03 她把那一頁講出口了（f_told_page），庭安才有理由問要不要一起封；沒讀過，那張紙就一直夾在筆記最後面。
           - if: flag.f_told_page
             then:
-              - tingan: 還有一樣。妳剛剛說的那一頁。
+              - tingan: 還有一樣。妳傍晚說的那一頁。
               - tingan: 要跟今天一起封進去嗎？封進去就調不出來了，連我都不行。
               - choice:
                   timeout: 15
@@ -2620,7 +2620,7 @@ scenes:
                             - me: 先不要封存。今晚的停用，可以撤回嗎？
                             - tingan: 主路徑可以恢復權限。可是日誌對不上，午夜它可能又會重試。
                             - me: ……我知道。
-                            - tingan: 予安剛剛才把那條線拔掉。妳現在要我打開，為什麼？
+                            - tingan: 予安今晚才把那條線拔掉。妳現在要我打開，為什麼？
                             - pause: 2
                             # 她「當面戳破」：講不出理由就不照做。不重開也一樣會重來（Ledger 沒結案就重試）。
                             - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
@@ -2705,7 +2705,7 @@ scenes:
       - if: "flag.ev_zhiyuan"
         then:
           - { sfx: lighter_lid, at: back-left, dist: mid, text: 叮、喀 }
-          - narr: 周警官站在後面一點的地方，打火機的蓋子開了又關，沒有點。
+          - narr: 周警官站在後面一點的地方，手裡的打火機開開關關。
       # 坐上台階的人在 17:42 都聽她講過午夜會重來：不是不知道，是知道了不提。
       - if: "flag.f_pick_b && (flag.ev_yuan || flag.ev_ruoqing || flag.ev_tingan || flag.ev_zhiyuan)"
         then:
@@ -2870,7 +2870,7 @@ scenes:
           - narr: 外套內側還有一張紙，摺痕兩道。我按了一下，沒有拿出來。
       - if: "!know.k_my_death_page"
         then:
-          - narr: 我摸了一下外套內側，裡面只有那封信。
+          - narr: 我摸了一下外套內側，那裡沒有別的紙。
           - think: 庭安筆記最後面那張紙，我摺回去以後，就沒有再問過她。
     next: f_epilogue_station
 
@@ -3065,7 +3065,7 @@ scenes:
         else:
           - if: flag.f_seal_unverified
             then:
-              - think: 我想讓它停在這裡，它沒有停。另一條在哪裡，我到最後都沒找到。
+              - think: 我想讓它停在這裡，它沒有停。
             else:
               - think: 我什麼都沒說，它還是要我再來一次。
       - heart: fast
