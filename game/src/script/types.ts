@@ -48,7 +48,7 @@ export type Cond =
   | { op: 'and' | 'or'; args: Cond[] };
 
 /** A hands-and-ears moment taught once: the first time it comes (or on a line that says `teach: locate` before it). */
-export type InteractLesson = 'locate' | 'approach' | 'hold' | 'sneak';
+export type InteractLesson = 'locate' | 'approach' | 'hold' | 'sneak' | 'press';
 export type Lesson = 'tap' | 'turn' | 'keep' | InteractLesson;
 
 /** 偷偷做: where the one she is hiding from is for a while. `still`: no sound at all (stopped, maybe turned her way). */
@@ -77,7 +77,7 @@ export type LineBeat = {
   whisper?: boolean;
   /** A first-play lesson: the line waits here, the first time ever, until the player does it once.
    *  'tap' = tap the screen to go on, 'turn' = tap a sound to turn toward it, 'keep' = long-press the line to keep it.
-   *  'locate' / 'approach' / 'hold' / 'sneak': says how the moment coming up works, waits for a tap, and that lesson is then given. */
+   *  'locate' / 'approach' / 'hold' / 'sneak' / 'press': says how the moment coming up works, waits for a tap, and that lesson is then given. */
   teach?: Lesson;
   /** Her phone only: read at full level (true) or quietly (false). Unset, reader.ts phoneMatters decides. */
   loud?: boolean;

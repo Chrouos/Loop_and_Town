@@ -107,6 +107,7 @@ const INTERACT_HELP: Record<InteractView['type'], string> = {
   approach: '聲音到面前時，按空白鍵或點畫面開口',
   hold: '按住空白鍵或畫面不放',
   sneak: '按住空白鍵或畫面，手才會動；放開就停',
+  press: '她每壓一下，就按一下空白鍵或 Enter，或點一下畫面',
   punch: '用數字鍵 1 到 6 打點',
 };
 
@@ -885,6 +886,7 @@ const LESSON_KEYS: Record<NonNullable<View['teach']>, string> = {
   approach: '。看完按 Enter 往下',
   hold: '。看完按 Enter 往下',
   sneak: '。看完按 Enter 往下',
+  press: '。看完按 Enter 往下',
 };
 
 const LESSON_TEXT: Record<Exclude<NonNullable<View['teach']>, 'tap'>, string> = {

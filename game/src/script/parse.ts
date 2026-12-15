@@ -116,7 +116,7 @@ function parseLine(key: string, raw: Obj, where: string, errors: Errors): LineBe
   if (raw.shake !== undefined) line.shake = shake(raw.shake, where, errors);
   if (raw.whisper !== undefined) line.whisper = raw.whisper === true;
   if (raw.teach !== undefined) {
-    if (!['keep', 'tap', 'turn', 'locate', 'approach', 'hold', 'sneak'].includes(String(raw.teach))) errors.push(`${where}：teach 只能是 tap／turn／keep／locate／approach／hold／sneak`);
+    if (!['keep', 'tap', 'turn', 'locate', 'approach', 'hold', 'sneak', 'press'].includes(String(raw.teach))) errors.push(`${where}：teach 只能是 tap／turn／keep／locate／approach／hold／sneak／press`);
     else if (raw.teach === 'keep' && raw.mem === undefined) errors.push(`${where}：teach: keep 的那句要有 mem`);
     else line.teach = raw.teach as Lesson;
   }
