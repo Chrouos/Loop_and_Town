@@ -206,6 +206,7 @@
 | `lead_c6_not_asked` | 6 | 整天沒出門問人，予安只傳「有找到嗎？」；下一輪她知道要先去問 |
 | `k_c3_cane_tip` `k_c4_cane_tip` | 3/4 | 陳醫生交代她去換磨平的手杖頭；之後再被交代時她想起「我一直沒去」 |
 | `k_c4_noodles` | 4 | 第四章晚餐他點了不加蔥；之後每次「他每一次都記得，每一次都是第一次記得」 |
+| `k_c4_morning_calls` | 4 | 分散那一輪 08:30 打過若晴、予安的電話（若晴說她欠一個解釋，予安在排隊買蛋餅只說好）；之後早上的電話走短版 |
 | `lead_f_tingan_source` `lead_f_yuan_kit` `lead_f_ruoqing_photos` `lead_f_boxun_record` `lead_f_zhiyuan_voice` | 終 | 最終章溫和開場卻拿不出對應證據，只拿到部分協助；f_train 回想少了什麼 |
 | `lead_f_breath` | 終 | G4 屏息兩次都沒撐住，「我只聽到自己在喘」 |
 | `k_hum_1831` | 3 | 18:31 她在舊站外聽見東側傳來跟著升起的嗡鳴 |

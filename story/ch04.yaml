@@ -29,7 +29,8 @@ scenes:
     beats:
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - phone: 鬧鐘。六點十二分。
-      - if: chloop >= 2
+      # 晚餐那句「妳的不加蔥」每一輪都會聽到。聽過，第四章這一天她就過過一次。
+      - if: know.k_c4_noodles
         then:
           - if: chloop >= 3
             then:
@@ -203,7 +204,7 @@ scenes:
       - { sfx: step_uneven, at: back, dist: mid, text: 咚、叩 }
       - { sfx: door_close, at: back, dist: mid, text: 碰 }
       - narr: 予安去買早餐了。客廳只剩我和手機。
-      - if: chloop >= 2
+      - if: know.k_c4_morning_calls
         then:
           - narr: 若晴那通、予安那通，我講得很快，講完就掛。
           - think: 若晴說我欠她一個解釋。予安只回了一句「好的」，等我先掛。
@@ -241,6 +242,7 @@ scenes:
           - { sfx: fry_sizzle, at: right, dist: far, text: 滋—— }
           - narr: 他平常會先答應，再問為什麼。這次答應完，電話那頭只剩煎台的聲音。
           - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
+          - learn: k_c4_morning_calls
       - if: know.k_medical_records
         then:
           - think: 陳醫生，中午再打給他。
@@ -2119,7 +2121,7 @@ scenes:
           - pause: 2
           - if: flag.c4_dispersed
             then:
-              - narr: 我的手指還按在手機側鍵上，按到指腹都麻了。剛剛那一分鐘，我按了不知道幾次。
+              - narr: 若晴什麼時候掛掉的，我不知道。額頭還抵著鐵桌，拇指一直在按手機側邊的鍵，按到指腹都麻了。
             else:
               - narr: 十八點三十一分過了，我的手指還在大腿上點。
           - pause: 1.5
@@ -2308,7 +2310,7 @@ scenes:
           - yuan: 「下一次」？
           - { sfx: cup_scrape, at: front, dist: near, text: 嘎, src: 醋瓶 }
           - narr: 我低頭喝了一口湯。他把醋瓶推到我手邊，接著是他吸麵的聲音。
-          - if: chloop >= 2
+          - if: know.k_yuan_tomorrow
             then:
               - { sfx: spoon_stir, at: front, dist: near, text: 叮 }
               - yuan: 妳這五年，到底都跑去哪裡了？
