@@ -152,59 +152,62 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
 @media (max-aspect-ratio: 4/5) {
   .lt-tone-light { background: radial-gradient(ellipse 92% 82% at 50% 50%, transparent 42%, var(--tone) 100%); }
 }
-/* A patch of light moves over the edge wash. Its size and origin suggest where the light comes from. */
+/* A patch of light moves over the edge wash. Its size and origin suggest where the light comes from.
+   It drifts by up to 12% of the screen, so it reaches 20% past every edge: drifting never brings its edge on screen.
+   --tone-x/-y/-w/-h are in screen percentages; dividing by 1.4 puts them on the larger patch, and the drifts in the
+   keyframes below are divided the same way. */
 .lt-tone-light::before, .lt-tone-fade::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -20%;
 }
 .lt-tone-light::before {
-  background: radial-gradient(ellipse var(--tone-spread) at var(--tone-source), var(--tone), transparent 100%);
+  background: radial-gradient(ellipse calc(var(--tone-w) / 1.4) calc(var(--tone-h) / 1.4) at calc((var(--tone-x) + 20%) / 1.4) calc((var(--tone-y) + 20%) / 1.4), var(--tone), transparent 100%);
   opacity: var(--tone-rest, 0.65);
 }
 .tone-chill {
-  --tone: var(--tone-chill); --tone-source: 0% 25%; --tone-spread: 39% 57%;
+  --tone: var(--tone-chill); --tone-x: 0%; --tone-y: 25%; --tone-w: 39%; --tone-h: 57%;
   --tone-motion: lt-tone-gust; --tone-period: 13s;
 }
 .tone-morning {
-  --tone: var(--tone-morning); --tone-source: 12% 0%; --tone-spread: 56% 42%;
+  --tone: var(--tone-morning); --tone-x: 12%; --tone-y: 0%; --tone-w: 56%; --tone-h: 42%;
   --tone-motion: lt-tone-daybreak; --tone-period: 26s;
 }
 .tone-afternoon {
-  --tone: var(--tone-afternoon); --tone-source: 93% 4%; --tone-spread: 64% 43%;
+  --tone: var(--tone-afternoon); --tone-x: 93%; --tone-y: 4%; --tone-w: 64%; --tone-h: 43%;
   --tone-motion: lt-tone-clouds; --tone-period: 21s;
 }
 .tone-dusk {
-  --tone: var(--tone-dusk); --tone-source: 100% 75%; --tone-spread: 54% 43%;
+  --tone: var(--tone-dusk); --tone-x: 100%; --tone-y: 75%; --tone-w: 54%; --tone-h: 43%;
   --tone-motion: lt-tone-ebb; --tone-period: 29s;
 }
 .tone-warm {
-  --tone: var(--tone-warm); --tone-source: 50% 100%; --tone-spread: 67% 36%;
+  --tone: var(--tone-warm); --tone-x: 50%; --tone-y: 100%; --tone-w: 67%; --tone-h: 36%;
   --tone-motion: lt-tone-warm-drift; --tone-period: 9s; --tone-rest: 0.8;
 }
 .tone-wood {
-  --tone: var(--tone-wood); --tone-source: 10% 88%; --tone-spread: 40% 36%;
+  --tone: var(--tone-wood); --tone-x: 10%; --tone-y: 88%; --tone-w: 40%; --tone-h: 36%;
   --tone-motion: lt-tone-clouds; --tone-period: 24s; --tone-rest: 0.48;
 }
 .tone-sterile {
-  --tone: var(--tone-sterile); --tone-source: 50% 0%; --tone-spread: 63% 25%;
+  --tone: var(--tone-sterile); --tone-x: 50%; --tone-y: 0%; --tone-w: 63%; --tone-h: 25%;
   --tone-motion: lt-tone-quiet; --tone-period: 19s;
 }
 .tone-dust {
-  --tone: var(--tone-dust); --tone-source: 0% 58%; --tone-spread: 36% 43%;
+  --tone: var(--tone-dust); --tone-x: 0%; --tone-y: 58%; --tone-w: 36%; --tone-h: 43%;
   --tone-motion: lt-tone-gust; --tone-period: 31s; --tone-rest: 0.36; --gust: 0.45;
 }
 .tone-wet {
-  --tone: var(--tone-wet); --tone-source: 50% 100%; --tone-spread: 72% 31%;
+  --tone: var(--tone-wet); --tone-x: 50%; --tone-y: 100%; --tone-w: 72%; --tone-h: 31%;
   --tone-motion: lt-tone-reflection; --tone-period: 14s;
 }
 .tone-night {
-  --tone: var(--tone-night); --tone-source: 82% 0%; --tone-spread: 46% 32%;
+  --tone: var(--tone-night); --tone-x: 82%; --tone-y: 0%; --tone-w: 46%; --tone-h: 32%;
   --tone-motion: lt-tone-quiet; --tone-period: 35s; --tone-rest: 0.48;
 }
 /* Real rain can bring a cool reflection into a place with its own tone, such as a carriage. */
 .lt-tone-fade::after {
-  background: radial-gradient(ellipse 75% 26% at 50% 100%, var(--tone-wet), transparent 100%);
+  background: radial-gradient(ellipse calc(75% / 1.4) calc(26% / 1.4) at 50% calc(120% / 1.4), var(--tone-wet), transparent 100%);
   --reflection-strength: var(--rain-light, 0);
   opacity: var(--rain-light, 0);
   transition: opacity 2s var(--ease);
@@ -223,40 +226,40 @@ button:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: 6px; 
   }
 }
 @keyframes lt-tone-warm-drift {
-  0%, 100% { transform: translate(-3%, -2%); opacity: 0.77; }
-  34% { transform: translate(4%, -4%); opacity: 0.91; }
-  68% { transform: translate(1%, -1%); opacity: 0.84; }
+  0%, 100% { transform: translate(calc(-3% / 1.4), calc(-2% / 1.4)); opacity: 0.77; }
+  34% { transform: translate(calc(4% / 1.4), calc(-4% / 1.4)); opacity: 0.91; }
+  68% { transform: translate(calc(1% / 1.4), calc(-1% / 1.4)); opacity: 0.84; }
 }
 @keyframes lt-tone-gust {
   0%, 100% { transform: translateX(0); opacity: var(--tone-rest, 0.65); }
-  27% { transform: translate(calc(9% * var(--gust, 1)), 2%); opacity: 0.82; }
-  52% { transform: translate(calc(3% * var(--gust, 1)), -1%); opacity: 0.48; }
-  76% { transform: translateX(calc(-3% * var(--gust, 1))); opacity: 0.58; }
+  27% { transform: translate(calc(9% * var(--gust, 1) / 1.4), calc(2% / 1.4)); opacity: 0.82; }
+  52% { transform: translate(calc(3% * var(--gust, 1) / 1.4), calc(-1% / 1.4)); opacity: 0.48; }
+  76% { transform: translateX(calc(-3% * var(--gust, 1) / 1.4)); opacity: 0.58; }
 }
 @keyframes lt-tone-daybreak {
-  0%, 100% { transform: translate(-5%, -2%); opacity: 0.45; }
-  55% { transform: translate(12%, 5%); opacity: 0.95; }
-  78% { transform: translate(7%, 4%); opacity: 0.79; }
+  0%, 100% { transform: translate(calc(-5% / 1.4), calc(-2% / 1.4)); opacity: 0.45; }
+  55% { transform: translate(calc(12% / 1.4), calc(5% / 1.4)); opacity: 0.95; }
+  78% { transform: translate(calc(7% / 1.4), calc(4% / 1.4)); opacity: 0.79; }
 }
 @keyframes lt-tone-clouds {
-  0%, 100% { transform: translateX(1%); opacity: var(--tone-rest, 0.65); }
-  34% { transform: translateX(-4%); opacity: 0.84; }
-  64% { transform: translateX(-1%); opacity: 0.36; }
+  0%, 100% { transform: translateX(calc(1% / 1.4)); opacity: var(--tone-rest, 0.65); }
+  34% { transform: translateX(calc(-4% / 1.4)); opacity: 0.84; }
+  64% { transform: translateX(calc(-1% / 1.4)); opacity: 0.36; }
 }
 @keyframes lt-tone-ebb {
-  0%, 100% { transform: translate(-7%, -3%); opacity: 0.72; }
-  58% { transform: translate(3%, 7%); opacity: 0.3; }
-  82% { transform: translate(-2%, 2%); opacity: 0.51; }
+  0%, 100% { transform: translate(calc(-7% / 1.4), calc(-3% / 1.4)); opacity: 0.72; }
+  58% { transform: translate(calc(3% / 1.4), calc(7% / 1.4)); opacity: 0.3; }
+  82% { transform: translate(calc(-2% / 1.4), calc(2% / 1.4)); opacity: 0.51; }
 }
 @keyframes lt-tone-reflection {
-  0%, 100% { transform: translate(-7%, 1%) scaleX(0.98); opacity: calc(var(--reflection-strength, 0.9) * 0.55); }
-  32% { transform: translate(8%, -2%) scaleX(1.14); opacity: var(--reflection-strength, 0.9); }
-  61% { transform: translate(-3%, 2%) scaleX(1.04); opacity: calc(var(--reflection-strength, 0.9) * 0.64); }
-  82% { transform: translate(4%, 0) scaleX(1.09); opacity: calc(var(--reflection-strength, 0.9) * 0.8); }
+  0%, 100% { transform: translate(calc(-7% / 1.4), calc(1% / 1.4)) scaleX(0.98); opacity: calc(var(--reflection-strength, 0.9) * 0.55); }
+  32% { transform: translate(calc(8% / 1.4), calc(-2% / 1.4)) scaleX(1.14); opacity: var(--reflection-strength, 0.9); }
+  61% { transform: translate(calc(-3% / 1.4), calc(2% / 1.4)) scaleX(1.04); opacity: calc(var(--reflection-strength, 0.9) * 0.64); }
+  82% { transform: translate(calc(4% / 1.4), 0) scaleX(1.09); opacity: calc(var(--reflection-strength, 0.9) * 0.8); }
 }
 @keyframes lt-tone-quiet {
   0%, 100% { transform: translateY(0); opacity: var(--tone-rest, 0.65); }
-  49% { transform: translateY(1.5%); opacity: calc(var(--tone-rest, 0.65) + 0.13); }
+  49% { transform: translateY(calc(1.5% / 1.4)); opacity: calc(var(--tone-rest, 0.65) + 0.13); }
 }
 /* --size: how much of the screen it reaches over; --k: how strong it is. Near is bigger and brighter, like a near sound. */
 .lt-glow { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); --size: 92vmin; --k: 0.8; animation: lt-fade-in 2600ms var(--ease) both; }
