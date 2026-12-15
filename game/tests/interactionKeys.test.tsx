@@ -166,7 +166,7 @@ describe('first-time lessons on screen', () => {
     flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ type: 'approach', key: 2, lesson: true }} />));
     expect(container!.querySelector('.lt-interact-lesson')!.textContent).toBe('腳步會越來越近。等到最近的那一兩步，再開口。');
     flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ type: 'press', key: 9, done: 0, lesson: true }} />));
-    expect(container!.querySelector('.lt-interact-lesson')!.textContent).toBe('她的手壓下去一次，你就按一下。不用數，她會數。');
+    expect(container!.querySelector('.lt-interact-lesson')!.textContent).toBe('按一下，她的手就壓下去一次。不用數，她會數。');
     flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ type: 'hold', key: 3, seconds: 4, since: null }} />));
     expect(container!.querySelector('.lt-interact-lesson')).toBeNull();
   });

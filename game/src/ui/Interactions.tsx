@@ -46,7 +46,7 @@ export const INTERACT_LESSON: Record<'locate' | 'approach' | 'hold' | 'sneak' | 
   approach: '腳步會越來越近。等到最近的那一兩步，再開口。',
   hold: '按住不要放，慢慢把氣吐掉。撐久一點，很小的聲音才聽得到。',
   sneak: '按住，手才會動；放開就停。腳步走近，或是聲音忽然停了，就放開。',
-  press: '她的手壓下去一次，你就按一下。不用數，她會數。',
+  press: '按一下，她的手就壓下去一次。不用數，她會數。',
 };
 
 /** The lesson, under the moment it is about. */
