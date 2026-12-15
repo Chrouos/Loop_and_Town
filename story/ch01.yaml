@@ -338,7 +338,7 @@ scenes:
       - narr: 窗戶一扇一扇打開。房間從左邊開始，一點一點有了形狀。
       - move: { yuan: front-right }
       - { sfx: phone_buzz, at: front-right, text: 嗡、嗡, vib: buzz }
-      - narr: 是他的手機。他沒有馬上接，它在他手裡又震了兩下才停。
+      - narr: 是他的手機。他沒有馬上看，它在他手裡又震了兩下才停。
       - me: 誰？
       - yuan: ……房仲。
       - { yuan: 問我今晚八點，方不方便看店。, learn: k_yuan_realtor }
@@ -1277,7 +1277,7 @@ scenes:
       - if: know.k_ruoqing_station_plan
         then:
           - think: 姊的東西，為什麼是給她？
-          - narr: 我把手機翻過來又翻回去，玻璃面被手心捂得溫溫的。
+          - narr: 我握著手機，玻璃面被手心捂得溫溫的。
       - if: flag.c1_yuan_with_me
         then:
           - yuan: 晚餐呢？想吃什麼？
@@ -1384,7 +1384,8 @@ scenes:
           # 若晴傳訊息叫她來（c1_ruoqing_number）才講得出「她叫我來的」；沒拿到電話的那幾種，是她自己要來。多一個人在，若晴都不會講。
           - if: flag.c1_ruoqing_number
             then:
-              - me: 她叫我來的。有些話，她只想跟我一個人講。
+              - me: 她叫我來的。
+              - me: 下午在店裡，她原本想說什麼，又沒說。
             else:
               - me: 她沒有叫我來。是我自己要來的。
           - narr: 我按了按予安的手臂，讓他往後退一點。
@@ -1681,7 +1682,6 @@ scenes:
           - narr: 左前方。很近。
           - narr: 我往那邊走，鞋底一踩下去就是玻璃，碎得跟沙一樣，一層疊著一層。
           - { sfx: hum_fall, at: right, dist: mid, text: 嗡…… }
-          - narr: 右邊東牆那裡，還在嗡。
       - if: flag.c1_1831_called_out
         then:
           - narr: 右後方！不遠。
@@ -1862,11 +1862,11 @@ scenes:
               count: [一, 二, 三, 四, 五, 六, 七, 八]
               prompt: 壓下去
               stop:
-                - narr: 兩隻手疊在她胸口上，停住了。我不知道自己在等什麼。
+                - narr: 背帶扣不響了。兩隻手還疊在她胸口上，我在等什麼，自己也說不上來。
                 - { me: ……不能停。, shake: light }
                 - { sfx: strap_click, at: front, dist: near, text: 喀 }
                 - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - narr: 每壓一下，她的身體就晃一下，背帶的扣子在地上跟著響。我一路數下去。
+          - narr: 她的身體跟著我的手晃，背帶的扣子在地上響。我一路數下去。
           # 喘息從這裡開始：第一輪尾巴只是氣有點跟不上，很輕，聽不太出來；一輪比一輪喘。
           - heart: fast
           - { sfx: breath, at: center, dist: near, gain: 0.15 }
@@ -1898,7 +1898,7 @@ scenes:
               count: [一, 二, 三, 四, '', '', '', '']
               idle: 4
               stop:
-                - narr: 手臂抖得撐不住，我停了一下。
+                - narr: 手肘一軟，我整個人往前栽，額頭差點撞上她的肩膀。
                 - { sfx: pant, at: center, dist: near, gain: 0.5, text: 呼、呼 }
                 - me: ……再來。
                 - { sfx: strap_click, at: front, dist: near, text: 喀 }
@@ -1922,14 +1922,14 @@ scenes:
               count: [一, 二, 三……, '', 五？, '', '', ……十……十幾了？]
               idle: 4
               stop:
-                - narr: 手臂沒有力氣了，手掌還貼在她胸口上，往下按，按不動。
+                - narr: 我往下按，按不動。手掌就這樣貼在她胸口上。
           - { sfx: pant, at: center, dist: near, gain: 1, text: 呼、呼、呼 }
       - daze: heavy
       - glow: flash
       - { sfx: tinnitus, at: center }
       - if: flag.c1_1831_away
         then:
-          - narr: 數到後來，聲音小到只剩嘴唇在動。手底下那半邊胸口，我到最後都不知道有沒有壓下去。
+          - narr: 數到後來，聲音小到只剩嘴唇在動。玻璃的邊壓在我手背上，我沒有把手抽出來。
         else:
           - narr: 我不知道自己數到第幾輪了，手臂從手腕一路痠上肩膀，後來就沒有感覺了。
       - daze: light
@@ -1985,7 +1985,6 @@ scenes:
       - if: flag.c1_1831_away
         then:
           - think: 她離那面牆很遠了。
-          - think: 我叫她離遠一點，她就退了。退到這裡。
       - if: know.k_zhixia_note_1831
         then:
           - think: 不是死亡時間……不是嗎？
@@ -2415,7 +2414,7 @@ scenes:
               - yuan: 外面的人在講，說是電。倒在東牆那邊。
       - if: flag.c1_1831_away
         then:
-          - think: 停電的時候，東牆那邊還在嗡。她一步都沒有碰到那個櫃子。
+          - think: 停電的時候，東牆那邊明明還在嗡。
         else:
           - if: flag.c1_found_ruoqing
             then:
@@ -2477,7 +2476,7 @@ scenes:
       - if: "!flag.c1_replay"
         then:
           - narr: 電扇的風又吹到我臉上。我摸到桌沿，順著它坐回椅子上。
-          - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
+      - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
       - if: seen.c1_locate_fail || (seen.c1_locate_success && flag.c1_1831_away)
         then:
           - narr: 他的椅子往後退了一下。一個紙杯從桌面滑過來，滑到碰到我的指尖才停。是溫的。
@@ -2694,7 +2693,7 @@ scenes:
                     then:
                       - narr: 指尖被玻璃邊刮開的地方，一碰到杯子就刺一下。
                       - think: 我摸到她臉頰的時候，還是溫的。
-                      - think: ……我叫她退，她就退了。
+                      - think: ……她還在問我怎麼知道，就先往後退了。
                     else:
                       - narr: 掌心被玻璃割開的地方，一跳一跳地痛。
                       - think: 那個扣子最後響的幾下，是在我背後。
