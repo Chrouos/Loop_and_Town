@@ -209,6 +209,15 @@ describe('pressing', () => {
     expect(director.press).toHaveBeenCalledTimes(2);
   });
 
+  it('Space let go on the pad (focused by a tap, as Chrome does) is not a second push', () => {
+    mount(PRESS);
+    const pad = container!.querySelector('.lt-press-pad') as HTMLButtonElement;
+    pad.focus();
+    const up = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true });
+    pad.dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(true);
+  });
+
   it('a tap anywhere on the screen pushes once', () => {
     const director = mount(PRESS);
     (container!.querySelector('.lt-press-pad') as HTMLButtonElement).click();

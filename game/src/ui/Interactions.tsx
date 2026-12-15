@@ -461,14 +461,21 @@ function SneakHands({ director, interact, blocked }: { director: Director; inter
 function PressHands({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'press' }>; blocked: boolean }) {
   useEffect(() => {
     if (blocked) return;
+    const ours = (event: KeyboardEvent) => (event.key === ' ' || event.key === 'Enter') && !browserShortcut(event) && !onOtherControl(event);
     const down = (event: KeyboardEvent) => {
-      if ((event.key !== ' ' && event.key !== 'Enter') || browserShortcut(event) || onOtherControl(event)) return;
+      if (!ours(event)) return;
       event.preventDefault();
       event.stopPropagation();
       if (!event.repeat) director.press();
     };
+    // A tap leaves the pad focused in Chrome, and a focused button clicks again when Space comes back up.
+    const up = (event: KeyboardEvent) => { if (ours(event)) event.preventDefault(); };
     window.addEventListener('keydown', down, true);
-    return () => window.removeEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+    };
   }, [blocked, director]);
   const started = interact.done > 0;
   return (
