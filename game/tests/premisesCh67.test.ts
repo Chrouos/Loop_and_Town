@@ -81,7 +81,7 @@ describe('chapter 7: 若晴 told in full can still be asked why the old station'
   it('telling it all again in one breath still ends with her going to the station', () => {
     const r = play('7', hurtZhou((options) => tellAll(options)), { loops: 2 });
     const ruoqing = said(r.lines, 'c7_tell_ruoqing', 2);
-    expect(ruoqing).toContain('有一次我照實跟她講完。她聽完，還是要去。');
+    expect(ruoqing).toContain('我跟她從頭講過一次。她聽完，還是要去。');
     expect(ruoqing).toContain('我還是要去。那是知夏姊留給我的。拿了就走，六點半以前我不會在那裡。');
     expect(r.knowledge.has('k_c7_ruoqing_why')).toBe(false);
   });
@@ -94,7 +94,7 @@ describe('chapter 7: 陳醫生 wanting proof is remembered, not found again', ()
     expect(said(r.lines, 'c7_tell_boxun', 1)).toContain(discovery);
     expect(r.knowledge.has('lead_c7_boxun_proof')).toBe(true);
     const loop2 = said(r.lines, 'c7_tell_boxun', 2);
-    expect(loop2).toContain('有一次我照實跟他講完，他說通道的事他到了自己看。我拿得出來的，還是只有自己聽來的。');
+    expect(loop2).toContain('這些話我跟他講過。他說通道的事，他到了自己看。我拿得出來的，還是只有自己聽來的。');
     expect(loop2).not.toContain(discovery);
   });
 });

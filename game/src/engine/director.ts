@@ -81,13 +81,19 @@ export const HOLD_PER_BAND = 0.75;
 const APPROACH_CLOSE = [2, 2, 2, 1];
 /** The first time a moment is taught on screen, the clock waits this long so the lesson can be read before it starts. */
 const LESSON_LEAD_MS = 3000;
-const INTERACT_LESSONS: readonly Lesson[] = ['locate', 'approach', 'hold', 'sneak'];
+const INTERACT_LESSONS: readonly Lesson[] = ['locate', 'approach', 'hold', 'sneak', 'press'];
 /** 偷偷做: once they are close or have gone quiet, her hands have this long to stop (by band: wound up, she is slower to notice). */
 export const SNEAK_GRACE_MS = [800, 750, 650, 500];
 /** 偷偷做: a loud slip makes whoever is out there stop and listen this long. */
 export const SNEAK_LISTEN_MS = 2200;
 /** 偷偷做: while she works, her hands make a small sound this often. */
 const SNEAK_HANDS_MS = 900;
+/** 按壓: a second tap this soon after the last is the same press (a finger bouncing, a double tap). */
+export const PRESS_GAP_MS = 200;
+/** 按壓: how long the word for a press stays up. */
+const PRESS_TEXT_MS = 900;
+/** 按壓: wound up, her own heartbeat lands this long after a press. */
+const PRESS_HEART_MS = 250;
 /** A scripted heartbeat, once it has climbed, covers this many more story lines, then starts fading.
  *  Counted in lines, not seconds, so a slow reader, a pause, a wait or an interaction never cuts it short. */
 const HEART_ACCENT_LINES = 6;
@@ -215,6 +221,8 @@ export type InteractView =
   | { type: 'hold'; key: number; prompt?: string; seconds: number; since: number | null; lesson?: true }
   /** 偷偷做: held = her hands work; `done` is how many of `work` seconds are behind her, `since` when this stretch began (null = still). */
   | { type: 'sneak'; key: number; prompt?: string; work: number; done: number; since: number | null; lesson?: true }
+  /** 按壓: one tap, one push of her hands; `done` is how many so far. */
+  | { type: 'press'; key: number; prompt?: string; done: number; lesson?: true }
   | { type: 'punch'; key: number; cells: number[][]; label?: string; prompt?: string };
 
 export type DirectorOutput = {
@@ -240,7 +248,8 @@ type Run = {
   /** The last line this run said was one heard on an earlier loop: a `pause` after it is shortened too. */
   afterHeard?: boolean;
   // seconds: how long this hold has to last (her tension added); close: how many of the last steps toward her count.
-  pendingInteract?: { beat: InteractBeat; deadline: number; triesLeft: number; start: number; heldFrom?: number; slips?: number; seconds?: number; close?: number; sneak?: SneakState };
+  // press: how many pushes so far, when the last one was, and the key of the count she said with it.
+  pendingInteract?: { beat: InteractBeat; deadline: number; triesLeft: number; start: number; heldFrom?: number; slips?: number; seconds?: number; close?: number; sneak?: SneakState; press?: { done: number; at: number; word?: number } };
   pendingChoice?: { beat: Extract<Beat, { k: 'choice' }>; options: ChoiceOption[]; deadline: number; fallback: number; recallIndex?: number; remaining?: number };
   // recallIndex: the open memory picker answers this option; -1 = this question takes no memory at all.
 };
@@ -251,7 +260,9 @@ const CENTER: Pos = { dir: 'center', dist: 'near' };
  *  sees her, how much of the work is done, and the current stretch of working (press changes on every press and release). */
 type SneakState = { leg: SneakLeg; next: number; gen: number; legStart: number; doneMs: number; heldFrom: number | null; press: number };
 
-type InteractBeat = Extract<Beat, { k: 'touch' | 'locate' | 'approach' | 'punch' | 'hold' | 'sneak' }>;
+type InteractBeat = Extract<Beat, { k: 'touch' | 'locate' | 'approach' | 'punch' | 'hold' | 'sneak' | 'press' }>;
+/** What running out of time means: touch and punch she finishes on her own; anything else she missed (or, pressing, stopped). */
+const MISSED_ON_TIMEOUT: ReadonlySet<InteractBeat['k']> = new Set(['locate', 'approach', 'hold', 'sneak', 'press']);
 /** 聽距離: how far each step lands (audio radius), from the far end of the street to right in front of her. */
 const APPROACH_FAR = 6;
 const APPROACH_NEAR = 0.9;
@@ -972,6 +983,54 @@ export class Director {
     });
   }
 
+  /**
+   * 按壓: one push of her hands. It lands where it is heard (louder each time, if the script says so), winds her up a
+   * little more, and she says her count; tense and up, the stage jolts and her own heart gets in between. Every push
+   * starts the wait for the next again; after the last one the scene goes on.
+   */
+  press(): void {
+    const main = this.runs.get('main');
+    const pending = main?.pendingInteract;
+    const view = this.view.interact;
+    if (!main || !pending || pending.beat.k !== 'press' || view?.type !== 'press') return;
+    const beat = pending.beat;
+    const now = this.view.t;
+    const last = pending.press;
+    if (last && now - last.at < PRESS_GAP_MS) return;
+    const done = (last?.done ?? 0) + 1;
+    pending.press = { done, at: now, word: last?.word };
+    pending.deadline = now + beat.idle * 1000;
+    this.out.audio.play(beat.sfx, beat.pos, { gain: Math.min(1, beat.gain + beat.louder * (done - 1)) });
+    if (beat.text) this.addPeripheral('sfx', beat.text, beat.pos, now + PRESS_TEXT_MS, undefined, SFX_SOURCE[beat.sfx], lookOf(beat.sfx));
+    this.ripple(beat.pos, lookOf(beat.sfx));
+    this.vibrate('tap');
+    this.addTension(beat.tension);
+    if (this.view.tension >= 2) this.jolt('light');
+    this.maskWithHeart(view.key, now + PRESS_HEART_MS);
+    this.sayCount(pending, beat.count[done - 1] ?? '');
+    if (done >= beat.times) { this.resolveInteract(main, true); this.advanceTo(now); return; }
+    this.view.interact = { ...view, done };
+    this.bump();
+  }
+
+  /** Her count, said with a push: her own words in the middle, like any line of hers, until the next push says the next. */
+  private sayCount(pending: NonNullable<Run['pendingInteract']>, word: string): void {
+    const said = this.view.center;
+    if (said && said.key === pending.press?.word) { this.view.echo = { ...said, until: this.view.t + ECHO_MS }; this.view.center = null; }
+    if (!word) return;
+    const timing = lineTiming(word, 'me', this.textSpeed(), paceBreath(this.settings.textSpeed, this.pace));
+    const center: CenterLine = { key: this.keyCounter++, thread: 'main', kind: 'me', text: word, phrases: timing.phrases, startedAt: this.view.t, revealMs: timing.revealMs, pos: CENTER, perceived: false, captured: false };
+    this.showCenter(center);
+    pending.press = { ...pending.press!, word: center.key };
+    // The last count stays as long as a line of hers would, then steps up like one.
+    this.schedule(this.view.t + timing.revealMs + timing.holdMs, () => {
+      if (this.view.center?.key !== center.key) return;
+      this.view.echo = { ...center, until: this.view.t + ECHO_MS };
+      this.view.center = null;
+      this.bump();
+    });
+  }
+
   private finishInteract(type: InteractView['type'], ok: boolean): void {
     const main = this.runs.get('main');
     if (!main?.pendingInteract || main.pendingInteract.beat.k !== type) return;
@@ -983,15 +1042,17 @@ export class Director {
     // The first time ever (unless a line already said it), the moment says how it works. It counts as taught the
     // moment it is shown, like the first wait and the first question, so it can never be said twice; anything on a
     // clock waits a little so the lesson can be read before the steps start or the breath is timed.
-    const lesson = (beat.k === 'locate' || beat.k === 'approach' || beat.k === 'hold' || beat.k === 'sneak') && !this.taught(beat.k);
+    const lesson = (INTERACT_LESSONS as readonly string[]).includes(beat.k) && !this.taught(beat.k);
     if (lesson) this.markTaught(beat.k);
     const lead = lesson ? LESSON_LEAD_MS : 0;
     // Wound up, the same moment is harder, never impossible: a hold asks for more breath (and its window grows by as much),
     // and in a panic only the very last step toward her is close enough.
     const band = this.view.tension;
     const holdExtra = beat.k === 'hold' ? HOLD_PER_BAND * band : 0;
-    // An approach lasts as long as the walk: every step toward her, then three going away.
+    // An approach lasts as long as the walk: every step toward her, then three going away. A press waits on her hands:
+    // every push starts the wait again.
     const timeoutMs = beat.k === 'approach' ? (beat.steps + APPROACH_PAST.length) * beat.interval * 1000
+      : beat.k === 'press' ? beat.idle * 1000
       : beat.k === 'locate' ? (beat.timeout !== undefined ? beat.timeout * 1000 : Infinity) : (beat.timeout + holdExtra) * 1000;
     // (sneak: the whole time they are out of the room)
     // (hold: the whole window to get her breath down)
@@ -1021,6 +1082,7 @@ export class Director {
       this.view.interact = { type: 'sneak', key, prompt: beat.prompt, work: beat.work, done: 0, since: null, ...taught };
       this.sneakLeg(pending, beat.watch[0], 1 % beat.watch.length, pending.start);
     }
+    if (beat.k === 'press') this.view.interact = { type: 'press', key, prompt: beat.prompt, done: 0, ...taught };
     this.bump();
   }
 
@@ -1092,6 +1154,8 @@ export class Director {
     if (pending.beat.k === 'approach') run.stack.push({ beats: branch ?? pending.beat.late, i: 0 });
     // Caught comes in as its own branch; time running out with the work unfinished is `fail`.
     if (pending.beat.k === 'sneak') run.stack.push({ beats: ok ? pending.beat.success : branch ?? pending.beat.fail, i: 0 });
+    // Her hands stopped before the end: that is its own moment; done or not, the scene goes on after.
+    if (pending.beat.k === 'press' && !ok) run.stack.push({ beats: pending.beat.stop, i: 0 });
     run.busyUntil = this.view.t;
     this.bump();
   }
@@ -1426,7 +1490,7 @@ export class Director {
         this.applyChoice(run, option);
       }
       // Hands and ears take their time, but the day does not stop: she gets there on her own, or misses it.
-      if (run.pendingInteract && run.pendingInteract.deadline <= t) this.resolveInteract(run, run.pendingInteract.beat.k !== 'locate' && run.pendingInteract.beat.k !== 'approach' && run.pendingInteract.beat.k !== 'hold' && run.pendingInteract.beat.k !== 'sneak');
+      if (run.pendingInteract && run.pendingInteract.deadline <= t) this.resolveInteract(run, !MISSED_ON_TIMEOUT.has(run.pendingInteract.beat.k));
       while (!run.done && !run.blocked && run.busyUntil <= this.view.t && this.view.phase === 'scene') {
         this.finishLine(run);
         this.step(run);
@@ -1532,7 +1596,7 @@ export class Director {
       case 'clock': this.setClock(beat.time); run.busyUntil = t; this.bump(); return;
       case 'cue': this.startThread(beat, t); run.busyUntil = t + 400; return;
       case 'choice': this.offerChoice(run, beat, t); return;
-      case 'touch': case 'locate': case 'approach': case 'punch': case 'hold': case 'sneak': this.startInteract(run, beat, t); return;
+      case 'touch': case 'locate': case 'approach': case 'punch': case 'hold': case 'sneak': case 'press': this.startInteract(run, beat, t); return;
       case 'if': run.stack.push({ beats: evalCond(beat.cond, this.condContext()) ? beat.then : beat.else, i: 0 }); run.busyUntil = t; return;
       case 'set': beat.flags.forEach((flag) => this.flags.add(flag)); run.busyUntil = t; return;
       case 'learn': beat.ids.forEach((id) => this.learn(id)); run.busyUntil = t; return;
@@ -1930,6 +1994,7 @@ export class Director {
     if (beat.k === 'approach') return new Set([beat.sfx]);
     if (beat.k === 'hold' && beat.sfx) return new Set([beat.sfx]);
     if (beat.k === 'sneak') return new Set([beat.sfx, ...beat.watch.flatMap((leg) => leg.sfx ? [leg.sfx] : []), ...beat.slips.map((slip) => slip.sfx)]);
+    if (beat.k === 'press') return new Set([beat.sfx]);
     return new Set();
   }
 
@@ -2343,6 +2408,7 @@ export function learnIdsOf(chapter: Chapter): string[] {
       if (beat.k === 'locate' || beat.k === 'hold') { visit(beat.success); visit(beat.fail); }
       if (beat.k === 'approach') { visit(beat.hit); visit(beat.early); visit(beat.late); }
       if (beat.k === 'sneak') { visit(beat.success); visit(beat.caught); visit(beat.fail); }
+      if (beat.k === 'press') visit(beat.stop);
       if (beat.k === 'choice') beat.options.forEach((option) => { if (replayOnly(option.cond)) return; visit(option.then); option.recall?.accept.forEach((entry) => visit(entry.then)); });
     }
   };

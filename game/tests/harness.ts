@@ -89,6 +89,7 @@ export function autoplay(options: { seed: number; maxLoops: number; startChapter
       else if (view.interact.type === 'hold') director.holdStart();
       // 偷偷做: random play starts and stops its hands at random, so it gets caught, runs out of time, or gets it done.
       else if (view.interact.type === 'sneak') { if (view.interact.since === null) director.sneakStart(); else director.sneakEnd(); }
+      else if (view.interact.type === 'press') director.press();
       else director.locatePick(DIRECTIONS[Math.floor(random() * DIRECTIONS.length)]);
     }
     if (view.recall) {

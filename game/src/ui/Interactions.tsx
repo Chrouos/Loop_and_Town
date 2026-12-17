@@ -33,6 +33,7 @@ export const DEFAULT_PROMPT: Record<InteractView['type'], string> = {
   approach: '等聲音到面前，再開口',
   hold: '按住，慢慢吐氣',
   sneak: '按住，手才會動',
+  press: '壓下去',
   punch: '點字板要從背面打，左右是反的',
 };
 
@@ -40,11 +41,12 @@ export const DEFAULT_PROMPT: Record<InteractView['type'], string> = {
  * Said once, the first time each of these moments comes (or on a line that writes `teach: locate` before it).
  * Plain and about the sound, the way someone beside her would say it.
  */
-export const INTERACT_LESSON: Record<'locate' | 'approach' | 'hold' | 'sneak', string> = {
+export const INTERACT_LESSON: Record<'locate' | 'approach' | 'hold' | 'sneak' | 'press', string> = {
   locate: '聲音會一直響。聽它從哪一邊來，就點那一邊。',
   approach: '腳步會越來越近。等到最近的那一兩步，再開口。',
   hold: '按住不要放，慢慢把氣吐掉。撐久一點，很小的聲音才聽得到。',
   sneak: '按住，手才會動；放開就停。腳步走近，或是聲音忽然停了，就放開。',
+  press: '按一下，她的手就壓下去一次。不用數，她會數。',
 };
 
 /** The lesson, under the moment it is about. */
@@ -74,6 +76,7 @@ export function Interaction({ director, interact, blocked = false }: { director:
   if (interact.type === 'approach') return <ApproachCall key={interact.key} director={director} interact={interact} blocked={blocked} />;
   if (interact.type === 'hold') return <HoldBreath key={interact.key} director={director} interact={interact} blocked={blocked} />;
   if (interact.type === 'sneak') return <SneakHands key={interact.key} director={director} interact={interact} blocked={blocked} />;
+  if (interact.type === 'press') return <PressHands key={interact.key} director={director} interact={interact} blocked={blocked} />;
   return <PunchSlate key={interact.key} director={director} interact={interact} blocked={blocked} />;
 }
 
@@ -448,6 +451,39 @@ function SneakHands({ director, interact, blocked }: { director: Director; inter
         aria-hidden="true"
       />
       <div className="lt-interact-note lt-locate-note" aria-live="polite">{working ? '手在動' : '停手'}</div>
+    </div>
+  );
+}
+
+// ───────────────────────── 按壓 ─────────────────────────
+
+/** Tap anywhere (or Space / Enter) once for each push of her hands. Once she has started, her count takes the middle. */
+function PressHands({ director, interact, blocked }: { director: Director; interact: Extract<InteractView, { type: 'press' }>; blocked: boolean }) {
+  useEffect(() => {
+    if (blocked) return;
+    const ours = (event: KeyboardEvent) => (event.key === ' ' || event.key === 'Enter') && !browserShortcut(event) && !onOtherControl(event);
+    const down = (event: KeyboardEvent) => {
+      if (!ours(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) director.press();
+    };
+    // A tap leaves the pad focused in Chrome, and a focused button clicks again when Space comes back up.
+    const up = (event: KeyboardEvent) => { if (ours(event)) event.preventDefault(); };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    return () => {
+      window.removeEventListener('keydown', down, true);
+      window.removeEventListener('keyup', up, true);
+    };
+  }, [blocked, director]);
+  const started = interact.done > 0;
+  return (
+    <div className="lt-interact lt-press" onPointerUp={(event) => event.stopPropagation()}>
+      <button type="button" className="lt-press-pad" aria-label="壓下去" onClick={(event) => { event.stopPropagation(); if (!blocked) director.press(); }} />
+      {!started && <div className="lt-locate-prompt">{interact.prompt ?? DEFAULT_PROMPT.press}</div>}
+      {interact.lesson && !started && <Lesson type="press" />}
+      {!started && <div className="lt-interact-note lt-locate-note">她每壓一下，就點一下畫面</div>}
     </div>
   );
 }

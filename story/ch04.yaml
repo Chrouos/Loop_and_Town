@@ -29,7 +29,8 @@ scenes:
     beats:
       - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
       - phone: 鬧鐘。六點十二分。
-      - if: chloop >= 2
+      # 晚餐那句「妳的不加蔥」每一輪都會聽到。聽過，第四章這一天她就過過一次。
+      - if: know.k_c4_noodles
         then:
           - if: chloop >= 3
             then:
@@ -157,7 +158,7 @@ scenes:
           - pause: 2
           - yuan: 好。
           - { sfx: step_uneven, at: right, dist: near, text: 咚……叩 }
-          - narr: 他沒有問為什麼。手肘往下沉了一點，腳步放得比剛才慢。
+          - narr: 他沒有再問。手肘往下沉了一點，腳步放得比剛才慢。
       - { sfx: construction_drill, at: left, dist: far, text: 噠噠噠 }
       - if: "!flag.c4_dispersed && !flag.c4_still"
         then:
@@ -203,7 +204,7 @@ scenes:
       - { sfx: step_uneven, at: back, dist: mid, text: 咚、叩 }
       - { sfx: door_close, at: back, dist: mid, text: 碰 }
       - narr: 予安去買早餐了。客廳只剩我和手機。
-      - if: chloop >= 2
+      - if: know.k_c4_morning_calls
         then:
           - narr: 若晴那通、予安那通，我講得很快，講完就掛。
           - think: 若晴說我欠她一個解釋。予安只回了一句「好的」，等我先掛。
@@ -241,6 +242,7 @@ scenes:
           - { sfx: fry_sizzle, at: right, dist: far, text: 滋—— }
           - narr: 他平常會先答應，再問為什麼。這次答應完，電話那頭只剩煎台的聲音。
           - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
+          - learn: k_c4_morning_calls
       - if: know.k_medical_records
         then:
           - think: 陳醫生，中午再打給他。
@@ -627,7 +629,7 @@ scenes:
               silence:
                 - pause: 2.5
                 - { sfx: knuckle_knock, at: front, dist: near, text: 叩, src: 桌面 }
-                - zhiyuan: 沒別的事，妳請回。
+                - zhiyuan: 沒別的事了吧。
       - if: "!flag.c4_zy_open"
         then:
           - pause: 2
@@ -701,7 +703,7 @@ scenes:
           # 聽完才問，聲音不重播：剛剛有沒有用耳朵記住，就看這一下。已經知道是哪一個，就不用再分。
           - if: know.lead_c4_drawer
             then:
-              - think: 右手邊最裡面，卡兩次。跟上次一樣。
+              - think: 右手邊最裡面，卡兩次。
               - think: 我又讓他先拉開了。
             else:
               - if: know.lead_c4_drawer_lost
@@ -757,7 +759,7 @@ scenes:
       - { sfx: knuckle_knock, at: front, dist: near, text: 叩, src: 錄音機 }
       - narr: 他把一個很小的東西放在我面前的桌上。
       - zhiyuan: 這個沒有登錄。
-      - zhiyuan: 五年前在現場撿到的。計時停在十八點三十一分。
+      - zhiyuan: 五年前在現場撿到的。
       - zhiyuan: 來源不明。時間碼可疑。
       - zhiyuan: 我跟自己說，先確認，再登錄。
       - pause: 1.5
@@ -1099,7 +1101,7 @@ scenes:
           - if: flag.c4_bx_partial
             then:
               - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
-              - narr: 紙一張一張疊回去，收進抽屜。
+              - narr: 紙一張一張疊回去。
               - think: 不是我的感覺，那就要一張他自己寫過的紙，或一句他自己講過的話。
             else:
               - if: "!flag.c4_bx_pushed"
@@ -1126,7 +1128,7 @@ scenes:
           - boxun: 個案表示，病房裡一位病人，星期四會從床上摔下來。是哪一位，我不念。
           - boxun: 右手腕。
           - pause: 2
-          - boxun: 我交代護理站留意，也加了巡房。星期四晚上，她還是自己翻過床欄，摔下來。右手腕骨折。
+          - boxun: 我交代護理站留意，也加了巡房。星期四晚上，那位病人還是自己翻過床欄，摔下來。右手腕骨折。
           - boxun: 那天值班的是我。
           - pause: 2.5
           - boxun: 我沒有寫她能預知未來。
@@ -1499,7 +1501,7 @@ scenes:
       - { sfx: shop_bell, at: back, dist: near, text: 叮鈴 }
       - narr: 滴答聲還是一屋子各走各的，沒有兩個對得上。
       - yuan: 後面有椅子。冰箱有茶。
-      - { sfx: chair_creak, at: back, dist: near, text: 嘎 }
+      - { sfx: chair_creak, at: center, dist: near, text: 嘎 }
       - narr: 我坐在後面那張椅子上。他在櫃台修一只錶，鑷子夾住什麼，放下去，又夾起來。
       # 他自己的事：房仲打來，問到他爸那面牆。
       - { sfx: phone_ring, at: front, dist: near, text: 鈴—— }
@@ -1537,7 +1539,7 @@ scenes:
                     - me: 若晴，今天傍晚……
                     - { ruoqing: 欸妳誰啊？我要出門了啦，等一下再說。, via: phone }
                     - { sfx: phone_hangup, at: right, dist: near, text: 嘟 }
-                    - narr: 我握著手機沒有放下，聽到嘟聲自己停了，才把它擺回玻璃櫃台。
+                    - narr: 我握著手機沒有放下，聽到嘟聲自己停了，才把它擺在玻璃櫃台上。
                     - think: ……我連名字都還沒講。
                     - tension: 6
                     - set: c4_called_late
@@ -1548,7 +1550,7 @@ scenes:
                     - tension: 8
       - { sfx: watch_tick, at: front, dist: near, text: 滴答、滴答 }
       - narr: 我坐著等。錶一只一只在他手裡走起來。
-      - { sfx: phone_buzz, at: right, dist: near, text: 嗡 }
+      - { sfx: phone_buzz, at: front, dist: near, text: 嗡 }
       - phone: 十八點三十分。
       - clock: "18:31"
       - if: flag.c4_dispersed
@@ -1617,7 +1619,11 @@ scenes:
                 - tingan: 那我走妳左邊。
                 - { sfx: raincoat_rustle, at: left, dist: near, text: 沙、沙 }
       - { sfx: cane_tap, at: front, dist: near, text: 叩, shake: light }
-      - narr: 手杖尖卡進一道裂縫，我往前一頓，空著的那隻手在風裡抓了一把。
+      - if: flag.c4_held_tingan
+        then:
+          - narr: 手杖尖卡進一道裂縫，我往前一頓，抓著她手臂的那隻手一下子收緊。
+        else:
+          - narr: 手杖尖卡進一道裂縫，我往前一頓，空著的那隻手在風裡抓了一把。
       - { sfx: phone_ring, at: left, dist: near, text: 嘟嚕嚕 }
       - tingan: 報社打來的。我接一下，妳站這裡不要動。
       - { sfx: raincoat_rustle, at: front-left, dist: mid, text: 沙、沙 }
@@ -1758,10 +1764,10 @@ scenes:
       - narr: 她先進去。門後的空氣比外面冷，有東西在低低地轉。
       - if: "!flag.c4_dispersed"
         then:
-          - narr: 我摸出手機，叫它報時。
+          - narr: 我的手伸進外套口袋，按了側鍵。
           - phone: 十六點二十分。
           - think: 還有兩個多小時。現在打給她，她還來得及不出門。
-          - narr: 手機在外套口袋裡。我的手伸進去握著它，沒有拿出來。
+          - narr: 我的手留在口袋裡，握著手機，沒有拿出來。
       - { sfx: relay_click, at: left, dist: mid, text: 喀、喀 }
       - narr: 左邊一整排機器，風扇的聲音疊在一起。
       - me: 這裡還有電？
@@ -1845,7 +1851,7 @@ scenes:
                     - think: 早上我還有一整天可以好好跟她講。那一整天，我拿去問五年前了。
                     - tension: 6
                     - set: c4_called_late
-                - text: （把手機扣回桌上）
+                - text: （把手機扣在桌上）
                   then:
                     - { sfx: phone_on_glass, at: front, dist: near, text: 叩 }
                     - narr: 我把手機扣在鐵桌上，螢幕朝下。手指按在它背上。
@@ -1939,7 +1945,7 @@ scenes:
       - pause: 2
       - if: flag.c4_held_tingan
         then:
-          - { tingan: 剛剛在坡上，妳讓我扶。她從來不讓我扶。, learn: k_c4_held_tingan }
+          - { tingan: 在坡上，妳讓我扶。她從來不讓我扶。, learn: k_c4_held_tingan }
           - pause: 1.5
         else:
           - if: flag.c4_ta_knew
@@ -2070,7 +2076,7 @@ scenes:
             else:
               - tingan: 快六點半了。
               - think: 她答應過知夏的那件事，今天還是沒有講出來。
-      - { sfx: phone_buzz, at: right, dist: near, text: 嗡 }
+      - { sfx: phone_buzz, at: front, dist: near, text: 嗡 }
       - phone: 十八點三十分。
       - { sfx: hum_rise, at: left, dist: mid, text: 嗡———— }
       - tingan: 又來了。每天這個時間都這樣。
@@ -2115,7 +2121,7 @@ scenes:
           - pause: 2
           - if: flag.c4_dispersed
             then:
-              - narr: 我的手指還按在手機側鍵上，按到指腹都麻了。剛剛那一分鐘，我按了不知道幾次。
+              - narr: 若晴什麼時候掛掉的，我不知道。額頭還抵著鐵桌，拇指一直在按手機側邊的鍵，按到指腹都麻了。
             else:
               - narr: 十八點三十一分過了，我的手指還在大腿上點。
           - pause: 1.5
@@ -2270,7 +2276,7 @@ scenes:
                 then:
                   - think: 我知道會這樣。打那通電話的時候，已經太晚了。
                 else:
-                  - think: 我知道會這樣。手機一直在我口袋裡。
+                  - think: 我知道會這樣。手機一直在我手邊。
               - { think: 我知道，我還是讓它發生了。, mem: m_c4_let_it }
               - learn: k_c4_let_it_happen
               - narr: 褲子濕掉的那一塊很冰。我把手掌蓋在上面，蓋到它不冰了。
@@ -2304,7 +2310,7 @@ scenes:
           - yuan: 「下一次」？
           - { sfx: cup_scrape, at: front, dist: near, text: 嘎, src: 醋瓶 }
           - narr: 我低頭喝了一口湯。他把醋瓶推到我手邊，接著是他吸麵的聲音。
-          - if: chloop >= 2
+          - if: know.k_yuan_tomorrow
             then:
               - { sfx: spoon_stir, at: front, dist: near, text: 叮 }
               - yuan: 妳這五年，到底都跑去哪裡了？

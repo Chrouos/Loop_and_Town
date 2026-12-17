@@ -338,7 +338,7 @@ scenes:
       - narr: 窗戶一扇一扇打開。房間從左邊開始，一點一點有了形狀。
       - move: { yuan: front-right }
       - { sfx: phone_buzz, at: front-right, text: 嗡、嗡, vib: buzz }
-      - narr: 是他的手機。他沒有馬上接，它在他手裡又震了兩下才停。
+      - narr: 是他的手機。他沒有馬上看，它在他手裡又震了兩下才停。
       - me: 誰？
       - yuan: ……房仲。
       - { yuan: 問我今晚八點，方不方便看店。, learn: k_yuan_realtor }
@@ -1277,7 +1277,7 @@ scenes:
       - if: know.k_ruoqing_station_plan
         then:
           - think: 姊的東西，為什麼是給她？
-          - narr: 我把手機翻過來又翻回去，玻璃面被手心捂得溫溫的。
+          - narr: 我握著手機，玻璃面被手心捂得溫溫的。
       - if: flag.c1_yuan_with_me
         then:
           - yuan: 晚餐呢？想吃什麼？
@@ -1384,7 +1384,8 @@ scenes:
           # 若晴傳訊息叫她來（c1_ruoqing_number）才講得出「她叫我來的」；沒拿到電話的那幾種，是她自己要來。多一個人在，若晴都不會講。
           - if: flag.c1_ruoqing_number
             then:
-              - me: 她叫我來的。有些話，她只想跟我一個人講。
+              - me: 她叫我來的。
+              - me: 下午在店裡，她原本想說什麼，又沒說。
             else:
               - me: 她沒有叫我來。是我自己要來的。
           - narr: 我按了按予安的手臂，讓他往後退一點。
@@ -1681,7 +1682,6 @@ scenes:
           - narr: 左前方。很近。
           - narr: 我往那邊走，鞋底一踩下去就是玻璃，碎得跟沙一樣，一層疊著一層。
           - { sfx: hum_fall, at: right, dist: mid, text: 嗡…… }
-          - narr: 右邊東牆那裡，還在嗡。
       - if: flag.c1_1831_called_out
         then:
           - narr: 右後方！不遠。
@@ -1717,7 +1717,8 @@ scenes:
       - narr: 我這才發現自己一直憋著氣。
       # 她講的話一層一層往上走：小聲叫她、硬撐著鎮定、求她動一下；探不到呼吸就開始壓，一輪比一輪亂；燈亮了，對門口求別人替她看。
       # 身體跟著走：摸到她時心跳先沉下去，求她時變快；屏氣聽呼吸那一下字放慢；聽不到她的心跳時進入緊繃，心跳爬到最快；
-      # 壓胸一輪比一輪快、一輪比一輪喘（pace 4→7→10），緊張在第二、三輪進到慌（tension 5→9→10）；警笛近了才慢下來，心跳也降回去。
+      # 壓胸交給玩家按（press）：每壓一下緊張就往上加，一輪比一輪快、一輪比一輪喘（pace 4→7→10）；警笛近了才慢下來，心跳也降回去。
+      # 不判對錯，壓幾下都救不回來。停手（幾秒沒按）就走 stop：她愣住，再逼自己壓下去，所以後面的句子不管壓了幾下都說得通。
       - narr: 我跪下來，手背小心翼翼地掃開地上的碎玻璃，好不容易碰到相機。
       - pause: 1.5
       - if: flag.c1_1831_away
@@ -1807,13 +1808,20 @@ scenes:
           - narr: 我只能從縫裡把手伸進去，摸到她胸口正中間。玻璃壓著她半邊，我的手掌只疊得上一半。
           - heart: fast
           - pace: 4
-          - me: 一
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
-          - me: 二
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
-          - me: 三
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
-          - narr: 我一用力，那片玻璃就在她身上喀喀地響。
+          # 玩家自己壓：玻璃一下比一下響。原本的「我壓得越來越輕。不敢再往下壓，又不敢停。」不寫出來，留給玩家的手。
+          - press:
+              sfx: glass_break
+              text: 喀
+              times: 3
+              gain: 0.3
+              louder: 0.08
+              tension: 2
+              count: [一, 二, 三]
+              prompt: 壓下去
+              stop:
+                - narr: 我的手掌貼在她胸口上，壓不下去。玻璃就在我手背上面。
+                - { me: ……若晴，對不起。, shake: light }
+                - { sfx: glass_break, at: front, dist: near, gain: 0.45, text: 喀 }
           - heart: pound
           - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
           - { phone: 心率 <心率>，過高，已記錄。十八點三十一分。, mem: m_1831 }
@@ -1826,56 +1834,47 @@ scenes:
                   - { think: 又是這一分。我知道會是這一分。, shake: light }
                 else:
                   - { think: 手機念的這一分，就是姊紙上那一行。, shake: light }
-          - me: 四
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
-          - me: 五
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
-          - me: 六
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
-          - narr: 我壓得越來越輕。不敢再往下壓，又不敢停。
-          - tension: 7
           - pace: 8
           - heart: pound
-          - { me: 七……, shake: light }
-          - { sfx: glass_break, at: front, dist: near, gain: 0.3, text: 喀 }
+          - press:
+              sfx: glass_break
+              text: 喀啦
+              times: 6
+              gain: 0.55
+              louder: 0.09
+              tension: 2
+              count: [四, 五, 六, 七……, '', '']
+              idle: 4
+              stop:
+                - narr: 手停在她胸口上。玻璃不響了，她也沒有聲音。
+                - { think: 停下來，她就不會痛了嗎？, shake: light }
           - me: ……我有壓下去嗎？
-          - tension: 8
         else:
           - narr: 我沿著她的肋骨摸到胸口正中間，兩隻手掌疊上去。手抖得太厲害，疊了兩次才疊好。
           # 第一輪：照課本數，數得很清楚。數一下壓一下，她的背帶扣就跟著響一聲。
           - heart: fast
           - pace: 4
-          - me: 一
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 二
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 三
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 四
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 五
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - narr: 每壓一下，她的身體就晃一下，背帶的扣子在地上跟著響。
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.4
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.4
+          - press:
+              sfx: strap_click
+              text: 喀
+              times: 8
+              tension: 1
+              count: [一, 二, 三, 四, 五, 六, 七, 八]
+              prompt: 壓下去
+              stop:
+                - narr: 背帶扣不響了。兩隻手還疊在她胸口上，我在等什麼，自己也說不上來。
+                - { me: ……不能停。, shake: light }
+                - { sfx: strap_click, at: front, dist: near, text: 喀 }
+                - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - narr: 她的身體跟著我的手晃，背帶的扣子在地上響。我一路數下去。
           # 喘息從這裡開始：第一輪尾巴只是氣有點跟不上，很輕，聽不太出來；一輪比一輪喘。
           - heart: fast
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: breath, at: center, dist: near, gain: 0.15 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 二十八
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 二十九
+          - me: ……二十九
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 三十
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: breath, at: center, dist: near, gain: 0.3 }
           - narr: 我把臉湊過去聽。還是沒有。
-          - tension: 5
           - heart: pound
           - { sfx: phone_buzz, at: right, dist: near, text: 嗡, vib: buzz }
           - { phone: 心率 <心率>，過高，已記錄。十八點三十一分。, mem: m_1831 }
@@ -1891,64 +1890,46 @@ scenes:
           # 第二輪：更快、更用力，數到一半就不出聲了，只剩扣子在響。
           - heart: pound
           - narr: 我又疊上手，從一開始數。這次手肘打直，整個人的重量都壓下去。
-          - me: 一
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 二
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 三
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 四
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: pant, at: center, dist: near, gain: 0.4 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.25
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - heart: pound
-          - pause: 0.25
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - pause: 0.25
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          - press:
+              sfx: strap_click
+              text: 喀
+              times: 8
+              tension: 1
+              count: [一, 二, 三, 四, '', '', '', '']
+              idle: 4
+              stop:
+                - narr: 手肘一軟，我整個人往前栽，額頭差點撞上她的肩膀。
+                - { sfx: pant, at: center, dist: near, gain: 0.5, text: 呼、呼 }
+                - me: ……再來。
+                - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: pant, at: center, dist: near, gain: 0.6, text: 呼、呼 }
           - heart: pound
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 二十……九
           - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - me: 三十
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: pant, at: center, dist: near, gain: 0.75, text: 呼、呼 }
           - narr: 還是沒有。
-          - tension: 9
           # 第三輪：最快、最喘，數字開始亂，她自己也不知道數到哪裡。
           - pace: 10
           - heart: pound
-          - { me: 一, shake: light }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
           - { sfx: pant, at: center, dist: near, gain: 0.85, text: 呼、呼 }
-          - me: 二
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - me: 三……
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: pant, at: center, dist: near, gain: 0.9, text: 呼、呼、呼 }
-          - pause: 0.1
-          - { sfx: strap_click, at: front, dist: near, text: 喀, shake: light }
-          - pause: 0.1
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
-          - { sfx: strap_click, at: front, dist: near, text: 喀, shake: light }
-          - { sfx: strap_click, at: front, dist: near, text: 喀 }
+          # 不管玩家按得多穩，她嘴裡的數字自己亂掉。
+          - press:
+              sfx: strap_click
+              text: 喀
+              times: 8
+              tension: 1
+              count: [一, 二, 三……, '', 五？, '', '', ……十……十幾了？]
+              idle: 4
+              stop:
+                - narr: 我往下按，按不動。手掌就這樣貼在她胸口上。
           - { sfx: pant, at: center, dist: near, gain: 1, text: 呼、呼、呼 }
-          - { me: ……十……十幾了？, shake: light }
-          - tension: 10
       - daze: heavy
       - glow: flash
       - { sfx: tinnitus, at: center }
       - if: flag.c1_1831_away
         then:
-          - narr: 數到後來，聲音小到只剩嘴唇在動。手底下那半邊胸口，我到最後都不知道有沒有壓下去。
+          - narr: 數到後來，聲音小到只剩嘴唇在動。玻璃的邊壓在我手背上，我沒有把手抽出來。
         else:
           - narr: 我不知道自己數到第幾輪了，手臂從手腕一路痠上肩膀，後來就沒有感覺了。
       - daze: light
@@ -2004,7 +1985,6 @@ scenes:
       - if: flag.c1_1831_away
         then:
           - think: 她離那面牆很遠了。
-          - think: 我叫她離遠一點，她就退了。退到這裡。
       - if: know.k_zhixia_note_1831
         then:
           - think: 不是死亡時間……不是嗎？
@@ -2434,7 +2414,7 @@ scenes:
               - yuan: 外面的人在講，說是電。倒在東牆那邊。
       - if: flag.c1_1831_away
         then:
-          - think: 停電的時候，東牆那邊還在嗡。她一步都沒有碰到那個櫃子。
+          - think: 停電的時候，東牆那邊明明還在嗡。
         else:
           - if: flag.c1_found_ruoqing
             then:
@@ -2496,7 +2476,7 @@ scenes:
       - if: "!flag.c1_replay"
         then:
           - narr: 電扇的風又吹到我臉上。我摸到桌沿，順著它坐回椅子上。
-          - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
+      - { sfx: chair_scrape, at: front, dist: near, text: 嘎 }
       - if: seen.c1_locate_fail || (seen.c1_locate_success && flag.c1_1831_away)
         then:
           - narr: 他的椅子往後退了一下。一個紙杯從桌面滑過來，滑到碰到我的指尖才停。是溫的。
@@ -2713,7 +2693,7 @@ scenes:
                     then:
                       - narr: 指尖被玻璃邊刮開的地方，一碰到杯子就刺一下。
                       - think: 我摸到她臉頰的時候，還是溫的。
-                      - think: ……我叫她退，她就退了。
+                      - think: ……她還在問我怎麼知道，就先往後退了。
                     else:
                       - narr: 掌心被玻璃割開的地方，一跳一跳地痛。
                       - think: 那個扣子最後響的幾下，是在我背後。

@@ -2,13 +2,13 @@ import { act } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import type { Director, InteractView } from '../src/engine/director';
-import { ARROW_CHORD_MS, INTERACT_LESSON, Interaction, arrowChord, keyedDirection } from '../src/ui/Interactions';
+import { ARROW_CHORD_MS, DEFAULT_PROMPT, INTERACT_LESSON, Interaction, arrowChord, keyedDirection } from '../src/ui/Interactions';
 
 let container: HTMLDivElement | undefined;
 let root: Root | undefined;
 
 function fakeDirector() {
-  return { touchCell: vi.fn(), touchDone: vi.fn(), locatePick: vi.fn(), punchDot: vi.fn(), punchMiss: vi.fn(), punchDone: vi.fn(), approachCall: vi.fn(), holdStart: vi.fn(), holdEnd: vi.fn() };
+  return { touchCell: vi.fn(), touchDone: vi.fn(), locatePick: vi.fn(), punchDot: vi.fn(), punchMiss: vi.fn(), punchDone: vi.fn(), approachCall: vi.fn(), holdStart: vi.fn(), holdEnd: vi.fn(), press: vi.fn() };
 }
 
 function mount(interact: InteractView) {
@@ -165,6 +165,8 @@ describe('first-time lessons on screen', () => {
     expect(container!.querySelector('.lt-interact-lesson')!.getAttribute('role')).toBe('status');
     flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ type: 'approach', key: 2, lesson: true }} />));
     expect(container!.querySelector('.lt-interact-lesson')!.textContent).toBe('腳步會越來越近。等到最近的那一兩步，再開口。');
+    flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ type: 'press', key: 9, done: 0, lesson: true }} />));
+    expect(container!.querySelector('.lt-interact-lesson')!.textContent).toBe('按一下，她的手就壓下去一次。不用數，她會數。');
     flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ type: 'hold', key: 3, seconds: 4, since: null }} />));
     expect(container!.querySelector('.lt-interact-lesson')).toBeNull();
   });
@@ -193,6 +195,53 @@ describe('the braille slate', () => {
     press('1');
     expect(director.punchDot).toHaveBeenCalledTimes(1);
     expect(director.punchMiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('pressing', () => {
+  const PRESS: InteractView = { type: 'press', key: 10, done: 0 };
+
+  it('Space and Enter push once each; a key held down does not keep pushing', () => {
+    const director = mount(PRESS);
+    expect(press(' ').defaultPrevented).toBe(true);
+    press('Enter');
+    press(' ', { repeat: true });
+    expect(director.press).toHaveBeenCalledTimes(2);
+  });
+
+  it('Space let go on the pad (focused by a tap, as Chrome does) is not a second push', () => {
+    mount(PRESS);
+    const pad = container!.querySelector('.lt-press-pad') as HTMLButtonElement;
+    pad.focus();
+    const up = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true });
+    pad.dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(true);
+  });
+
+  it('a tap anywhere on the screen pushes once', () => {
+    const director = mount(PRESS);
+    (container!.querySelector('.lt-press-pad') as HTMLButtonElement).click();
+    expect(director.press).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves shortcuts, other controls and a blocked screen alone', () => {
+    const director = mount(PRESS);
+    expect(press(' ', { ctrlKey: true }).defaultPrevented).toBe(false);
+    const menu = document.createElement('button');
+    document.body.append(menu);
+    press('Enter', {}, menu);
+    expect(director.press).not.toHaveBeenCalled();
+    flushSync(() => root!.render(<Interaction director={director as unknown as Director} interact={PRESS} blocked />));
+    press(' ');
+    (container!.querySelector('.lt-press-pad') as HTMLButtonElement).click();
+    expect(director.press).not.toHaveBeenCalled();
+  });
+
+  it('says what to do until the first push, then leaves the middle to her count', () => {
+    mount(PRESS);
+    expect(container!.querySelector('.lt-locate-prompt')!.textContent).toBe(DEFAULT_PROMPT.press);
+    flushSync(() => root!.render(<Interaction director={fakeDirector() as unknown as Director} interact={{ ...PRESS, done: 1 }} />));
+    expect(container!.querySelector('.lt-locate-prompt')).toBeNull();
   });
 });
 

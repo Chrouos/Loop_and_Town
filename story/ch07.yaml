@@ -47,7 +47,12 @@ scenes:
             then:
               - think: 有一次我叫庭安留下來。她留了，人也沒事，只傳來一句：下次妳可以先問我。
             else:
-              - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天先不打。要跟他們講什麼，我還不知道。
+              # 照實講完過（k_c7_told_*）、這一天卻重來（信沒聽完之類）：要講的話她已經有了。
+              - if: know.k_c7_told_tingan || know.k_c7_told_ruoqing || know.k_c7_told_boxun || know.k_c7_told_zhiyuan
+                then:
+                  - think: 傍晚要跟他們講什麼，有一次我已經講過了。今天照那樣講就好。
+                else:
+                  - think: 以前這個時候，那三通電話我在腦子裡早就打完了。今天先不打。要跟他們講什麼，我還不知道。
       - pause: 2
       - { sfx: cough, at: back-left, dist: mid, text: 咳 }
       - narr: 斜後方有人在剝橘子，皮一撕開，味道就散到整節車廂。
@@ -158,7 +163,7 @@ scenes:
       - tingan: 妳一個人上來的喔。
       - me: 嗯。
       - { cue: workers, at: back-left, text: 鏗、鏗, sfx: hammer }
-      - tingan: 拿出來之前我先問喔。妳聽完要是恨她，怎麼辦？
+      - tingan: 拿出來之前，我先問一句。妳聽完要是恨她，怎麼辦？
       - choice:
           timeout: 15
           options:
@@ -646,7 +651,7 @@ scenes:
       - { sfx: step, at: back-left, dist: far, text: 喀…… }
       - { sfx: tools_clink, at: back-left, dist: far, text: 鏗 }
       - think: 庭安？……沒有雨衣。不是她。
-      - narr: 我背對著路坐，護欄外面就是往下的斜坡。我用手掌把膝蓋上的信紙壓平。
+      - narr: 我背對著路坐，護欄外面就是往下的斜坡。我用手掌把信紙壓平。
       - think: 得讓他知道這裡有人，免得他扛的東西撞上來。
       - approach:
           sfx: step
@@ -787,9 +792,9 @@ scenes:
           - tingan: 我幫妳叫車了。計程車上不來，我陪妳走到坡下。
           - move: { tingan: left }
           - { sfx: raincoat_rustle, at: left, dist: near, text: 沙、沙 }
-          - narr: 我把左手肘抬起來，停在她那一邊。這一次她沒有問我幹嘛，手直接扣上來。
+          - narr: 我把左手肘抬起來。這一次她沒有問我幹嘛，手直接扣上來，陪我走到坡底。
           - { sfx: car_pass, at: front, dist: mid, text: 噗噗噗 }
-          - narr: 坡底下有一台車開過來，在路邊停住，引擎沒熄。她鬆手的時候，先把我的手放回手杖上。
+          - narr: 有一台車開過來，在路邊停住，引擎沒熄。她鬆手的時候，先把我的手放回手杖上。
           - tingan: 六點半，我在門口。
           - { sfx: raincoat_rustle, at: left, dist: mid, to: back:far, text: 沙、沙…… }
           - goto: c7_tell_ruoqing
@@ -899,7 +904,7 @@ scenes:
               - me: 妳為什麼約在舊車站？
               - set: c7_r_asked
             else:
-              - think: 有一次我照實跟她講完。她聽完，還是要去。
+              - think: 我跟她從頭講過一次。她聽完，還是要去。
               - choice:
                   timeout: 12
                   default: 0
@@ -946,7 +951,6 @@ scenes:
                 - pause: 1.5
                 - ruoqing: ……欸，這句很像詐騙的開頭耶。
                 - ruoqing: 好啦，妳講。我在聽。
-                - set: c7_r_full
             - text: 「妳為什麼約在舊車站？」
               then:
                 - pause: 1.5
@@ -956,7 +960,7 @@ scenes:
                 - ruoqing: 想說拿到她的東西，就站在那邊，待到那個時間看看。
                 - pause: 2
                 - me: 那妳先聽我說完，再決定。
-                - set: [c7_r_full, c7_r_asked]
+                - set: c7_r_asked
             - text: 「今天不要去。」
               then:
                 - ruoqing: 如果妳是因為知夏姊，才跑來管我的話……
@@ -1012,15 +1016,13 @@ scenes:
           - ruoqing: 反正我今晚要留在店裡寫報名表，今天截止。
           - ruoqing: 拍不到舊站，就拍它放在我們店裡的樣子。
           - set: c7_r_cafe
-          - learn: k_c7_told_ruoqing
           - learn: k_c7_ruoqing_why
         else:
           - ruoqing: 我還是要去。那是知夏姊留給我的。
           - ruoqing: 我拿了就走。六點半以前，我不會在那裡。
           - ruoqing: 拿回來我要拍它。報名的作品集，還少最後一張。
-          - if: flag.c7_r_full
-            then:
-              - learn: k_c7_told_ruoqing
+      # 走到這裡的，都是把話講完、讓她自己選的（她沒開口、讓若晴先叫她講的那條也一樣講完了）。
+      - learn: k_c7_told_ruoqing
       - ruoqing: 留個電話給我。……妳的手機會念吧？
       - me: 會。
     next: c7_tell_boxun
@@ -1054,9 +1056,9 @@ scenes:
         then:
           - if: know.lead_c7_boxun_proof && !know.k_boxun_which_time
             then:
-              - think: 有一次我照實跟他講完，他說通道的事他到了自己看。我拿得出來的，還是只有自己聽來的。
+              - think: 這些話我跟他講過。他說通道的事，他到了自己看。我拿得出來的，還是只有自己聽來的。
             else:
-              - think: 有一次我照實跟他講完。只講我聽過的，剩下的讓他自己判斷。
+              - think: 這些話我跟他講過一次。只講我聽過的，剩下的讓他自己判斷。
           - me: 舊車站側邊那條通道，十八點三十一分，裡面會有東西倒下來。有人死在那裡過。
           - me: 今天會不會，我說不準。你不用信，當成推測就好。
           - pause: 2.5
@@ -1081,7 +1083,7 @@ scenes:
           - narr: 我把手機壓緊耳朵，怕漏掉他那頭的一口氣。
           - if: know.lead_c7_boxun
             then:
-              - think: 有一次我叫他照我說的做。他不信沒根據的話，就自己走進那條通道去查。
+              - think: 我叫他照我說的做過一次。他不信沒根據的話，就自己走進那條通道去查。
           - if: know.lead_c7_boxun_proof && !know.k_boxun_which_time
             then:
               - think: 他說過，通道的事他到了自己看。我拿得出來的，還是只有自己聽來的。
@@ -1180,7 +1182,7 @@ scenes:
       # 上一輪照實講完、讓他自己決定（k_c7_told_zhiyuan）：同樣的話，這次一口氣講完。
       - if: know.k_c7_told_zhiyuan
         then:
-          - think: 有一次我照實跟他講完。講我知道的，不替他說要不要去。
+          - think: 這通電話我打過。講我知道的，不替他說要不要去。
           - if: know.k_in_station_hall || know.k_c7_hall_glass
             then:
               - me: 今天十八點三十一分，舊車站。可能什麼都沒有，也可能停電，大廳的玻璃會碎。
@@ -1232,7 +1234,7 @@ scenes:
       - { zhiyuan: 妳是要我去？, via: phone }
       - if: know.lead_c7_zhiyuan
         then:
-          - think: 有一次我說「你去」。他就走進大廳，站在玻璃底下。
+          - think: 我說過一次「你去」。他就走進大廳，站在玻璃底下。
       - choice:
           timeout: 12
           options:
@@ -1419,7 +1421,7 @@ scenes:
       - yuan: 第五封。
       - yuan: 「十月先不要回來，好不好？過年也先不要。」
       - yuan: 「妳要生我的氣，也沒關係。」
-      - narr: 他念完，紙在他手裡輕輕地抖，邊角刮著櫃台的玻璃。
+      - narr: 紙在他手裡輕輕地抖，邊角刮著櫃台的玻璃。
       - think: 今天是十月三日。
       - { sfx: paper_rustle, at: front, dist: near, text: 沙 }
       - heart: slow
@@ -1462,8 +1464,8 @@ scenes:
       - daze: off
       - heart: off
       - pause: 1.5
-      - narr: 他把第六封摺回原來的摺痕，放回信封，對齊了邊角，才放下。
-      - narr: 我伸手接過來。指腹底下還是摸不到半個字，這一次我知道她寫了什麼。
+      - narr: 他把第六封摺回原來的摺痕，放回信封，對齊了邊角，才交到我手上。
+      - narr: 指腹底下還是摸不到半個字，這一次我知道她寫了什麼。
       - choice:
           timeout: 18
           default: 2
@@ -1664,11 +1666,9 @@ scenes:
               - { ruoqing: 還說骨頭應該斷了，他是醫生，他知道。……他到底在講什麼啦。, via: phone }
               - { sfx: strap_click, at: right, dist: near, text: 喀、喀、喀 }
               - narr: 她一邊講，手一邊在弄背帶的扣子，停不下來。
-      - if: flag.c7_p_boxun
-        then:
-          - tension: 15
-          - heart: fast
-          - learn: lead_c7_boxun
+              - tension: 15
+              - heart: fast
+              - learn: lead_c7_boxun
       - pause: 2
       - clock: "18:36"
       - if: flag.c7_p_zhiyuan
@@ -1677,7 +1677,7 @@ scenes:
           # 若晴被她推走了，沒有人打來報平安：先讓那五分鐘聽得到，再撥出去。
           - if: flag.c7_p_ruoqing
             then:
-              - narr: 手機沒有響。我跟著左後方那座老鐘數，數到三百下，還是沒有人打來。
+              - narr: 我跟著左後方那座老鐘數，數到三百下，手機還是沒有響。
               - heart: fast
           - narr: 我回撥下午那支總機。拇指按錯一個鍵，又從頭按一次。
           - phone: 撥號中。灰潮鎮派出所。
@@ -1698,12 +1698,15 @@ scenes:
               - if: flag.c7_p_boxun
                 then:
                   - { man: 側邊通道也一個，醫院的陳醫生，小腿壓住。消防在弄了。, as: 電話那頭的無線電, at: right, via: phone }
+                  - tension: 15
+                  - heart: fast
+                  - learn: lead_c7_boxun
                 else:
                   - { man: 正門外面有個醫生，說他在等人，一直沒等到。, as: 電話那頭的無線電, at: right, via: phone }
           - { man: 小姐，妳怎麼會知道要打來問？, as: 電話裡的值班員警, at: right, via: phone }
-          - { sfx: siren_far, at: right, dist: far, text: 喔咿——喔咿—— }
-          - { glow: siren, at: right, dist: far, for: 7 }
-          - narr: 我答不出來。無線電還在那頭沙沙地喊代號，再後面，是山坡下很遠的警笛。
+          - { sfx: siren_far, at: back, dist: far, text: 喔咿——喔咿—— }
+          - { glow: siren, at: back, dist: far, for: 7 }
+          - narr: 我答不出來。無線電還在那頭沙沙地喊代號，再後面，是街上很遠的警笛。
           - learn: lead_c7_zhiyuan
         else:
           # 他沒事，才有空打來。他要的是筆錄上那一欄：是誰先說的。
@@ -1721,11 +1724,17 @@ scenes:
               - if: flag.c7_p_boxun
                 then:
                   - { zhiyuan: 側邊通道還有一個，醫院的陳醫生。小腿壓住了，消防在挖。, via: phone }
+                  - tension: 15
+                  - heart: fast
+                  - learn: lead_c7_boxun
                 else:
                   - { zhiyuan: 正門外面那個醫生說他在等她。他沒有進去。, via: phone }
             else:
               - { zhiyuan: 我手割到。……沒事，不深。, via: phone }
               - { zhiyuan: 裡面沒有人。我一直站在門口。, via: phone }
+              - if: flag.c7_p_boxun
+                then:
+                  - { zhiyuan: 側邊通道有一個，醫院的陳醫生。消防在挖了。, via: phone }
       - { sfx: phone_notify, at: right, dist: near, text: 叮 }
       - if: flag.c7_p_tingan
         then:
@@ -1892,7 +1901,7 @@ scenes:
               - ruoqing: 欸，一隻手也打得完啦。
       - pause: 2
       - { sfx: chair_creak, at: right, dist: near, text: 吱 }
-      - narr: 予安在我右邊坐下來。椅子連在一起，他那邊一沉，我這邊跟著晃了一下。
+      - narr: 予安在我右邊坐下來。他一坐，整排椅子都晃了一下。
       - narr: 我扳那罐茶的拉環，扳了兩次才扳開。他沒有伸手。
       - narr: 第一口太燙，燙到舌尖。我還是一口一口喝完。
       - heart: off

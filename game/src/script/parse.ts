@@ -116,7 +116,7 @@ function parseLine(key: string, raw: Obj, where: string, errors: Errors): LineBe
   if (raw.shake !== undefined) line.shake = shake(raw.shake, where, errors);
   if (raw.whisper !== undefined) line.whisper = raw.whisper === true;
   if (raw.teach !== undefined) {
-    if (!['keep', 'tap', 'turn', 'locate', 'approach', 'hold', 'sneak'].includes(String(raw.teach))) errors.push(`${where}：teach 只能是 tap／turn／keep／locate／approach／hold／sneak`);
+    if (!['keep', 'tap', 'turn', 'locate', 'approach', 'hold', 'sneak', 'press'].includes(String(raw.teach))) errors.push(`${where}：teach 只能是 tap／turn／keep／locate／approach／hold／sneak／press`);
     else if (raw.teach === 'keep' && raw.mem === undefined) errors.push(`${where}：teach: keep 的那句要有 mem`);
     else line.teach = raw.teach as Lesson;
   }
@@ -188,6 +188,7 @@ export function markMessages(beats: Beat[], open = { on: false }): void {
     if (beat.k === 'clock' || beat.k === 'amb' || beat.k === 'wait') { open.on = false; continue; }
     if (beat.k === 'approach') { open.on = false; fresh(beat.hit); fresh(beat.early); fresh(beat.late); continue; }
     if (beat.k === 'sneak') { open.on = false; fresh(beat.success); fresh(beat.caught); fresh(beat.fail); continue; }
+    if (beat.k === 'press') { open.on = false; fresh(beat.stop); continue; }
   }
 }
 
@@ -491,6 +492,34 @@ function parseBeat(raw: unknown, where: string, errors: Errors): Beat | undefine
       success: parseBeats(spec.success, `${where}.success`, errors),
       caught: parseBeats(spec.caught, `${where}.caught`, errors),
       fail: parseBeats(spec.fail, `${where}.fail`, errors),
+    };
+  }
+  if ('press' in raw) {
+    allow('press');
+    const spec = raw.press;
+    if (!isObj(spec)) { errors.push(`${where}：press 必須是 map`); return undefined; }
+    for (const key of Object.keys(spec)) if (!['sfx', 'at', 'dist', 'text', 'times', 'gain', 'louder', 'tension', 'count', 'idle', 'prompt', 'stop'].includes(key)) errors.push(`${where}：press 未知欄位「${key}」`);
+    const sfx = str(spec.sfx);
+    if (sfx === undefined) errors.push(`${where}：press 需要 sfx`);
+    else if (!isSfx(sfx)) errors.push(`${where}：未知音效「${sfx}」`);
+    const pos = parsePos(spec.at ?? 'front', where, errors, (str(spec.dist) as Distance) ?? 'near');
+    const times = Number(spec.times ?? 8);
+    const gain = Number(spec.gain ?? 1);
+    const louder = Number(spec.louder ?? 0);
+    const tension = Number(spec.tension ?? 1);
+    const idle = Number(spec.idle ?? 5);
+    if (!(Number.isInteger(times) && times >= 2 && times <= 20)) errors.push(`${where}：press 的 times 是 2 到 20 下`);
+    if (!(gain > 0 && gain <= 1)) errors.push(`${where}：press 的 gain 是 0 到 1`);
+    if (!(louder >= 0 && louder <= 1)) errors.push(`${where}：press 的 louder 是 0 到 1`);
+    if (!(Number.isInteger(tension) && tension >= 0 && tension <= 5)) errors.push(`${where}：press 的 tension 是 0 到 5 的整數`);
+    if (!(idle >= 2 && idle <= 15)) errors.push(`${where}：press 的 idle 是 2 到 15 秒`);
+    const count = spec.count === undefined ? [] : Array.isArray(spec.count) ? spec.count.map((word) => str(word ?? '')?.trim()) : [undefined];
+    if (count.some((word) => word === undefined) || count.length > times) errors.push(`${where}：press 的 count 是每一下說的字（'' 是不出聲），最多 times 個`);
+    if (!pos || sfx === undefined) return undefined;
+    return {
+      k: 'press', sfx: sfx as SfxId, pos, text: str(spec.text), times, gain, louder, tension, idle, prompt: str(spec.prompt),
+      count: count.map((word) => word ?? ''),
+      stop: parseBeats(spec.stop, `${where}.stop`, errors),
     };
   }
   if ('punch' in raw) {
